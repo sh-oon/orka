@@ -1,0 +1,171 @@
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { TaskState } from '@a2a/prisma';
+import { DatabaseService } from '../database/database.service';
+import { RedisService } from '../redis/redis.service';
+
+const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
+  SUBMITTED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
+  WORKING: [
+    TaskState.COMPLETED,
+    TaskState.FAILED,
+    TaskState.CANCELED,
+    TaskState.INPUT_REQUIRED,
+  ],
+  INPUT_REQUIRED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
+  COMPLETED: [],
+  FAILED: [],
+  CANCELED: [],
+  UNKNOWN: [TaskState.SUBMITTED],
+};
+
+@Injectable()
+export class TasksService {
+  constructor(
+    private db: DatabaseService,
+    private redis: RedisService,
+  ) {}
+
+  async create(agentId: string, data: { sessionId?: string; message?: any; metadata?: any }) {
+    const task = await this.db.task.create({
+      data: {
+        agentId,
+        sessionId: data.sessionId,
+        metadata: data.metadata,
+        statusHistory: {
+          create: { state: TaskState.SUBMITTED },
+        },
+        messages: data.message
+          ? {
+              create: {
+                role: data.message.role,
+                parts: data.message.parts,
+                metadata: data.message.metadata,
+              },
+            }
+          : undefined,
+      },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
+        messages: true,
+        artifacts: true,
+      },
+    });
+
+    await this.publishEvent(agentId, task.id, 'task:created', task);
+    return task;
+  }
+
+  async findOne(id: string) {
+    const task = await this.db.task.findUnique({
+      where: { id },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' } },
+        messages: { orderBy: { createdAt: 'asc' } },
+        artifacts: { orderBy: { index: 'asc' } },
+      },
+    });
+    if (!task) throw new NotFoundException('Task not found');
+    return task;
+  }
+
+  async findByAgent(agentId: string, limit = 50, offset = 0) {
+    return this.db.task.findMany({
+      where: { agentId },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
+        _count: { select: { messages: true, artifacts: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      skip: offset,
+    });
+  }
+
+  async transition(id: string, newState: TaskState, message?: any) {
+    const task = await this.db.task.findUnique({ where: { id } });
+    if (!task) throw new NotFoundException('Task not found');
+
+    const allowedNext = VALID_TRANSITIONS[task.state];
+    if (!allowedNext.includes(newState)) {
+      throw new BadRequestException(
+        `Invalid state transition: ${task.state} → ${newState}`,
+      );
+    }
+
+    const updated = await this.db.task.update({
+      where: { id },
+      data: {
+        state: newState,
+        statusHistory: {
+          create: {
+            state: newState,
+            message: message ?? undefined,
+          },
+        },
+      },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
+        messages: { orderBy: { createdAt: 'asc' } },
+        artifacts: { orderBy: { index: 'asc' } },
+      },
+    });
+
+    await this.publishEvent(task.agentId, id, 'task:status', {
+      id,
+      status: { state: newState, timestamp: new Date().toISOString() },
+      final: ['COMPLETED', 'FAILED', 'CANCELED'].includes(newState),
+    });
+
+    return updated;
+  }
+
+  async addMessage(id: string, role: string, parts: any[], metadata?: any) {
+    const task = await this.db.task.findUnique({ where: { id } });
+    if (!task) throw new NotFoundException('Task not found');
+
+    const msg = await this.db.taskMessage.create({
+      data: { taskId: id, role, parts, metadata },
+    });
+
+    await this.publishEvent(task.agentId, id, 'task:message', msg);
+    return msg;
+  }
+
+  async addArtifact(
+    id: string,
+    data: {
+      name?: string;
+      description?: string;
+      parts: any[];
+      index: number;
+      append?: boolean;
+      lastChunk?: boolean;
+      metadata?: any;
+    },
+  ) {
+    const task = await this.db.task.findUnique({ where: { id } });
+    if (!task) throw new NotFoundException('Task not found');
+
+    const artifact = await this.db.taskArtifact.create({
+      data: { taskId: id, ...data },
+    });
+
+    await this.publishEvent(task.agentId, id, 'task:artifact', {
+      id,
+      artifact,
+    });
+    return artifact;
+  }
+
+  async cancel(id: string) {
+    return this.transition(id, TaskState.CANCELED);
+  }
+
+  private async publishEvent(agentId: string, taskId: string, event: string, data: any) {
+    const channel = `a2a:${agentId}:${taskId}`;
+    await this.redis.publish(
+      channel,
+      JSON.stringify({ event, data, timestamp: new Date().toISOString() }),
+    );
+  }
+}

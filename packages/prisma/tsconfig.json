@@ -1,0 +1,7 @@
+{
+  "extends": "@a2a/tsconfig/base.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
+  "include": ["generated"]
+}

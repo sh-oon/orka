@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  agents  Agent[]
+  apiKeys ApiKey[]
+
+  @@map("users")
+}
+
+model ApiKey {
+  id        String   @id @default(cuid())
+  name      String
+  keyHash   String   @unique @map("key_hash")
+  keyPrefix String   @map("key_prefix")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime? @map("expires_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  isActive  Boolean  @default(true) @map("is_active")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("api_keys")
+}
+
+model Agent {
+  id              String   @id @default(cuid())
+  name            String
+  description     String   @default("")
+  url             String?
+  version         String   @default("1.0.0")
+  documentationUrl String? @map("documentation_url")
+  providerOrg     String?  @map("provider_org")
+  providerUrl     String?  @map("provider_url")
+
+  // Capabilities
+  streaming              Boolean @default(false)
+  pushNotifications      Boolean @default(false) @map("push_notifications")
+  stateTransitionHistory Boolean @default(true)  @map("state_transition_history")
+
+  // Input/Output modes
+  defaultInputModes  String[] @default(["text"]) @map("default_input_modes")
+  defaultOutputModes String[] @default(["text"]) @map("default_output_modes")
+
+  // Auth schemes for the agent
+  authSchemes String[] @default([]) @map("auth_schemes")
+
+  isActive  Boolean  @default(true) @map("is_active")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills AgentSkill[]
+  tasks  Task[]
+
+  @@map("agents")
+}
+
+model AgentSkill {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  tags        String[] @default([])
+  examples    String[] @default([])
+  agentId     String   @map("agent_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@map("agent_skills")
+}
+
+enum TaskState {
+  SUBMITTED
+  WORKING
+  INPUT_REQUIRED
+  COMPLETED
+  CANCELED
+  FAILED
+  UNKNOWN
+
+  @@map("task_state")
+}
+
+model Task {
+  id        String    @id @default(cuid())
+  sessionId String?   @map("session_id")
+  state     TaskState @default(SUBMITTED)
+  agentId   String    @map("agent_id")
+  metadata  Json?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  agent          Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  statusHistory  TaskStatusHistory[]
+  messages       TaskMessage[]
+  artifacts      TaskArtifact[]
+
+  @@map("tasks")
+}
+
+model TaskStatusHistory {
+  id        String    @id @default(cuid())
+  taskId    String    @map("task_id")
+  state     TaskState
+  message   Json?
+  timestamp DateTime  @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("task_status_history")
+}
+
+model TaskMessage {
+  id        String   @id @default(cuid())
+  taskId    String   @map("task_id")
+  role      String   // 'user' | 'agent'
+  parts     Json     // Part[]
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("task_messages")
+}
+
+model TaskArtifact {
+  id          String   @id @default(cuid())
+  taskId      String   @map("task_id")
+  name        String?
+  description String?
+  parts       Json     // Part[]
+  index       Int      @default(0)
+  append      Boolean  @default(false)
+  lastChunk   Boolean  @default(false) @map("last_chunk")
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("task_artifacts")
+}

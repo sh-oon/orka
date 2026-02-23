@@ -1,0 +1,11 @@
+{
+  "extends": "@a2a/tsconfig/react-library.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "noEmit": true
+  },
+  "include": ["src", "vite-env.d.ts"]
+}

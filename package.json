@@ -19,11 +19,19 @@
     "db:migrate": "pnpm --filter @a2a/prisma migrate:dev",
     "db:push": "pnpm --filter @a2a/prisma db:push",
     "db:studio": "pnpm --filter @a2a/prisma studio",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "turbo": "^2.4.4",
-    "@biomejs/biome": "^2.2.5"
+    "@biomejs/biome": "^2.2.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "turbo": "^2.4.4"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
   },
   "pnpm": {
     "onlyBuiltDependencies": [

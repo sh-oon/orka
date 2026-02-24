@@ -1,9 +1,8 @@
 import type { Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
-import type { Message, Part } from '@a2a/types';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { DatabaseService } from '../database/database.service';
-import type { RedisService } from '../redis/redis.service';
+import { DatabaseService } from '../database/database.service';
+import { RedisService } from '../redis/redis.service';
 
 const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
   SUBMITTED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
@@ -24,7 +23,11 @@ export class TasksService {
 
   async create(
     agentId: string,
-    data: { sessionId?: string; message?: Message; metadata?: Record<string, unknown> }
+    data: {
+      sessionId?: string;
+      message?: { role: string; parts: Prisma.InputJsonValue; metadata?: Prisma.InputJsonValue };
+      metadata?: Prisma.InputJsonValue;
+    }
   ) {
     const task = await this.db.task.create({
       data: {
@@ -117,7 +120,12 @@ export class TasksService {
     return updated;
   }
 
-  async addMessage(id: string, role: string, parts: Part[], metadata?: Record<string, unknown>) {
+  async addMessage(
+    id: string,
+    role: string,
+    parts: Prisma.InputJsonValue,
+    metadata?: Prisma.InputJsonValue
+  ) {
     const task = await this.db.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException('Task not found');
 
@@ -134,11 +142,11 @@ export class TasksService {
     data: {
       name?: string;
       description?: string;
-      parts: Part[];
+      parts: Prisma.InputJsonValue;
       index: number;
       append?: boolean;
       lastChunk?: boolean;
-      metadata?: Record<string, unknown>;
+      metadata?: Prisma.InputJsonValue;
     }
   ) {
     const task = await this.db.task.findUnique({ where: { id } });

@@ -1,7 +1,7 @@
 import type { Agent, AgentSkill } from '@a2a/prisma';
 import type { AgentCard } from '@a2a/types';
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { DatabaseService } from '../database/database.service';
+import { DatabaseService } from '../database/database.service';
 import type { CreateAgentDto } from './dto/create-agent.dto';
 import type { UpdateAgentDto } from './dto/update-agent.dto';
 

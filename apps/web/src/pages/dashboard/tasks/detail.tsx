@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
-import { Badge, Card, CardContent, CardHeader, CardTitle } from '@a2a/ui';
+import { Badge } from '@a2a/ui';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -10,13 +11,13 @@ import { api } from '@/lib/api';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
-  submitted: 'info',
+const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
   completed: 'success',
   canceled: 'default',
-  failed: 'error',
+  failed: 'destructive',
   unknown: 'default',
 };
 

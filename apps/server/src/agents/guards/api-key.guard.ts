@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../../auth/types';
-import type { ApiKeysService } from '../api-keys.service';
+import { ApiKeysService } from '../api-keys.service';
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {

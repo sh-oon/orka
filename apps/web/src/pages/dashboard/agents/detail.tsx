@@ -3,21 +3,16 @@ import type { AgentCapabilities, AgentSkill, Task } from '@a2a/types';
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-  useToast,
+  toast,
 } from '@a2a/ui';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -37,13 +32,13 @@ interface AgentRecord {
   createdAt: string;
 }
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
-  submitted: 'info',
+const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
   completed: 'success',
   canceled: 'default',
-  failed: 'error',
+  failed: 'destructive',
   unknown: 'default',
 };
 
@@ -54,7 +49,6 @@ const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' |
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   const [agent, setAgent] = useState<AgentRecord | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -104,15 +98,15 @@ export function AgentDetailPage() {
     setIsDeleting(true);
     try {
       await api(`/api/agents/${id}`, { method: 'DELETE' });
-      toast('Agent deleted', 'success');
+      toast.success('Agent deleted');
       navigate('/dashboard/agents');
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to delete agent', 'error');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete agent');
     } finally {
       setIsDeleting(false);
       setShowDeleteDialog(false);
     }
-  }, [id, navigate, toast]);
+  }, [id, navigate]);
 
   if (isLoading) {
     return (
@@ -157,39 +151,41 @@ export function AgentDetailPage() {
               Edit
             </Button>
           </Link>
-          <Dialog
-            open={showDeleteDialog}
-            onOpenChange={setShowDeleteDialog}
+          <Button
+            variant="destructive"
+            onClick={() => setShowDeleteDialog(true)}
+            data-test-id="agent-detail-delete-trigger"
           >
-            <DialogTrigger data-test-id="agent-detail-delete-trigger">
-              <Button variant="destructive">Delete</Button>
-            </DialogTrigger>
-            <DialogContent data-test-id="agent-detail-delete-dialog">
-              <DialogHeader>
-                <DialogTitle>Delete Agent</DialogTitle>
-                <DialogDescription>
-                  Are you sure you want to delete &quot;{agent.name}&quot;? This action cannot be
-                  undone.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowDeleteDialog(false)}
-                  data-test-id="agent-detail-delete-cancel"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="destructive"
-                  loading={isDeleting}
-                  onClick={handleDelete}
-                  data-test-id="agent-detail-delete-confirm"
-                >
-                  Delete
-                </Button>
-              </DialogFooter>
-            </DialogContent>
+            Delete
+          </Button>
+          <Dialog
+            isOpen={showDeleteDialog}
+            onClose={() => setShowDeleteDialog(false)}
+          >
+            <DialogHeader>
+              <DialogTitle>Delete Agent</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete &quot;{agent.name}&quot;? This action cannot be
+                undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteDialog(false)}
+                data-test-id="agent-detail-delete-cancel"
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                data-test-id="agent-detail-delete-confirm"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete'}
+              </Button>
+            </DialogFooter>
           </Dialog>
         </div>
       </div>

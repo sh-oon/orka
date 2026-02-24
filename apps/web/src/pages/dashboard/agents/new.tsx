@@ -1,7 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { Button, Card, CardContent, CardHeader, CardTitle, Input, useToast } from '@a2a/ui';
+import { Button, toast } from '@a2a/ui';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { LabeledInput } from '@/shared/ui/labeled-input';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -42,7 +44,6 @@ interface CreateAgentPayload {
 
 export function NewAgentPage() {
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -106,12 +107,12 @@ export function NewAgentPage() {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      toast('Agent created successfully', 'success');
+      toast.success('Agent created successfully');
       navigate('/dashboard/agents');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to create agent';
       setError(message);
-      toast(message, 'error');
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -142,7 +143,7 @@ export function NewAgentPage() {
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input
+            <LabeledInput
               label="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -168,7 +169,7 @@ export function NewAgentPage() {
                 data-test-id="new-agent-description"
               />
             </div>
-            <Input
+            <LabeledInput
               label="URL"
               type="url"
               value={url}
@@ -177,7 +178,7 @@ export function NewAgentPage() {
               required
               data-test-id="new-agent-url"
             />
-            <Input
+            <LabeledInput
               label="Version"
               value={version}
               onChange={(e) => setVersion(e.target.value)}
@@ -253,14 +254,14 @@ export function NewAgentPage() {
                   Skill {index + 1}
                 </legend>
                 <div className="space-y-3">
-                  <Input
+                  <LabeledInput
                     label="Skill Name"
                     value={skill.name}
                     onChange={(e) => updateSkill(index, 'name', e.target.value)}
                     placeholder="e.g. Summarize Text"
                     data-test-id={`new-agent-skill-name-${index}`}
                   />
-                  <Input
+                  <LabeledInput
                     label="Skill Description"
                     value={skill.description}
                     onChange={(e) => updateSkill(index, 'description', e.target.value)}
@@ -288,11 +289,10 @@ export function NewAgentPage() {
         <div className="flex items-center gap-3">
           <Button
             type="submit"
-            loading={isSubmitting}
             disabled={isSubmitting}
             data-test-id="new-agent-submit"
           >
-            Create Agent
+            {isSubmitting ? 'Creating...' : 'Create Agent'}
           </Button>
           <Button
             type="button"

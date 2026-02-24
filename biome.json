@@ -75,6 +75,16 @@
   },
   "overrides": [
     {
+      "includes": ["apps/server/src/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["apps/web/src/**/*.tsx", "apps/web/src/**/*.jsx", "packages/ui/**/*.tsx"],
       "linter": {
         "rules": {

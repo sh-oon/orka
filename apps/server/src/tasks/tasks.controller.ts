@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { TasksService } from './tasks.service';
+import { TasksService } from './tasks.service';
 
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)

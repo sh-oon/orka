@@ -1,7 +1,7 @@
 import { Controller, Get, NotFoundException, Param, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/types';
-import type { SDUIService } from './sdui.service';
+import { SDUIService } from './sdui.service';
 
 @Controller('sdui')
 @UseGuards(JwtAuthGuard)

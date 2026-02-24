@@ -1,0 +1,14 @@
+{
+  "name": "@a2a/lib",
+  "version": "1.0.0",
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./semantic.css": "./src/semantic.css",
+    "./typography.css": "./src/typography.css"
+  },
+  "devDependencies": {
+    "@a2a/tsconfig": "workspace:*",
+    "@biomejs/biome": "^2.2.5",
+    "typescript": "^5"
+  }
+}

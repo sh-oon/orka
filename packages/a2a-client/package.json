@@ -16,7 +16,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
-    "lint": "eslint src/"
+    "lint": "biome check src/"
   },
   "dependencies": {
     "@a2a/types": "workspace:*"

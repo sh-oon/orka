@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { AgentCard, Task } from '@a2a/types';
-import { Badge, Card, CardContent, CardHeader, CardTitle } from '@a2a/ui';
+import { Badge } from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
 // Types for API responses
@@ -23,13 +24,13 @@ interface AgentRecord {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
-  submitted: 'info',
+const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
   completed: 'success',
   canceled: 'default',
-  failed: 'error',
+  failed: 'destructive',
   unknown: 'default',
 };
 
@@ -217,7 +218,7 @@ export function DashboardPage() {
                         {agent.skills.slice(0, 3).map((skill) => (
                           <Badge
                             key={skill.id}
-                            variant="info"
+                            variant="secondary"
                           >
                             {skill.name}
                           </Badge>

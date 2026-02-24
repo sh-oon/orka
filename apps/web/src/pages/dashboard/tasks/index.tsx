@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AgentCapabilities, AgentSkill, Task } from '@a2a/types';
+import { Badge } from '@a2a/ui';
+import { Link } from 'react-router-dom';
+import { api } from '@/lib/api';
+import { Card, CardContent } from '@/shared/ui/card';
 import {
-  Badge,
-  Card,
-  CardContent,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from '@a2a/ui';
-import { Link } from 'react-router-dom';
-import { api } from '@/lib/api';
+} from '@/shared/ui/table';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,13 +28,13 @@ interface AgentRecord {
   createdAt: string;
 }
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' | 'info'> = {
-  submitted: 'info',
+const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
   completed: 'success',
   canceled: 'default',
-  failed: 'error',
+  failed: 'destructive',
   unknown: 'default',
 };
 

@@ -1,8 +1,10 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import type { AgentCapabilities, AgentSkill } from '@a2a/types';
-import { Button, Card, CardContent, CardHeader, CardTitle, Input, useToast } from '@a2a/ui';
+import { Button, toast } from '@a2a/ui';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { LabeledInput } from '@/shared/ui/labeled-input';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -41,7 +43,6 @@ interface UpdateAgentPayload {
 export function EditAgentPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -106,12 +107,12 @@ export function EditAgentPage() {
         method: 'PUT',
         body: JSON.stringify(payload),
       });
-      toast('Agent updated successfully', 'success');
+      toast.success('Agent updated successfully');
       navigate(`/dashboard/agents/${id}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to update agent';
       setError(message);
-      toast(message, 'error');
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -192,7 +193,7 @@ export function EditAgentPage() {
             <CardTitle>Basic Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input
+            <LabeledInput
               label="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -216,7 +217,7 @@ export function EditAgentPage() {
                 data-test-id="edit-agent-description"
               />
             </div>
-            <Input
+            <LabeledInput
               label="URL"
               type="url"
               value={url}
@@ -224,7 +225,7 @@ export function EditAgentPage() {
               required
               data-test-id="edit-agent-url"
             />
-            <Input
+            <LabeledInput
               label="Version"
               value={version}
               onChange={(e) => setVersion(e.target.value)}
@@ -277,11 +278,10 @@ export function EditAgentPage() {
         <div className="flex items-center gap-3">
           <Button
             type="submit"
-            loading={isSubmitting}
             disabled={isSubmitting}
             data-test-id="edit-agent-submit"
           >
-            Save Changes
+            {isSubmitting ? 'Saving...' : 'Save Changes'}
           </Button>
           <Button
             type="button"

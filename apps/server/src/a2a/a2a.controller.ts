@@ -12,8 +12,8 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/guards/api-key.guard';
-import type { RedisService } from '../redis/redis.service';
-import type { A2AService } from './a2a.service';
+import { RedisService } from '../redis/redis.service';
+import { A2AService } from './a2a.service';
 
 @Controller('a2a')
 export class A2AController {

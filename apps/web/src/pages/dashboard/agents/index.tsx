@@ -1,17 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { AgentCapabilities, AgentSkill } from '@a2a/types';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@a2a/ui';
+import { Badge, Button } from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -124,7 +116,7 @@ export function AgentsPage() {
                   <CardHeader>
                     <div className="flex items-start justify-between gap-2">
                       <CardTitle>{agent.name}</CardTitle>
-                      <Badge variant="info">v{agent.version}</Badge>
+                      <Badge variant="secondary">v{agent.version}</Badge>
                     </div>
                     <CardDescription className="line-clamp-2">{agent.description}</CardDescription>
                   </CardHeader>

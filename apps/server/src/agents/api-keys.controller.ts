@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Post, Req, UseGuards } from '@nes
 import { IsString, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/types';
-import type { ApiKeysService } from './api-keys.service';
+import { ApiKeysService } from './api-keys.service';
 
 class CreateApiKeyDto {
   @IsString()

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SDUIScreen } from '@a2a/types';
 import { useParams } from 'react-router-dom';
-import { SDUIRenderer } from '@/components/sdui-renderer';
+import { SDUIRenderer } from '@/shared/sdui/sdui-renderer';
 import { api } from '@/lib/api';
 
 export function SDUIPage() {

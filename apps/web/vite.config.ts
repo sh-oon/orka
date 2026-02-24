@@ -3,16 +3,18 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
+const serverUrl = process.env.SERVER_URL || 'http://localhost:4000';
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { '@': resolve(__dirname, './src') },
+    alias: { '@': resolve(import.meta.dirname, 'src') },
   },
   server: {
     proxy: {
-      '/api': { target: 'http://localhost:3001', changeOrigin: true },
-      '/auth': { target: 'http://localhost:3001', changeOrigin: true },
-      '/sdui': { target: 'http://localhost:3001', changeOrigin: true },
+      '/api': { target: serverUrl, changeOrigin: true },
+      '/auth': { target: serverUrl, changeOrigin: true },
+      '/sdui': { target: serverUrl, changeOrigin: true },
     },
   },
 });

@@ -1,4 +1,4 @@
-import type { Task, TaskArtifact, TaskMessage, TaskStatusHistory } from '@a2a/prisma';
+import type { Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
 import {
   A2AErrorCodes,
@@ -9,14 +9,8 @@ import {
   type TaskSendParams,
 } from '@a2a/types';
 import { Injectable, Logger } from '@nestjs/common';
-import type { AgentsService } from '../agents/agents.service';
-import type { TasksService } from '../tasks/tasks.service';
-
-type TaskWithRelations = Task & {
-  statusHistory: TaskStatusHistory[];
-  messages: TaskMessage[];
-  artifacts: TaskArtifact[];
-};
+import { AgentsService } from '../agents/agents.service';
+import { TasksService } from '../tasks/tasks.service';
 
 @Injectable()
 export class A2AService {
@@ -68,14 +62,14 @@ export class A2AService {
 
     await this.agentsService.findOne(agentId);
 
-    let task: TaskWithRelations;
+    let task: Awaited<ReturnType<TasksService['findOne']>>;
     if (params.id) {
       task = await this.tasksService.findOne(params.id);
       await this.tasksService.addMessage(
         task.id,
         params.message.role,
-        params.message.parts,
-        params.message.metadata
+        params.message.parts as unknown as Prisma.InputJsonValue,
+        params.message.metadata as Prisma.InputJsonValue | undefined
       );
 
       if (task.state === TaskState.INPUT_REQUIRED) {
@@ -83,11 +77,21 @@ export class A2AService {
       }
       task = await this.tasksService.findOne(task.id);
     } else {
-      task = await this.tasksService.create(agentId, {
-        sessionId: params.sessionId,
-        message: params.message,
-        metadata: params.metadata,
-      });
+      task = await this.tasksService.findOne(
+        (
+          await this.tasksService.create(agentId, {
+            sessionId: params.sessionId,
+            message: params.message
+              ? {
+                  role: params.message.role,
+                  parts: params.message.parts as unknown as Prisma.InputJsonValue,
+                  metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
+                }
+              : undefined,
+            metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+          })
+        ).id
+      );
     }
 
     return this.successResponse(request.id, this.formatTask(task));
@@ -109,11 +113,12 @@ export class A2AService {
       return this.errorResponse(request.id, A2AErrorCodes.INVALID_PARAMS, 'Missing task id');
     }
 
-    const task = await this.tasksService.cancel(params.id);
+    await this.tasksService.cancel(params.id);
+    const task = await this.tasksService.findOne(params.id);
     return this.successResponse(request.id, this.formatTask(task));
   }
 
-  private formatTask(task: TaskWithRelations, historyLength?: number) {
+  private formatTask(task: Awaited<ReturnType<TasksService['findOne']>>, historyLength?: number) {
     const latestStatus = task.statusHistory?.[0];
     const history = task.messages ?? [];
     const limitedHistory = historyLength != null ? history.slice(-historyLength) : history;
@@ -125,12 +130,12 @@ export class A2AService {
         state: task.state.toLowerCase().replace('_', '-'),
         timestamp: latestStatus?.timestamp?.toISOString() ?? task.updatedAt.toISOString(),
       },
-      history: limitedHistory.map((m: TaskMessage) => ({
+      history: limitedHistory.map((m) => ({
         role: m.role,
         parts: m.parts,
         metadata: m.metadata,
       })),
-      artifacts: (task.artifacts ?? []).map((a: TaskArtifact) => ({
+      artifacts: (task.artifacts ?? []).map((a) => ({
         name: a.name,
         description: a.description,
         parts: a.parts,

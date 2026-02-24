@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Req } from '@nestjs/common';
 import type { Request } from 'express';
-import type { AgentsService } from '../agents/agents.service';
+import { AgentsService } from '../agents/agents.service';
 
 @Controller()
 export class AgentCardController {

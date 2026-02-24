@@ -2,18 +2,16 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
-  useToast,
+  toast,
 } from '@a2a/ui';
 import { api } from '@/lib/api';
+import { Card, CardContent } from '@/shared/ui/card';
+import { LabeledInput } from '@/shared/ui/labeled-input';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -37,8 +35,6 @@ interface CreateApiKeyResponse extends ApiKeyRecord {
 // ---------------------------------------------------------------------------
 
 export function ApiKeysPage() {
-  const { toast } = useToast();
-
   const [keys, setKeys] = useState<ApiKeyRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -87,10 +83,10 @@ export function ApiKeysPage() {
         body: JSON.stringify({ name: newKeyName.trim() }),
       });
       setCreatedKey(data.key);
-      toast('API key created', 'success');
+      toast.success('API key created');
       await loadKeys();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to create key', 'error');
+      toast.error(err instanceof Error ? err.message : 'Failed to create key');
     } finally {
       setIsCreating(false);
     }
@@ -107,10 +103,10 @@ export function ApiKeysPage() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      toast('Copied to clipboard', 'success');
+      toast.success('Copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast('Failed to copy', 'error');
+      toast.error('Failed to copy');
     }
   }
 
@@ -123,15 +119,15 @@ export function ApiKeysPage() {
     setIsDeleting(true);
     try {
       await api(`/api/api-keys/${deleteTarget.id}`, { method: 'DELETE' });
-      toast('API key revoked', 'success');
+      toast.success('API key revoked');
       setDeleteTarget(null);
       await loadKeys();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Failed to revoke key', 'error');
+      toast.error(err instanceof Error ? err.message : 'Failed to revoke key');
     } finally {
       setIsDeleting(false);
     }
-  }, [deleteTarget, loadKeys, toast]);
+  }, [deleteTarget, loadKeys]);
 
   // ---------------------------------------------------------------------------
   // Render
@@ -169,85 +165,82 @@ export function ApiKeysPage() {
             Manage API keys for programmatic access to the A2A Platform
           </p>
         </div>
-        <Dialog
-          open={createOpen}
-          onOpenChange={setCreateOpen}
+        <Button
+          onClick={() => setCreateOpen(true)}
+          data-test-id="api-keys-create-button"
         >
-          <Button
-            onClick={() => setCreateOpen(true)}
-            data-test-id="api-keys-create-button"
-          >
-            Create API Key
-          </Button>
-          <DialogContent data-test-id="api-keys-create-dialog">
-            <DialogHeader>
-              <DialogTitle>{createdKey ? 'API Key Created' : 'Create API Key'}</DialogTitle>
-              <DialogDescription>
-                {createdKey
-                  ? 'Copy the key below. You will not be able to see it again.'
-                  : 'Give your API key a name so you can identify it later.'}
-              </DialogDescription>
-            </DialogHeader>
+          Create API Key
+        </Button>
+        <Dialog
+          isOpen={createOpen}
+          onClose={handleCloseCreate}
+        >
+          <DialogHeader>
+            <DialogTitle>{createdKey ? 'API Key Created' : 'Create API Key'}</DialogTitle>
+            <DialogDescription>
+              {createdKey
+                ? 'Copy the key below. You will not be able to see it again.'
+                : 'Give your API key a name so you can identify it later.'}
+            </DialogDescription>
+          </DialogHeader>
 
-            {createdKey ? (
-              <div className="mt-4 space-y-4">
-                <div
-                  className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3"
-                  data-test-id="api-keys-created-value"
-                >
-                  <code className="flex-1 break-all text-sm text-gray-900">{createdKey}</code>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => copyToClipboard(createdKey)}
-                    data-test-id="api-keys-copy-button"
-                  >
-                    {copied ? 'Copied' : 'Copy'}
-                  </Button>
-                </div>
-                <DialogFooter>
-                  <Button
-                    onClick={handleCloseCreate}
-                    data-test-id="api-keys-create-done"
-                  >
-                    Done
-                  </Button>
-                </DialogFooter>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleCreate}
-                className="mt-4 space-y-4"
+          {createdKey ? (
+            <div className="mt-4 space-y-4">
+              <div
+                className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3"
+                data-test-id="api-keys-created-value"
               >
-                <Input
-                  label="Key Name"
-                  value={newKeyName}
-                  onChange={(e) => setNewKeyName(e.target.value)}
-                  placeholder="e.g. Production, CI/CD"
-                  required
-                  data-test-id="api-keys-name-input"
-                />
-                <DialogFooter>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleCloseCreate}
-                    data-test-id="api-keys-create-cancel"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    loading={isCreating}
-                    disabled={isCreating || !newKeyName.trim()}
-                    data-test-id="api-keys-create-submit"
-                  >
-                    Create
-                  </Button>
-                </DialogFooter>
-              </form>
-            )}
-          </DialogContent>
+                <code className="flex-1 break-all text-sm text-gray-900">{createdKey}</code>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => copyToClipboard(createdKey)}
+                  data-test-id="api-keys-copy-button"
+                >
+                  {copied ? 'Copied' : 'Copy'}
+                </Button>
+              </div>
+              <DialogFooter>
+                <Button
+                  onClick={handleCloseCreate}
+                  data-test-id="api-keys-create-done"
+                >
+                  Done
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleCreate}
+              className="mt-4 space-y-4"
+            >
+              <LabeledInput
+                label="Key Name"
+                value={newKeyName}
+                onChange={(e) => setNewKeyName(e.target.value)}
+                placeholder="e.g. Production, CI/CD"
+                required
+                data-test-id="api-keys-name-input"
+              />
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCloseCreate}
+                  data-test-id="api-keys-create-cancel"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isCreating || !newKeyName.trim()}
+                  data-test-id="api-keys-create-submit"
+                >
+                  {isCreating ? 'Creating...' : 'Create'}
+                </Button>
+              </DialogFooter>
+            </form>
+          )}
         </Dialog>
       </div>
 
@@ -310,37 +303,33 @@ export function ApiKeysPage() {
 
       {/* Delete / Revoke confirmation dialog */}
       <Dialog
-        open={deleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
       >
-        <DialogContent data-test-id="api-key-revoke-dialog">
-          <DialogHeader>
-            <DialogTitle>Revoke API Key</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;? Any applications
-              using this key will lose access immediately.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteTarget(null)}
-              data-test-id="api-key-revoke-cancel"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              loading={isDeleting}
-              onClick={handleDelete}
-              data-test-id="api-key-revoke-confirm"
-            >
-              Revoke
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+        <DialogHeader>
+          <DialogTitle>Revoke API Key</DialogTitle>
+          <DialogDescription>
+            Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;? Any applications
+            using this key will lose access immediately.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setDeleteTarget(null)}
+            data-test-id="api-key-revoke-cancel"
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={isDeleting}
+            onClick={handleDelete}
+            data-test-id="api-key-revoke-confirm"
+          >
+            {isDeleting ? 'Revoking...' : 'Revoke'}
+          </Button>
+        </DialogFooter>
       </Dialog>
     </section>
   );

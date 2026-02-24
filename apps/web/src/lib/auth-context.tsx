@@ -1,11 +1,11 @@
 import {
   createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
   type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from './api';
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data);
       navigate('/dashboard');
     },
-    [navigate],
+    [navigate]
   );
 
   const register = useCallback(
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(data);
       navigate('/dashboard');
     },
-    [navigate],
+    [navigate]
   );
 
   const logout = useCallback(async () => {
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, isLoading, login, register, logout }),
-    [user, isLoading, login, register, logout],
+    [user, isLoading, login, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

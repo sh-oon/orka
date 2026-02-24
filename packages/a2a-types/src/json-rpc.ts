@@ -1,4 +1,10 @@
-import type { Task, TaskIdParams, TaskPushNotificationConfig, TaskQueryParams, TaskSendParams } from './task';
+import type {
+  Task,
+  TaskIdParams,
+  TaskPushNotificationConfig,
+  TaskQueryParams,
+  TaskSendParams,
+} from './task';
 
 /**
  * A JSON-RPC 2.0 request object.

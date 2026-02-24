@@ -1,7 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, useToast } from '@a2a/ui';
 import { useNavigate } from 'react-router-dom';
-import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '@a2a/ui';
-import { useToast } from '@a2a/ui';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -9,6 +8,7 @@ import { api } from '@/lib/api';
 // ---------------------------------------------------------------------------
 
 interface SkillInput {
+  id: string;
   name: string;
   description: string;
 }
@@ -53,14 +53,14 @@ export function NewAgentPage() {
   const [stateTransitionHistory, setStateTransitionHistory] = useState(false);
 
   const [skills, setSkills] = useState<SkillInput[]>([
-    { name: '', description: '' },
+    { id: crypto.randomUUID(), name: '', description: '' },
   ]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function addSkill() {
-    setSkills((prev) => [...prev, { name: '', description: '' }]);
+    setSkills((prev) => [...prev, { id: crypto.randomUUID(), name: '', description: '' }]);
   }
 
   function removeSkill(index: number) {
@@ -68,9 +68,7 @@ export function NewAgentPage() {
   }
 
   function updateSkill(index: number, field: keyof SkillInput, value: string) {
-    setSkills((prev) =>
-      prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
-    );
+    setSkills((prev) => prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -248,7 +246,7 @@ export function NewAgentPage() {
           <CardContent className="space-y-4">
             {skills.map((skill, index) => (
               <fieldset
-                key={index}
+                key={skill.id}
                 className="rounded-md border border-gray-200 p-4"
               >
                 <legend className="px-1 text-sm font-medium text-gray-600">
@@ -265,9 +263,7 @@ export function NewAgentPage() {
                   <Input
                     label="Skill Description"
                     value={skill.description}
-                    onChange={(e) =>
-                      updateSkill(index, 'description', e.target.value)
-                    }
+                    onChange={(e) => updateSkill(index, 'description', e.target.value)}
                     placeholder="What does this skill do?"
                     data-test-id={`new-agent-skill-description-${index}`}
                   />

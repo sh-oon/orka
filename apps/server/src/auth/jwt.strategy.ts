@@ -1,9 +1,9 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { ConfigService } from '@nestjs/config';
-import { ExtractJwt, Strategy } from 'passport-jwt';
-import { DatabaseService } from '../database/database.service';
-import { Request } from 'express';
+import type { Request } from 'express';
+import { Strategy } from 'passport-jwt';
+import type { DatabaseService } from '../database/database.service';
 
 interface JwtPayload {
   sub: string;
@@ -17,7 +17,7 @@ function extractJwtFromCookieOrHeader(req: Request): string | null {
 
   // Fall back to Bearer token (API key / direct API access)
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
+  if (authHeader?.startsWith('Bearer ')) {
     return authHeader.slice(7);
   }
 
@@ -28,7 +28,7 @@ function extractJwtFromCookieOrHeader(req: Request): string | null {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
-    private db: DatabaseService,
+    private db: DatabaseService
   ) {
     super({
       jwtFromRequest: extractJwtFromCookieOrHeader,

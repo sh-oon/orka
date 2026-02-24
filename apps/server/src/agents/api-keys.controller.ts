@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
-import { ApiKeysService } from './api-keys.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Body, Controller, Delete, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { IsString, MinLength } from 'class-validator';
-import { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../auth/types';
+import type { ApiKeysService } from './api-keys.service';
 
 class CreateApiKeyDto {
   @IsString()
@@ -16,17 +16,17 @@ export class ApiKeysController {
   constructor(private apiKeysService: ApiKeysService) {}
 
   @Post()
-  create(@Req() req: Request, @Body() dto: CreateApiKeyDto) {
-    return this.apiKeysService.create((req.user as any).id, dto.name);
+  create(@Req() req: AuthenticatedRequest, @Body() dto: CreateApiKeyDto) {
+    return this.apiKeysService.create(req.user.id, dto.name);
   }
 
   @Get()
-  findAll(@Req() req: Request) {
-    return this.apiKeysService.findAllByUser((req.user as any).id);
+  findAll(@Req() req: AuthenticatedRequest) {
+    return this.apiKeysService.findAllByUser(req.user.id);
   }
 
   @Delete(':id')
-  revoke(@Param('id') id: string, @Req() req: Request) {
-    return this.apiKeysService.revoke(id, (req.user as any).id);
+  revoke(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    return this.apiKeysService.revoke(id, req.user.id);
   }
 }

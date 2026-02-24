@@ -1,22 +1,22 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import type { AgentCapabilities, AgentSkill, Task } from '@a2a/types';
 import {
+  Badge,
   Button,
   Card,
+  CardContent,
   CardHeader,
   CardTitle,
-  CardContent,
-  Badge,
   Dialog,
-  DialogTrigger,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  useToast,
 } from '@a2a/ui';
-import { useToast } from '@a2a/ui';
-import type { AgentSkill, AgentCapabilities, Task, TaskState } from '@a2a/types';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -146,12 +146,21 @@ export function AgentDetailPage() {
           <p className="mt-1 text-gray-600">{agent.description}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Link to={`/dashboard/agents/${id}/edit`} tabIndex={-1}>
-            <Button variant="outline" data-test-id="agent-detail-edit">
+          <Link
+            to={`/dashboard/agents/${id}/edit`}
+            tabIndex={-1}
+          >
+            <Button
+              variant="outline"
+              data-test-id="agent-detail-edit"
+            >
               Edit
             </Button>
           </Link>
-          <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <Dialog
+            open={showDeleteDialog}
+            onOpenChange={setShowDeleteDialog}
+          >
             <DialogTrigger data-test-id="agent-detail-delete-trigger">
               <Button variant="destructive">Delete</Button>
             </DialogTrigger>
@@ -159,8 +168,8 @@ export function AgentDetailPage() {
               <DialogHeader>
                 <DialogTitle>Delete Agent</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to delete &quot;{agent.name}&quot;? This
-                  action cannot be undone.
+                  Are you sure you want to delete &quot;{agent.name}&quot;? This action cannot be
+                  undone.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -203,9 +212,7 @@ export function AgentDetailPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="font-medium text-gray-500">Created</dt>
-                <dd className="text-gray-900">
-                  {new Date(agent.createdAt).toLocaleDateString()}
-                </dd>
+                <dd className="text-gray-900">{new Date(agent.createdAt).toLocaleDateString()}</dd>
               </div>
             </dl>
           </CardContent>
@@ -221,19 +228,11 @@ export function AgentDetailPage() {
               <Badge variant={agent.capabilities.streaming ? 'success' : 'default'}>
                 Streaming: {agent.capabilities.streaming ? 'Yes' : 'No'}
               </Badge>
-              <Badge
-                variant={agent.capabilities.pushNotifications ? 'success' : 'default'}
-              >
-                Push Notifications:{' '}
-                {agent.capabilities.pushNotifications ? 'Yes' : 'No'}
+              <Badge variant={agent.capabilities.pushNotifications ? 'success' : 'default'}>
+                Push Notifications: {agent.capabilities.pushNotifications ? 'Yes' : 'No'}
               </Badge>
-              <Badge
-                variant={
-                  agent.capabilities.stateTransitionHistory ? 'success' : 'default'
-                }
-              >
-                State History:{' '}
-                {agent.capabilities.stateTransitionHistory ? 'Yes' : 'No'}
+              <Badge variant={agent.capabilities.stateTransitionHistory ? 'success' : 'default'}>
+                State History: {agent.capabilities.stateTransitionHistory ? 'Yes' : 'No'}
               </Badge>
             </div>
           </CardContent>
@@ -246,24 +245,31 @@ export function AgentDetailPage() {
           </CardHeader>
           <CardContent>
             {agent.skills.length === 0 ? (
-              <p className="text-sm text-gray-400" data-test-id="agent-no-skills">
+              <p
+                className="text-sm text-gray-400"
+                data-test-id="agent-no-skills"
+              >
                 No skills defined
               </p>
             ) : (
-              <ul className="space-y-3" data-test-id="agent-skills-list">
+              <ul
+                className="space-y-3"
+                data-test-id="agent-skills-list"
+              >
                 {agent.skills.map((skill) => (
                   <li
                     key={skill.id}
                     className="rounded-md border border-gray-100 p-3"
                   >
                     <p className="font-medium text-gray-900">{skill.name}</p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      {skill.description}
-                    </p>
+                    <p className="mt-1 text-sm text-gray-500">{skill.description}</p>
                     {skill.tags.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {skill.tags.map((tag) => (
-                          <Badge key={tag} variant="default">
+                          <Badge
+                            key={tag}
+                            variant="default"
+                          >
                             {tag}
                           </Badge>
                         ))}
@@ -298,9 +304,7 @@ export function AgentDetailPage() {
                     >
                       {task.id}
                     </Link>
-                    <Badge
-                      variant={stateVariant[task.status.state] ?? 'default'}
-                    >
+                    <Badge variant={stateVariant[task.status.state] ?? 'default'}>
                       {task.status.state}
                     </Badge>
                   </li>
@@ -313,7 +317,10 @@ export function AgentDetailPage() {
 
       {/* Agent Card JSON */}
       {agentCard && (
-        <Card className="mt-6" data-test-id="agent-detail-card-json">
+        <Card
+          className="mt-6"
+          data-test-id="agent-detail-card-json"
+        >
           <CardHeader>
             <CardTitle>Agent Card JSON</CardTitle>
           </CardHeader>

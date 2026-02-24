@@ -1,19 +1,19 @@
+import type { JSONRPCRequest } from '@a2a/types';
 import {
-  Controller,
-  Post,
-  Get,
-  Param,
   Body,
-  Res,
-  UseGuards,
+  Controller,
+  Get,
   HttpCode,
   Logger,
+  Param,
+  Post,
+  Res,
+  UseGuards,
 } from '@nestjs/common';
-import { Response } from 'express';
-import { A2AService } from './a2a.service';
+import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/guards/api-key.guard';
-import { RedisService } from '../redis/redis.service';
-import type { JSONRPCRequest } from '@a2a/types';
+import type { RedisService } from '../redis/redis.service';
+import type { A2AService } from './a2a.service';
 
 @Controller('a2a')
 export class A2AController {
@@ -21,16 +21,13 @@ export class A2AController {
 
   constructor(
     private a2aService: A2AService,
-    private redis: RedisService,
+    private redis: RedisService
   ) {}
 
   @Post(':agentId')
   @UseGuards(ApiKeyGuard)
   @HttpCode(200)
-  async handleJsonRpc(
-    @Param('agentId') agentId: string,
-    @Body() request: JSONRPCRequest,
-  ) {
+  async handleJsonRpc(@Param('agentId') agentId: string, @Body() request: JSONRPCRequest) {
     if (request.jsonrpc !== '2.0' || !request.method) {
       return {
         jsonrpc: '2.0',
@@ -47,7 +44,7 @@ export class A2AController {
   async streamTask(
     @Param('agentId') agentId: string,
     @Param('taskId') taskId: string,
-    @Res() res: Response,
+    @Res() res: Response
   ) {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');

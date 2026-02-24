@@ -1,16 +1,13 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import type { Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
-import { DatabaseService } from '../database/database.service';
-import { RedisService } from '../redis/redis.service';
+import type { Message, Part } from '@a2a/types';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { DatabaseService } from '../database/database.service';
+import type { RedisService } from '../redis/redis.service';
 
 const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
   SUBMITTED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
-  WORKING: [
-    TaskState.COMPLETED,
-    TaskState.FAILED,
-    TaskState.CANCELED,
-    TaskState.INPUT_REQUIRED,
-  ],
+  WORKING: [TaskState.COMPLETED, TaskState.FAILED, TaskState.CANCELED, TaskState.INPUT_REQUIRED],
   INPUT_REQUIRED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
   COMPLETED: [],
   FAILED: [],
@@ -22,10 +19,13 @@ const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
 export class TasksService {
   constructor(
     private db: DatabaseService,
-    private redis: RedisService,
+    private redis: RedisService
   ) {}
 
-  async create(agentId: string, data: { sessionId?: string; message?: any; metadata?: any }) {
+  async create(
+    agentId: string,
+    data: { sessionId?: string; message?: Message; metadata?: Record<string, unknown> }
+  ) {
     const task = await this.db.task.create({
       data: {
         agentId,
@@ -81,15 +81,13 @@ export class TasksService {
     });
   }
 
-  async transition(id: string, newState: TaskState, message?: any) {
+  async transition(id: string, newState: TaskState, message?: Prisma.InputJsonValue) {
     const task = await this.db.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException('Task not found');
 
     const allowedNext = VALID_TRANSITIONS[task.state];
     if (!allowedNext.includes(newState)) {
-      throw new BadRequestException(
-        `Invalid state transition: ${task.state} → ${newState}`,
-      );
+      throw new BadRequestException(`Invalid state transition: ${task.state} → ${newState}`);
     }
 
     const updated = await this.db.task.update({
@@ -119,7 +117,7 @@ export class TasksService {
     return updated;
   }
 
-  async addMessage(id: string, role: string, parts: any[], metadata?: any) {
+  async addMessage(id: string, role: string, parts: Part[], metadata?: Record<string, unknown>) {
     const task = await this.db.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException('Task not found');
 
@@ -136,12 +134,12 @@ export class TasksService {
     data: {
       name?: string;
       description?: string;
-      parts: any[];
+      parts: Part[];
       index: number;
       append?: boolean;
       lastChunk?: boolean;
-      metadata?: any;
-    },
+      metadata?: Record<string, unknown>;
+    }
   ) {
     const task = await this.db.task.findUnique({ where: { id } });
     if (!task) throw new NotFoundException('Task not found');
@@ -161,11 +159,11 @@ export class TasksService {
     return this.transition(id, TaskState.CANCELED);
   }
 
-  private async publishEvent(agentId: string, taskId: string, event: string, data: any) {
+  private async publishEvent(agentId: string, taskId: string, event: string, data: unknown) {
     const channel = `a2a:${agentId}:${taskId}`;
     await this.redis.publish(
       channel,
-      JSON.stringify({ event, data, timestamp: new Date().toISOString() }),
+      JSON.stringify({ event, data, timestamp: new Date().toISOString() })
     );
   }
 }

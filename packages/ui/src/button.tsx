@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { type ButtonHTMLAttributes, forwardRef, type ReactNode } from 'react';
 
 type ButtonVariant = 'default' | 'destructive' | 'outline' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';
@@ -14,10 +14,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  default:
-    'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500',
-  destructive:
-    'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
+  default: 'bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-500',
+  destructive: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
   outline:
     'border border-gray-300 bg-transparent text-gray-700 hover:bg-gray-50 focus-visible:ring-gray-400 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800',
   ghost:
@@ -43,11 +41,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       'data-test-id': testId,
       ...props
     },
-    ref,
+    ref
   ) => {
     const isDisabled = disabled || loading;
 
-    const classes = `inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className ?? ''}`.trim();
+    const classes =
+      `inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${variantClasses[variant]} ${sizeClasses[size]} ${className ?? ''}`.trim();
 
     return (
       <button
@@ -89,7 +88,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </button>
     );
-  },
+  }
 );
 
 Button.displayName = 'Button';

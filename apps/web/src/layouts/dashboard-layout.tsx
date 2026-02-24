@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
 import { Button } from '@a2a/ui';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 
 const navItems = [
@@ -28,10 +28,13 @@ export function DashboardLayout() {
           aria-label="Dashboard navigation"
         >
           <div className="flex items-center gap-6">
-            <NavLink to="/dashboard" className="text-lg font-bold text-gray-900">
+            <NavLink
+              to="/dashboard"
+              className="text-lg font-bold text-gray-900"
+            >
               A2A Platform
             </NavLink>
-            <ul className="flex items-center gap-1" role="list">
+            <ul className="flex items-center gap-1">
               {navItems.map((item) => (
                 <li key={item.to}>
                   <NavLink

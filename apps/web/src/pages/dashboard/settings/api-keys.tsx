@@ -1,20 +1,18 @@
-import { useEffect, useState, useCallback, type FormEvent } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
-  Button,
-  Input,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
   Badge,
+  Button,
+  Card,
+  CardContent,
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  useToast,
 } from '@a2a/ui';
-import { useToast } from '@a2a/ui';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -171,7 +169,10 @@ export function ApiKeysPage() {
             Manage API keys for programmatic access to the A2A Platform
           </p>
         </div>
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <Dialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+        >
           <Button
             onClick={() => setCreateOpen(true)}
             data-test-id="api-keys-create-button"
@@ -180,9 +181,7 @@ export function ApiKeysPage() {
           </Button>
           <DialogContent data-test-id="api-keys-create-dialog">
             <DialogHeader>
-              <DialogTitle>
-                {createdKey ? 'API Key Created' : 'Create API Key'}
-              </DialogTitle>
+              <DialogTitle>{createdKey ? 'API Key Created' : 'Create API Key'}</DialogTitle>
               <DialogDescription>
                 {createdKey
                   ? 'Copy the key below. You will not be able to see it again.'
@@ -196,9 +195,7 @@ export function ApiKeysPage() {
                   className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3"
                   data-test-id="api-keys-created-value"
                 >
-                  <code className="flex-1 break-all text-sm text-gray-900">
-                    {createdKey}
-                  </code>
+                  <code className="flex-1 break-all text-sm text-gray-900">{createdKey}</code>
                   <Button
                     variant="outline"
                     size="sm"
@@ -218,7 +215,10 @@ export function ApiKeysPage() {
                 </DialogFooter>
               </div>
             ) : (
-              <form onSubmit={handleCreate} className="mt-4 space-y-4">
+              <form
+                onSubmit={handleCreate}
+                className="mt-4 space-y-4"
+              >
                 <Input
                   label="Key Name"
                   value={newKeyName}
@@ -260,9 +260,15 @@ export function ApiKeysPage() {
           No API keys created yet. Create one to get started.
         </div>
       ) : (
-        <div className="mt-6 space-y-3" data-test-id="api-keys-list">
+        <div
+          className="mt-6 space-y-3"
+          data-test-id="api-keys-list"
+        >
           {keys.map((keyRecord) => (
-            <Card key={keyRecord.id} data-test-id={`api-key-${keyRecord.id}`}>
+            <Card
+              key={keyRecord.id}
+              data-test-id={`api-key-${keyRecord.id}`}
+            >
               <CardContent className="flex items-center justify-between gap-4 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -277,19 +283,11 @@ export function ApiKeysPage() {
                   <div className="mt-1 flex flex-wrap gap-4 text-xs text-gray-500">
                     <span>
                       Prefix:{' '}
-                      <code className="rounded bg-gray-100 px-1">
-                        {keyRecord.keyPrefix}...
-                      </code>
+                      <code className="rounded bg-gray-100 px-1">{keyRecord.keyPrefix}...</code>
                     </span>
-                    <span>
-                      Created:{' '}
-                      {new Date(keyRecord.createdAt).toLocaleDateString()}
-                    </span>
+                    <span>Created: {new Date(keyRecord.createdAt).toLocaleDateString()}</span>
                     {keyRecord.lastUsedAt && (
-                      <span>
-                        Last used:{' '}
-                        {new Date(keyRecord.lastUsedAt).toLocaleDateString()}
-                      </span>
+                      <span>Last used: {new Date(keyRecord.lastUsedAt).toLocaleDateString()}</span>
                     )}
                   </div>
                 </div>
@@ -321,8 +319,8 @@ export function ApiKeysPage() {
           <DialogHeader>
             <DialogTitle>Revoke API Key</DialogTitle>
             <DialogDescription>
-              Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;?
-              Any applications using this key will lose access immediately.
+              Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;? Any applications
+              using this key will lose access immediately.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

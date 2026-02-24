@@ -17,7 +17,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 Card.displayName = 'Card';
 
@@ -36,7 +36,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 CardHeader.displayName = 'CardHeader';
 
@@ -55,29 +55,27 @@ export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
         {children}
       </h3>
     );
-  },
+  }
 );
 CardTitle.displayName = 'CardTitle';
 
-export interface CardDescriptionProps
-  extends HTMLAttributes<HTMLParagraphElement> {
+export interface CardDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
   children: ReactNode;
 }
 
-export const CardDescription = forwardRef<
-  HTMLParagraphElement,
-  CardDescriptionProps
->(({ children, className, ...props }, ref) => {
-  return (
-    <p
-      ref={ref}
-      className={`text-sm text-gray-500 dark:text-gray-400 ${className ?? ''}`.trim()}
-      {...props}
-    >
-      {children}
-    </p>
-  );
-});
+export const CardDescription = forwardRef<HTMLParagraphElement, CardDescriptionProps>(
+  ({ children, className, ...props }, ref) => {
+    return (
+      <p
+        ref={ref}
+        className={`text-sm text-gray-500 dark:text-gray-400 ${className ?? ''}`.trim()}
+        {...props}
+      >
+        {children}
+      </p>
+    );
+  }
+);
 CardDescription.displayName = 'CardDescription';
 
 export interface CardContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -95,7 +93,7 @@ export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 CardContent.displayName = 'CardContent';
 
@@ -114,6 +112,6 @@ export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 CardFooter.displayName = 'CardFooter';

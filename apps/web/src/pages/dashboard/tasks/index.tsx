@@ -1,17 +1,17 @@
-import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import type { AgentCapabilities, AgentSkill, Task } from '@a2a/types';
 import {
   Badge,
   Card,
   CardContent,
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@a2a/ui';
-import type { Task, AgentCapabilities, AgentSkill } from '@a2a/types';
+import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -120,9 +120,7 @@ export function TasksPage() {
   return (
     <section aria-label="Tasks">
       <h1 className="text-2xl font-bold text-gray-900">Tasks</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        View and manage tasks across your agents
-      </p>
+      <p className="mt-1 text-sm text-gray-500">View and manage tasks across your agents</p>
 
       {/* Agent selector */}
       <div className="mt-6">
@@ -139,11 +137,12 @@ export function TasksPage() {
           className="w-full max-w-sm rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           data-test-id="tasks-agent-select"
         >
-          {agents.length === 0 && (
-            <option value="">No agents available</option>
-          )}
+          {agents.length === 0 && <option value="">No agents available</option>}
           {agents.map((agent) => (
-            <option key={agent.id} value={agent.id}>
+            <option
+              key={agent.id}
+              value={agent.id}
+            >
               {agent.name}
             </option>
           ))}
@@ -191,16 +190,17 @@ export function TasksPage() {
                 </TableHeader>
                 <TableBody>
                   {tasks.map((task) => (
-                    <TableRow key={task.id} data-test-id={`task-row-${task.id}`}>
+                    <TableRow
+                      key={task.id}
+                      data-test-id={`task-row-${task.id}`}
+                    >
                       <TableCell>
                         <Link
                           to={`/dashboard/tasks/${task.id}`}
                           className="font-mono text-xs text-blue-600 hover:text-blue-500"
                           data-test-id={`task-link-${task.id}`}
                         >
-                          {task.id.length > 16
-                            ? `${task.id.slice(0, 16)}...`
-                            : task.id}
+                          {task.id.length > 16 ? `${task.id.slice(0, 16)}...` : task.id}
                         </Link>
                       </TableCell>
                       <TableCell>

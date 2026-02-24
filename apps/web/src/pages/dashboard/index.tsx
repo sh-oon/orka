@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  Badge,
-} from '@a2a/ui';
 import type { AgentCard, Task } from '@a2a/types';
+import { Badge, Card, CardContent, CardHeader, CardTitle } from '@a2a/ui';
+import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -67,9 +61,7 @@ export function DashboardPage() {
 
         // Fetch tasks for each agent individually and merge
         const nested = await Promise.all(
-          agentsData.map((a) =>
-            api<Task[]>(`/api/tasks/agent/${a.id}`).catch(() => [] as Task[]),
-          ),
+          agentsData.map((a) => api<Task[]>(`/api/tasks/agent/${a.id}`).catch(() => [] as Task[]))
         );
 
         if (!cancelled) {
@@ -129,9 +121,7 @@ export function DashboardPage() {
       >
         <Card data-test-id="stat-total-agents">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">
-              Total Agents
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Total Agents</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-gray-900">{agents.length}</p>
@@ -140,9 +130,7 @@ export function DashboardPage() {
 
         <Card data-test-id="stat-active-agents">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">
-              Active Agents
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Active Agents</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-gray-900">{activeAgents}</p>
@@ -151,9 +139,7 @@ export function DashboardPage() {
 
         <Card data-test-id="stat-total-tasks">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">
-              Total Tasks
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Total Tasks</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-gray-900">{tasks.length}</p>
@@ -162,9 +148,7 @@ export function DashboardPage() {
 
         <Card data-test-id="stat-tasks-by-state">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">
-              Tasks by State
-            </CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-500">Tasks by State</CardTitle>
           </CardHeader>
           <CardContent>
             {Object.keys(tasksByState).length === 0 ? (
@@ -186,7 +170,10 @@ export function DashboardPage() {
       </div>
 
       {/* Recent agents */}
-      <section className="mt-10" aria-label="Recent agents">
+      <section
+        className="mt-10"
+        aria-label="Recent agents"
+      >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Recent Agents</h2>
           <Link
@@ -225,19 +212,18 @@ export function DashboardPage() {
                       <p className="text-sm text-gray-500">v{agent.version}</p>
                     </CardHeader>
                     <CardContent>
-                      <p className="line-clamp-2 text-sm text-gray-600">
-                        {agent.description}
-                      </p>
+                      <p className="line-clamp-2 text-sm text-gray-600">{agent.description}</p>
                       <div className="mt-3 flex flex-wrap gap-1">
                         {agent.skills.slice(0, 3).map((skill) => (
-                          <Badge key={skill.id} variant="info">
+                          <Badge
+                            key={skill.id}
+                            variant="info"
+                          >
                             {skill.name}
                           </Badge>
                         ))}
                         {agent.skills.length > 3 && (
-                          <Badge variant="default">
-                            +{agent.skills.length - 3}
-                          </Badge>
+                          <Badge variant="default">+{agent.skills.length - 3}</Badge>
                         )}
                       </div>
                     </CardContent>

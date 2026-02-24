@@ -1,6 +1,6 @@
+import type { SDUIComponent, SDUIScreen } from '@a2a/types';
 import { Injectable } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
-import type { SDUIScreen, SDUIComponent } from '@a2a/types';
+import type { DatabaseService } from '../database/database.service';
 
 /** All screen IDs recognised by this service. */
 const AVAILABLE_SCREENS = ['agent-overview', 'task-monitor'] as const;

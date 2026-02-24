@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import {
-  Badge,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-} from '@a2a/ui';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
+import { Badge, Card, CardContent, CardHeader, CardTitle } from '@a2a/ui';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -28,6 +22,21 @@ const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'error' |
 
 const ACTIVE_STATES: TaskState[] = ['submitted', 'working', 'input-required'];
 
+/**
+ * Generate a stable key for a Part based on its content.
+ * Uses a prefix + sequential counter scoped per render to avoid collisions
+ * when multiple parts share the same type.
+ */
+function buildPartKeys(parts: Part[], prefix: string): string[] {
+  const counts = new Map<string, number>();
+  return parts.map((part) => {
+    const base = part.type;
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    return `${prefix}-${base}-${count}`;
+  });
+}
+
 function isTaskActive(state: TaskState): boolean {
   return ACTIVE_STATES.includes(state);
 }
@@ -44,9 +53,7 @@ function PartRenderer({ part }: { part: Part }) {
       return (
         <div className="rounded-md border border-gray-200 bg-gray-50 p-2 text-sm">
           <span className="font-medium">{part.file.name ?? 'File'}</span>
-          {part.file.mimeType && (
-            <span className="ml-2 text-gray-500">({part.file.mimeType})</span>
-          )}
+          {part.file.mimeType && <span className="ml-2 text-gray-500">({part.file.mimeType})</span>}
           {part.file.uri && (
             <a
               href={part.file.uri}
@@ -74,8 +81,9 @@ function PartRenderer({ part }: { part: Part }) {
 // Message bubble
 // ---------------------------------------------------------------------------
 
-function MessageBubble({ message }: { message: Message }) {
+function MessageBubble({ message, messageKey }: { message: Message; messageKey: string }) {
   const isUser = message.role === 'user';
+  const partKeys = buildPartKeys(message.parts, messageKey);
 
   return (
     <div
@@ -84,16 +92,17 @@ function MessageBubble({ message }: { message: Message }) {
     >
       <div
         className={`max-w-[80%] space-y-2 rounded-lg px-4 py-3 ${
-          isUser
-            ? 'bg-blue-600 text-white'
-            : 'border border-gray-200 bg-gray-50 text-gray-900'
+          isUser ? 'bg-blue-600 text-white' : 'border border-gray-200 bg-gray-50 text-gray-900'
         }`}
       >
         <span className="mb-1 block text-xs font-medium opacity-70">
           {isUser ? 'User' : 'Agent'}
         </span>
-        {message.parts.map((part, index) => (
-          <PartRenderer key={index} part={part} />
+        {message.parts.map((part, partIdx) => (
+          <PartRenderer
+            key={partKeys[partIdx]}
+            part={part}
+          />
         ))}
       </div>
     </div>
@@ -116,12 +125,13 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
         </h4>
         <span className="text-xs text-gray-400">Index: {artifact.index}</span>
       </div>
-      {artifact.description && (
-        <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>
-      )}
+      {artifact.description && <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>}
       <div className="mt-3 space-y-2">
-        {artifact.parts.map((part, index) => (
-          <PartRenderer key={index} part={part} />
+        {artifact.parts.map((part, partIndex) => (
+          <PartRenderer
+            key={`artifact-${artifact.index}-part-${partIndex}`}
+            part={part}
+          />
         ))}
       </div>
     </div>
@@ -134,25 +144,30 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
 
 function StatusTimeline({ entries }: { entries: TaskStatus[] }) {
   return (
-    <div className="space-y-3" data-test-id="task-status-history">
+    <div
+      className="space-y-3"
+      data-test-id="task-status-history"
+    >
       {entries.map((status, index) => (
-        <div key={index} className="flex items-start gap-3">
+        <div
+          key={`${status.state}-${status.timestamp}`}
+          className="flex items-start gap-3"
+        >
           <div className="flex flex-col items-center">
             <div
-              className={`h-2.5 w-2.5 rounded-full ${
-                index === 0 ? 'bg-blue-500' : 'bg-gray-300'
-              }`}
+              className={`h-2.5 w-2.5 rounded-full ${index === 0 ? 'bg-blue-500' : 'bg-gray-300'}`}
               aria-hidden="true"
             />
             {index < entries.length - 1 && (
-              <div className="h-6 w-px bg-gray-200" aria-hidden="true" />
+              <div
+                className="h-6 w-px bg-gray-200"
+                aria-hidden="true"
+              />
             )}
           </div>
           <div className="-mt-0.5">
             <div className="flex items-center gap-2">
-              <Badge variant={stateVariant[status.state] ?? 'default'}>
-                {status.state}
-              </Badge>
+              <Badge variant={stateVariant[status.state] ?? 'default'}>{status.state}</Badge>
               <span className="text-xs text-gray-400">
                 {new Date(status.timestamp).toLocaleString()}
               </span>
@@ -160,7 +175,10 @@ function StatusTimeline({ entries }: { entries: TaskStatus[] }) {
             {status.message && status.message.parts.length > 0 && (
               <div className="mt-1 text-sm text-gray-600">
                 {status.message.parts.map((part, pIndex) => (
-                  <PartRenderer key={pIndex} part={part} />
+                  <PartRenderer
+                    key={`${status.state}-${status.timestamp}-part-${pIndex}`}
+                    part={part}
+                  />
                 ))}
               </div>
             )}
@@ -278,7 +296,7 @@ export function TaskDetailPage() {
       eventSource.close();
       eventSourceRef.current = null;
     };
-  }, [task?.status.state, id]);
+  }, [task?.status.state, id, task]);
 
   if (isLoading) {
     return (
@@ -320,10 +338,16 @@ export function TaskDetailPage() {
   return (
     <section aria-label="Task detail">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-4"
+      >
         <ol className="flex items-center gap-1 text-sm text-gray-500">
           <li>
-            <Link to="/dashboard/tasks" className="hover:text-gray-700">
+            <Link
+              to="/dashboard/tasks"
+              className="hover:text-gray-700"
+            >
               Tasks
             </Link>
           </li>
@@ -374,9 +398,7 @@ export function TaskDetailPage() {
               {task.sessionId && (
                 <div>
                   <dt className="font-medium text-gray-500">Session ID</dt>
-                  <dd className="mt-1 break-all font-mono text-gray-900">
-                    {task.sessionId}
-                  </dd>
+                  <dd className="mt-1 break-all font-mono text-gray-900">{task.sessionId}</dd>
                 </div>
               )}
               <div>
@@ -411,10 +433,20 @@ export function TaskDetailPage() {
                 No messages yet
               </p>
             ) : (
-              <div className="space-y-4" data-test-id="task-messages">
-                {messages.map((message, index) => (
-                  <MessageBubble key={index} message={message} />
-                ))}
+              <div
+                className="space-y-4"
+                data-test-id="task-messages"
+              >
+                {messages.map((message, index) => {
+                  const msgKey = `${message.role}-${index}`;
+                  return (
+                    <MessageBubble
+                      key={msgKey}
+                      messageKey={msgKey}
+                      message={message}
+                    />
+                  );
+                })}
               </div>
             )}
           </CardContent>
@@ -427,9 +459,15 @@ export function TaskDetailPage() {
               <CardTitle>Artifacts ({artifacts.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4" data-test-id="task-artifacts">
+              <div
+                className="space-y-4"
+                data-test-id="task-artifacts"
+              >
                 {artifacts.map((artifact) => (
-                  <ArtifactCard key={artifact.index} artifact={artifact} />
+                  <ArtifactCard
+                    key={artifact.index}
+                    artifact={artifact}
+                  />
                 ))}
               </div>
             </CardContent>
@@ -443,9 +481,7 @@ export function TaskDetailPage() {
           </CardHeader>
           <CardContent>
             {statusHistory.length === 0 ? (
-              <p className="text-sm text-gray-400">
-                No status history available
-              </p>
+              <p className="text-sm text-gray-400">No status history available</p>
             ) : (
               <StatusTimeline entries={statusHistory} />
             )}

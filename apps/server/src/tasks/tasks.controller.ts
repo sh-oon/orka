@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { TasksService } from './tasks.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { TasksService } from './tasks.service';
 
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
@@ -16,12 +16,12 @@ export class TasksController {
   findByAgent(
     @Param('agentId') agentId: string,
     @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
+    @Query('offset') offset?: string
   ) {
     return this.tasksService.findByAgent(
       agentId,
       limit ? parseInt(limit, 10) : 50,
-      offset ? parseInt(offset, 10) : 0,
+      offset ? parseInt(offset, 10) : 0
     );
   }
 }

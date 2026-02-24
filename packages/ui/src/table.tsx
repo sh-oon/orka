@@ -1,9 +1,9 @@
 import {
   forwardRef,
   type HTMLAttributes,
+  type ReactNode,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
-  type ReactNode,
 } from 'react';
 
 export interface TableProps extends HTMLAttributes<HTMLTableElement> {
@@ -25,33 +25,30 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
         </table>
       </div>
     );
-  },
+  }
 );
 Table.displayName = 'Table';
 
-export interface TableHeaderProps
-  extends HTMLAttributes<HTMLTableSectionElement> {
+export interface TableHeaderProps extends HTMLAttributes<HTMLTableSectionElement> {
   children: ReactNode;
 }
 
-export const TableHeader = forwardRef<
-  HTMLTableSectionElement,
-  TableHeaderProps
->(({ children, className, ...props }, ref) => {
-  return (
-    <thead
-      ref={ref}
-      className={`border-b border-gray-200 dark:border-gray-700 ${className ?? ''}`.trim()}
-      {...props}
-    >
-      {children}
-    </thead>
-  );
-});
+export const TableHeader = forwardRef<HTMLTableSectionElement, TableHeaderProps>(
+  ({ children, className, ...props }, ref) => {
+    return (
+      <thead
+        ref={ref}
+        className={`border-b border-gray-200 dark:border-gray-700 ${className ?? ''}`.trim()}
+        {...props}
+      >
+        {children}
+      </thead>
+    );
+  }
+);
 TableHeader.displayName = 'TableHeader';
 
-export interface TableBodyProps
-  extends HTMLAttributes<HTMLTableSectionElement> {
+export interface TableBodyProps extends HTMLAttributes<HTMLTableSectionElement> {
   children: ReactNode;
 }
 
@@ -66,7 +63,7 @@ export const TableBody = forwardRef<HTMLTableSectionElement, TableBodyProps>(
         {children}
       </tbody>
     );
-  },
+  }
 );
 TableBody.displayName = 'TableBody';
 
@@ -85,7 +82,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
         {children}
       </tr>
     );
-  },
+  }
 );
 TableRow.displayName = 'TableRow';
 
@@ -104,7 +101,7 @@ export const TableHead = forwardRef<HTMLTableCellElement, TableHeadProps>(
         {children}
       </th>
     );
-  },
+  }
 );
 TableHead.displayName = 'TableHead';
 
@@ -123,6 +120,6 @@ export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(
         {children}
       </td>
     );
-  },
+  }
 );
 TableCell.displayName = 'TableCell';

@@ -7,10 +7,11 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "dev:all": "docker compose -f docker/docker-compose.yml up -d && pnpm db:generate && pnpm db:push && turbo run dev",
     "build": "turbo run build",
-    "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write --unsafe .",
+    "format": "biome format --write .",
     "db:generate": "pnpm --filter @a2a/prisma generate",
     "db:migrate": "pnpm --filter @a2a/prisma migrate:dev",
     "db:push": "pnpm --filter @a2a/prisma db:push",
@@ -18,8 +19,8 @@
     "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "prettier": "^3.4.2",
-    "turbo": "^2.4.4"
+    "turbo": "^2.4.4",
+    "@biomejs/biome": "^2.2.5"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

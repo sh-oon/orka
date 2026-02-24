@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { api } from '@/lib/api';
-import { SDUIRenderer } from '@/components/sdui-renderer';
 import type { SDUIScreen } from '@a2a/types';
+import { useParams } from 'react-router-dom';
+import { SDUIRenderer } from '@/components/sdui-renderer';
+import { api } from '@/lib/api';
 
 export function SDUIPage() {
   const { screenId } = useParams<{ screenId: string }>();
@@ -21,7 +21,10 @@ export function SDUIPage() {
 
   if (loading) {
     return (
-      <div className="text-gray-500" data-test-id="sdui-loading">
+      <div
+        className="text-gray-500"
+        data-test-id="sdui-loading"
+      >
         Loading screen...
       </div>
     );
@@ -41,14 +44,20 @@ export function SDUIPage() {
 
   if (!screen) {
     return (
-      <div className="text-gray-500" data-test-id="sdui-not-found">
+      <div
+        className="text-gray-500"
+        data-test-id="sdui-not-found"
+      >
         Screen not found
       </div>
     );
   }
 
   return (
-    <div className="space-y-4" data-test-id="sdui-screen">
+    <div
+      className="space-y-4"
+      data-test-id="sdui-screen"
+    >
       <h1 className="text-2xl font-bold text-gray-900">{screen.title}</h1>
       <SDUIRenderer component={screen.root} />
     </div>

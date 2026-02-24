@@ -3,12 +3,12 @@
 import {
   createContext,
   forwardRef,
+  type HTMLAttributes,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useState,
-  type HTMLAttributes,
-  type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -52,7 +52,7 @@ export function Dialog({
       }
       onOpenChange?.(nextOpen);
     },
-    [isControlled, onOpenChange],
+    [isControlled, onOpenChange]
   );
 
   return (
@@ -62,8 +62,7 @@ export function Dialog({
   );
 }
 
-export interface DialogTriggerProps
-  extends HTMLAttributes<HTMLButtonElement> {
+export interface DialogTriggerProps extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   'data-test-id'?: string;
 }
@@ -83,7 +82,7 @@ export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
         {children}
       </button>
     );
-  },
+  }
 );
 DialogTrigger.displayName = 'DialogTrigger';
 
@@ -156,16 +155,26 @@ export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+              <line
+                x1="18"
+                y1="6"
+                x2="6"
+                y2="18"
+              />
+              <line
+                x1="6"
+                y1="6"
+                x2="18"
+                y2="18"
+              />
             </svg>
           </button>
           {children}
         </div>
       </div>,
-      document.body,
+      document.body
     );
-  },
+  }
 );
 DialogContent.displayName = 'DialogContent';
 
@@ -184,12 +193,11 @@ export const DialogHeader = forwardRef<HTMLDivElement, DialogHeaderProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 DialogHeader.displayName = 'DialogHeader';
 
-export interface DialogTitleProps
-  extends HTMLAttributes<HTMLHeadingElement> {
+export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   children: ReactNode;
 }
 
@@ -204,29 +212,27 @@ export const DialogTitle = forwardRef<HTMLHeadingElement, DialogTitleProps>(
         {children}
       </h2>
     );
-  },
+  }
 );
 DialogTitle.displayName = 'DialogTitle';
 
-export interface DialogDescriptionProps
-  extends HTMLAttributes<HTMLParagraphElement> {
+export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
   children: ReactNode;
 }
 
-export const DialogDescription = forwardRef<
-  HTMLParagraphElement,
-  DialogDescriptionProps
->(({ children, className, ...props }, ref) => {
-  return (
-    <p
-      ref={ref}
-      className={`text-sm text-gray-500 dark:text-gray-400 ${className ?? ''}`.trim()}
-      {...props}
-    >
-      {children}
-    </p>
-  );
-});
+export const DialogDescription = forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
+  ({ children, className, ...props }, ref) => {
+    return (
+      <p
+        ref={ref}
+        className={`text-sm text-gray-500 dark:text-gray-400 ${className ?? ''}`.trim()}
+        {...props}
+      >
+        {children}
+      </p>
+    );
+  }
+);
 DialogDescription.displayName = 'DialogDescription';
 
 export interface DialogFooterProps extends HTMLAttributes<HTMLDivElement> {
@@ -244,6 +250,6 @@ export const DialogFooter = forwardRef<HTMLDivElement, DialogFooterProps>(
         {children}
       </div>
     );
-  },
+  }
 );
 DialogFooter.displayName = 'DialogFooter';

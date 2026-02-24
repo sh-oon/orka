@@ -1,35 +1,35 @@
-import { useState, useCallback, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Button,
-  Input,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  Badge,
-} from '@a2a/ui';
-import { useToast } from '@a2a/ui';
-import { api } from '@/lib/api';
+import { type FormEvent, type KeyboardEvent, useCallback, useId, useState } from 'react';
 import type {
-  SDUIComponent,
   SDUIAction,
-  SDUIStackComponent,
-  SDUIGridComponent,
-  SDUICardComponent,
-  SDUISectionComponent,
-  SDUITextComponent,
+  SDUIAlertComponent,
   SDUIBadgeComponent,
-  SDUIStatComponent,
-  SDUITableComponent,
-  SDUIListComponent,
-  SDUIImageComponent,
   SDUIButtonComponent,
+  SDUICardComponent,
+  SDUIComponent,
   SDUIFormComponent,
   SDUIFormFieldComponent,
-  SDUIAlertComponent,
+  SDUIGridComponent,
+  SDUIImageComponent,
+  SDUIListComponent,
+  SDUISectionComponent,
+  SDUIStackComponent,
+  SDUIStatComponent,
+  SDUITableComponent,
+  SDUITextComponent,
 } from '@a2a/types';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  useToast,
+} from '@a2a/ui';
+import { useNavigate } from 'react-router-dom';
+import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
 // Action handler hook
@@ -64,7 +64,7 @@ function useActionHandler() {
           break;
       }
     },
-    [navigate, toast],
+    [navigate, toast]
   );
 }
 
@@ -76,8 +76,19 @@ function StackRenderer({ component }: { component: SDUIStackComponent }) {
   const isHorizontal = component.direction === 'horizontal';
   const gapClass = component.gap ? `gap-${component.gap}` : 'gap-4';
 
-  const alignMap = { start: 'items-start', center: 'items-center', end: 'items-end', stretch: 'items-stretch' };
-  const justifyMap = { start: 'justify-start', center: 'justify-center', end: 'justify-end', between: 'justify-between', around: 'justify-around' };
+  const alignMap = {
+    start: 'items-start',
+    center: 'items-center',
+    end: 'items-end',
+    stretch: 'items-stretch',
+  };
+  const justifyMap = {
+    start: 'justify-start',
+    center: 'justify-center',
+    end: 'justify-end',
+    between: 'justify-between',
+    around: 'justify-around',
+  };
 
   const classes = [
     'flex',
@@ -93,21 +104,32 @@ function StackRenderer({ component }: { component: SDUIStackComponent }) {
   return (
     <div className={classes}>
       {component.children?.map((child, i) => (
-        <SDUIRenderer key={child.id ?? i} component={child} />
+        <SDUIRenderer
+          key={child.id ?? i}
+          component={child}
+        />
       ))}
     </div>
   );
 }
 
 function GridRenderer({ component }: { component: SDUIGridComponent }) {
-  const colsMap: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
+  const colsMap: Record<number, string> = {
+    1: 'grid-cols-1',
+    2: 'grid-cols-2',
+    3: 'grid-cols-3',
+    4: 'grid-cols-4',
+  };
   const gapClass = component.gap ? `gap-${component.gap}` : 'gap-4';
   const colsClass = colsMap[component.columns] ?? `grid-cols-${component.columns}`;
 
   return (
     <div className={`grid ${colsClass} ${gapClass}`}>
       {component.children?.map((child, i) => (
-        <SDUIRenderer key={child.id ?? i} component={child} />
+        <SDUIRenderer
+          key={child.id ?? i}
+          component={child}
+        />
       ))}
     </div>
   );
@@ -119,16 +141,17 @@ function CardRenderer({ component }: { component: SDUICardComponent }) {
       {(component.title || component.description) && (
         <CardHeader>
           {component.title && <CardTitle>{component.title}</CardTitle>}
-          {component.description && (
-            <CardDescription>{component.description}</CardDescription>
-          )}
+          {component.description && <CardDescription>{component.description}</CardDescription>}
         </CardHeader>
       )}
       {component.children && component.children.length > 0 && (
         <CardContent>
           <div className="space-y-3">
             {component.children.map((child, i) => (
-              <SDUIRenderer key={child.id ?? i} component={child} />
+              <SDUIRenderer
+                key={child.id ?? i}
+                component={child}
+              />
             ))}
           </div>
         </CardContent>
@@ -145,9 +168,7 @@ function SectionRenderer({ component }: { component: SDUISectionComponent }) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900">{component.title}</h2>
-          {component.subtitle && (
-            <p className="text-sm text-gray-500">{component.subtitle}</p>
-          )}
+          {component.subtitle && <p className="text-sm text-gray-500">{component.subtitle}</p>}
         </div>
         {component.collapsible && (
           <Button
@@ -159,9 +180,13 @@ function SectionRenderer({ component }: { component: SDUISectionComponent }) {
           </Button>
         )}
       </div>
-      {!collapsed && component.children?.map((child, i) => (
-        <SDUIRenderer key={child.id ?? i} component={child} />
-      ))}
+      {!collapsed &&
+        component.children?.map((child, i) => (
+          <SDUIRenderer
+            key={child.id ?? i}
+            component={child}
+          />
+        ))}
     </section>
   );
 }
@@ -209,7 +234,11 @@ function StatRenderer({ component }: { component: SDUIStatComponent }) {
       {component.change && (
         <p
           className={`mt-1 text-xs font-medium ${
-            component.trend === 'up' ? 'text-green-600' : component.trend === 'down' ? 'text-red-600' : 'text-gray-500'
+            component.trend === 'up'
+              ? 'text-green-600'
+              : component.trend === 'down'
+                ? 'text-red-600'
+                : 'text-gray-500'
           }`}
         >
           {component.trend === 'up' ? '+' : component.trend === 'down' ? '-' : ''}
@@ -246,15 +275,24 @@ function TableRenderer({ component }: { component: SDUITableComponent }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {component.rows.map((row, i) => (
-            <tr key={i} className="hover:bg-gray-50">
-              {component.columns.map((col) => (
-                <td key={col.key} className="px-4 py-3 text-gray-700">
-                  {row[col.key] ?? ''}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {component.rows.map((row) => {
+            const rowKey = component.columns.map((col) => row[col.key] ?? '').join('|');
+            return (
+              <tr
+                key={rowKey}
+                className="hover:bg-gray-50"
+              >
+                {component.columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className="px-4 py-3 text-gray-700"
+                  >
+                    {row[col.key] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -280,18 +318,26 @@ function ListRenderer({ component }: { component: SDUIListComponent }) {
           className={`flex items-center justify-between px-4 py-3 ${
             item.href ? 'cursor-pointer hover:bg-gray-50' : ''
           }`}
+          role={item.href ? 'link' : undefined}
+          tabIndex={item.href ? 0 : undefined}
           onClick={item.href ? () => navigate(item.href!) : undefined}
+          onKeyDown={
+            item.href
+              ? (e: KeyboardEvent<HTMLLIElement>) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(item.href!);
+                  }
+                }
+              : undefined
+          }
         >
           <div>
             <p className="text-sm font-medium text-gray-900">{item.title}</p>
-            {item.subtitle && (
-              <p className="text-xs text-gray-500">{item.subtitle}</p>
-            )}
+            {item.subtitle && <p className="text-xs text-gray-500">{item.subtitle}</p>}
           </div>
           {item.badge && (
-            <Badge variant={item.badge.variant ?? 'default'}>
-              {item.badge.label}
-            </Badge>
+            <Badge variant={item.badge.variant ?? 'default'}>{item.badge.label}</Badge>
           )}
         </li>
       ))}
@@ -350,7 +396,10 @@ function FormRenderer({ component }: { component: SDUIFormComponent }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4"
+    >
       {component.children?.map((child, i) => {
         if (child.type === 'form-field') {
           return (
@@ -362,7 +411,12 @@ function FormRenderer({ component }: { component: SDUIFormComponent }) {
             />
           );
         }
-        return <SDUIRenderer key={child.id ?? i} component={child} />;
+        return (
+          <SDUIRenderer
+            key={child.id ?? i}
+            component={child}
+          />
+        );
       })}
       <Button type="submit">{component.submitLabel ?? 'Submit'}</Button>
     </form>
@@ -378,14 +432,21 @@ function FormFieldRenderer({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const generatedId = useId();
+  const fieldId = component.id ?? `${generatedId}-${component.name}`;
+
   if (component.fieldType === 'textarea') {
     return (
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">
+        <label
+          htmlFor={fieldId}
+          className="text-sm font-medium text-gray-700"
+        >
           {component.label}
           {component.required && <span className="text-red-500"> *</span>}
         </label>
         <textarea
+          id={fieldId}
           className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           rows={3}
           value={value}
@@ -400,11 +461,15 @@ function FormFieldRenderer({
   if (component.fieldType === 'select') {
     return (
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-gray-700">
+        <label
+          htmlFor={fieldId}
+          className="text-sm font-medium text-gray-700"
+        >
           {component.label}
           {component.required && <span className="text-red-500"> *</span>}
         </label>
         <select
+          id={fieldId}
           className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -412,7 +477,10 @@ function FormFieldRenderer({
         >
           <option value="">{component.placeholder ?? 'Select...'}</option>
           {component.options?.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option
+              key={opt.value}
+              value={opt.value}
+            >
               {opt.label}
             </option>
           ))}
@@ -447,12 +515,13 @@ function AlertRenderer({ component }: { component: SDUIAlertComponent }) {
   const style = variantStyles[component.variant ?? 'info'] ?? variantStyles.info;
 
   return (
-    <div className={`rounded-md border p-4 ${style}`} role="alert">
+    <div
+      className={`rounded-md border p-4 ${style}`}
+      role="alert"
+    >
       <div className="flex items-start justify-between">
         <div>
-          {component.title && (
-            <p className="font-medium">{component.title}</p>
-          )}
+          {component.title && <p className="font-medium">{component.title}</p>}
           <p className="text-sm">{component.message}</p>
         </div>
         {component.dismissible && (

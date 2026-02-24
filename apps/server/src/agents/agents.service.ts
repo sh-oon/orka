@@ -1,8 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
-import { CreateAgentDto } from './dto/create-agent.dto';
-import { UpdateAgentDto } from './dto/update-agent.dto';
+import type { Agent, AgentSkill } from '@a2a/prisma';
 import type { AgentCard } from '@a2a/types';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import type { DatabaseService } from '../database/database.service';
+import type { CreateAgentDto } from './dto/create-agent.dto';
+import type { UpdateAgentDto } from './dto/update-agent.dto';
+
+type AgentWithSkills = Agent & { skills: AgentSkill[] };
 
 @Injectable()
 export class AgentsService {
@@ -77,7 +80,7 @@ export class AgentsService {
     return this.db.agent.delete({ where: { id } });
   }
 
-  buildAgentCard(agent: any, baseUrl: string): AgentCard {
+  buildAgentCard(agent: AgentWithSkills, baseUrl: string): AgentCard {
     return {
       name: agent.name,
       description: agent.description,
@@ -97,7 +100,7 @@ export class AgentsService {
       },
       defaultInputModes: agent.defaultInputModes,
       defaultOutputModes: agent.defaultOutputModes,
-      skills: agent.skills.map((s: any) => ({
+      skills: agent.skills.map((s: AgentSkill) => ({
         id: s.id,
         name: s.name,
         description: s.description,

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { createHash, randomBytes } from 'crypto';
-import { DatabaseService } from '../database/database.service';
+import { createHash, randomBytes } from 'node:crypto';
+import type { DatabaseService } from '../database/database.service';
 
 @Injectable()
 export class ApiKeysService {

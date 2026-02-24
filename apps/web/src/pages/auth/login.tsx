@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { type FormEvent, useState } from 'react';
 import { Button, Input } from '@a2a/ui';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 
 export function LoginPage() {
@@ -29,9 +29,7 @@ export function LoginPage() {
       <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
         <header className="mb-8 text-center">
           <h1 className="text-2xl font-bold text-gray-900">Sign In</h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Welcome back to the A2A Platform
-          </p>
+          <p className="mt-2 text-sm text-gray-600">Welcome back to the A2A Platform</p>
         </header>
 
         {error && (

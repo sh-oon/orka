@@ -1,8 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import type { AgentCapabilities, AgentSkill } from '@a2a/types';
+import { Button, Card, CardContent, CardHeader, CardTitle, Input, useToast } from '@a2a/ui';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '@a2a/ui';
-import { useToast } from '@a2a/ui';
-import type { AgentSkill, AgentCapabilities } from '@a2a/types';
 import { api } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
@@ -143,16 +142,25 @@ export function EditAgentPage() {
 
   return (
     <section aria-label="Edit agent">
-      <nav aria-label="Breadcrumb" className="mb-4">
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-4"
+      >
         <ol className="flex items-center gap-1 text-sm text-gray-500">
           <li>
-            <Link to="/dashboard/agents" className="hover:text-gray-700">
+            <Link
+              to="/dashboard/agents"
+              className="hover:text-gray-700"
+            >
               Agents
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <Link to={`/dashboard/agents/${id}`} className="hover:text-gray-700">
+            <Link
+              to={`/dashboard/agents/${id}`}
+              className="hover:text-gray-700"
+            >
               {name || 'Agent'}
             </Link>
           </li>

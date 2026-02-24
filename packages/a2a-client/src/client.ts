@@ -2,13 +2,23 @@ import type {
   AgentCard,
   JSONRPCRequest,
   JSONRPCResponse,
-  Task,
-  Message,
-  TaskSendParams,
-  TaskQueryParams,
-  TaskIdParams,
   SSEEvent,
+  Task,
+  TaskIdParams,
+  TaskQueryParams,
+  TaskSendParams,
 } from '@a2a/types';
+
+/**
+ * A parsed SSE event from a fetch-based stream, containing the event type
+ * and the deserialized event data.
+ */
+export interface ParsedSSEEvent {
+  /** The SSE event type (e.g., "task:status", "task:artifact"). */
+  type: string;
+  /** The parsed event data payload. */
+  data: SSEEvent;
+}
 
 /**
  * Configuration options for the A2A client.
@@ -47,7 +57,7 @@ export class A2AClient {
    */
   async discover(): Promise<AgentCard> {
     const res = await fetch(
-      `${this.config.baseUrl}/agents/${this.config.agentId}/.well-known/agent.json`,
+      `${this.config.baseUrl}/agents/${this.config.agentId}/.well-known/agent.json`
     );
     if (!res.ok) throw new Error(`Discovery failed: ${res.status}`);
     return res.json();
@@ -116,7 +126,7 @@ export class A2AClient {
   streamTask(
     taskId: string,
     onEvent: (event: SSEEvent) => void,
-    onError?: (error: Error) => void,
+    onError?: (error: Error) => void
   ): () => void {
     const url = `${this.config.baseUrl}/a2a/${this.config.agentId}/stream/${taskId}`;
     const eventSource = new EventSource(url);
@@ -140,7 +150,7 @@ export class A2AClient {
     const handleClose = () => {
       eventSource.close();
     };
-    const handleError = (e: Event) => {
+    const handleError = (_e: Event) => {
       onError?.(new Error('SSE connection error'));
     };
 
@@ -170,8 +180,8 @@ export class A2AClient {
    */
   async streamMessageWithFetch(
     taskId: string,
-    onEvent: (event: { type: string; data: any }) => void,
-    onError?: (error: Error) => void,
+    onEvent: (event: ParsedSSEEvent) => void,
+    onError?: (error: Error) => void
   ): Promise<() => void> {
     const url = `${this.config.baseUrl}/a2a/${this.config.agentId}/stream/${taskId}`;
     let aborted = false;

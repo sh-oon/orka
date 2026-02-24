@@ -1,15 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
+import type { Task, TaskArtifact, TaskMessage, TaskStatusHistory } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
-import { TasksService } from '../tasks/tasks.service';
-import { AgentsService } from '../agents/agents.service';
 import {
   A2AErrorCodes,
   type JSONRPCRequest,
   type JSONRPCResponse,
-  type TaskSendParams,
-  type TaskQueryParams,
   type TaskIdParams,
+  type TaskQueryParams,
+  type TaskSendParams,
 } from '@a2a/types';
+import { Injectable, Logger } from '@nestjs/common';
+import type { AgentsService } from '../agents/agents.service';
+import type { TasksService } from '../tasks/tasks.service';
+
+type TaskWithRelations = Task & {
+  statusHistory: TaskStatusHistory[];
+  messages: TaskMessage[];
+  artifacts: TaskArtifact[];
+};
 
 @Injectable()
 export class A2AService {
@@ -17,7 +24,7 @@ export class A2AService {
 
   constructor(
     private tasksService: TasksService,
-    private agentsService: AgentsService,
+    private agentsService: AgentsService
   ) {}
 
   async handleJsonRpc(agentId: string, request: JSONRPCRequest): Promise<JSONRPCResponse> {
@@ -30,33 +37,46 @@ export class A2AService {
         case 'tasks/cancel':
           return this.handleTasksCancel(request);
         default:
-          return this.errorResponse(request.id, A2AErrorCodes.METHOD_NOT_FOUND, `Method not found: ${request.method}`);
+          return this.errorResponse(
+            request.id,
+            A2AErrorCodes.METHOD_NOT_FOUND,
+            `Method not found: ${request.method}`
+          );
       }
     } catch (error) {
       this.logger.error(`JSON-RPC error: ${error}`);
       return this.errorResponse(
         request.id,
         A2AErrorCodes.INTERNAL_ERROR,
-        error instanceof Error ? error.message : 'Internal error',
+        error instanceof Error ? error.message : 'Internal error'
       );
     }
   }
 
   private async handleMessageSend(
     agentId: string,
-    request: JSONRPCRequest,
+    request: JSONRPCRequest
   ): Promise<JSONRPCResponse> {
     const params = request.params as TaskSendParams;
     if (!params || !params.message) {
-      return this.errorResponse(request.id, A2AErrorCodes.INVALID_PARAMS, 'Missing message parameter');
+      return this.errorResponse(
+        request.id,
+        A2AErrorCodes.INVALID_PARAMS,
+        'Missing message parameter'
+      );
     }
 
     await this.agentsService.findOne(agentId);
 
-    let task;
+    let task: TaskWithRelations;
     if (params.id) {
       task = await this.tasksService.findOne(params.id);
-      await this.tasksService.addMessage(task.id, params.message.role, params.message.parts, params.message.metadata);
+      await this.tasksService.addMessage(
+        task.id,
+        params.message.role,
+        params.message.parts,
+        params.message.metadata
+      );
 
       if (task.state === TaskState.INPUT_REQUIRED) {
         await this.tasksService.transition(task.id, TaskState.WORKING);
@@ -93,7 +113,7 @@ export class A2AService {
     return this.successResponse(request.id, this.formatTask(task));
   }
 
-  private formatTask(task: any, historyLength?: number) {
+  private formatTask(task: TaskWithRelations, historyLength?: number) {
     const latestStatus = task.statusHistory?.[0];
     const history = task.messages ?? [];
     const limitedHistory = historyLength != null ? history.slice(-historyLength) : history;
@@ -105,12 +125,12 @@ export class A2AService {
         state: task.state.toLowerCase().replace('_', '-'),
         timestamp: latestStatus?.timestamp?.toISOString() ?? task.updatedAt.toISOString(),
       },
-      history: limitedHistory.map((m: any) => ({
+      history: limitedHistory.map((m: TaskMessage) => ({
         role: m.role,
         parts: m.parts,
         metadata: m.metadata,
       })),
-      artifacts: (task.artifacts ?? []).map((a: any) => ({
+      artifacts: (task.artifacts ?? []).map((a: TaskArtifact) => ({
         name: a.name,
         description: a.description,
         parts: a.parts,
@@ -127,7 +147,12 @@ export class A2AService {
     return { jsonrpc: '2.0', id, result };
   }
 
-  private errorResponse(id: string | number, code: number, message: string, data?: unknown): JSONRPCResponse {
+  private errorResponse(
+    id: string | number,
+    code: number,
+    message: string,
+    data?: unknown
+  ): JSONRPCResponse {
     return { jsonrpc: '2.0', id, error: { code, message, data } };
   }
 }

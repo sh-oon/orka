@@ -1,16 +1,17 @@
-import { Controller, Post, Get, Body, UseGuards, Req, Res } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { Response } from 'express';
+import type { AuthService } from './auth.service';
+import type { LoginDto } from './dto/login.dto';
+import type { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { Request, Response } from 'express';
-import { ConfigService } from '@nestjs/config';
+import type { AuthenticatedRequest } from './types';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private authService: AuthService,
-    private configService: ConfigService,
+    private configService: ConfigService
   ) {}
 
   @Post('register')
@@ -35,15 +36,15 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  getMe(@Req() req: Request) {
-    const user = req.user as any;
-    return { id: user.id, email: user.email, name: user.name };
+  getMe(@Req() req: AuthenticatedRequest) {
+    const { id, email, name } = req.user;
+    return { id, email, name };
   }
 
   @Get('profile')
   @UseGuards(JwtAuthGuard)
-  getProfile(@Req() req: Request) {
-    return this.authService.getProfile((req.user as any).id);
+  getProfile(@Req() req: AuthenticatedRequest) {
+    return this.authService.getProfile(req.user.id);
   }
 
   private setAuthCookie(res: Response, token: string) {

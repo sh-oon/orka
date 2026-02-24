@@ -1,7 +1,7 @@
-import { Controller, Get, Param, Req, UseGuards, NotFoundException } from '@nestjs/common';
-import { Request } from 'express';
+import { Controller, Get, NotFoundException, Param, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { SDUIService } from './sdui.service';
+import type { AuthenticatedRequest } from '../auth/types';
+import type { SDUIService } from './sdui.service';
 
 @Controller('sdui')
 @UseGuards(JwtAuthGuard)
@@ -16,11 +16,8 @@ export class SDUIController {
 
   /** GET /sdui/screens/:screenId - Returns an SDUIScreen for the given screen ID. */
   @Get('screens/:screenId')
-  async getScreen(
-    @Param('screenId') screenId: string,
-    @Req() req: Request,
-  ) {
-    const userId = (req.user as any).id;
+  async getScreen(@Param('screenId') screenId: string, @Req() req: AuthenticatedRequest) {
+    const userId = req.user.id;
     const screen = await this.sduiService.getScreen(screenId, userId);
 
     if (!screen) {

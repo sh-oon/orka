@@ -2,8 +2,7 @@
 
 import { forwardRef, type InputHTMLAttributes, useId } from 'react';
 
-export interface InputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
+export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string;
   error?: string;
   'data-test-id'?: string;
@@ -11,25 +10,18 @@ export interface InputProps
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    {
-      label,
-      error,
-      className,
-      type = 'text',
-      id: externalId,
-      'data-test-id': testId,
-      ...props
-    },
-    ref,
+    { label, error, className, type = 'text', id: externalId, 'data-test-id': testId, ...props },
+    ref
   ) => {
     const generatedId = useId();
     const inputId = externalId ?? generatedId;
 
-    const inputClasses = `block w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
-      error
-        ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-        : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100'
-    } ${className ?? ''}`.trim();
+    const inputClasses =
+      `block w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
+        error
+          ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
+          : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100'
+      } ${className ?? ''}`.trim();
 
     return (
       <div className="flex flex-col gap-1.5">
@@ -63,7 +55,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  },
+  }
 );
 
 Input.displayName = 'Input';

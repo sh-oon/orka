@@ -11,8 +11,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@a2a/ui": "workspace:*",
+    "@a2a/lib": "workspace:*",
     "@a2a/types": "workspace:*",
+    "@a2a/ui": "workspace:*",
+    "lucide-react": "^0.575.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.3"

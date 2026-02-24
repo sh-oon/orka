@@ -137,39 +137,6 @@ const typography = {
 export type Typography = keyof typeof typography;
 
 // ---------------------------------------------------------------------------
-// Text Color
-// ---------------------------------------------------------------------------
-
-const textColors = {
-  /** Default text color (maps to `text-foreground`) */
-  foreground: 'foreground',
-  /** Secondary text (maps to `text-muted-foreground`) */
-  muted: 'muted',
-  /** Primary accent (maps to `text-primary`) */
-  primary: 'primary',
-  /** Error text (maps to `text-destructive-600`) */
-  destructive: 'destructive',
-  /** Success text (maps to `text-success-600`) */
-  success: 'success',
-  /** Warning text (maps to `text-warning-600`) */
-  warning: 'warning',
-  /** Inherit from parent (maps to `text-inherit`) */
-  inherit: 'inherit',
-} as const;
-
-export type TextColor = keyof typeof textColors;
-
-export const colorClassMap: Record<TextColor, string> = {
-  foreground: 'text-foreground',
-  muted: 'text-muted-foreground',
-  primary: 'text-primary',
-  destructive: 'text-destructive-600',
-  success: 'text-success-600',
-  warning: 'text-warning-600',
-  inherit: 'text-inherit',
-};
-
-// ---------------------------------------------------------------------------
 // Text Align
 // ---------------------------------------------------------------------------
 

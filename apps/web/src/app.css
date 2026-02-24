@@ -1,1 +1,6 @@
 @import "tailwindcss";
+@import "@a2a/lib/tokens.css";
+@import "@a2a/lib/semantic.css";
+@import "@a2a/lib/typography.css";
+
+@source "../../../packages/ui/src/**/*.{ts,tsx}";

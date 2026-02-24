@@ -1,4 +1,4 @@
-import { Button } from '@a2a/ui';
+import { Button, TopLayout } from '@a2a/ui';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 
@@ -21,57 +21,53 @@ export function DashboardLayout() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
-        <nav
-          className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3"
-          aria-label="Dashboard navigation"
+    <TopLayout
+      className="bg-gray-50"
+      navLabel="Dashboard navigation"
+      logo={
+        <NavLink
+          to="/dashboard"
+          className="text-lg font-bold text-gray-900"
         >
-          <div className="flex items-center gap-6">
-            <NavLink
-              to="/dashboard"
-              className="text-lg font-bold text-gray-900"
-            >
-              A2A Platform
-            </NavLink>
-            <ul className="flex items-center gap-1">
-              {navItems.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    className={navLinkClassName}
-                    data-test-id={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span
-              className="text-sm text-gray-600"
-              data-test-id="nav-user-email"
-            >
-              {user?.email}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={logout}
-              data-test-id="logout-button"
-            >
-              Sign Out
-            </Button>
-          </div>
-        </nav>
-      </header>
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
-        <Outlet />
-      </main>
-    </div>
+          A2A Platform
+        </NavLink>
+      }
+      nav={
+        <ul className="flex items-center gap-1">
+          {navItems.map((item) => (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className={navLinkClassName}
+                data-test-id={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                {item.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      }
+      actions={
+        <>
+          <span
+            className="text-sm text-gray-600"
+            data-test-id="nav-user-email"
+          >
+            {user?.email}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            data-test-id="logout-button"
+          >
+            Sign Out
+          </Button>
+        </>
+      }
+    >
+      <Outlet />
+    </TopLayout>
   );
 }

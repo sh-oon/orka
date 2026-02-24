@@ -10,11 +10,14 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/guards/api-key.guard';
 import { RedisService } from '../redis/redis.service';
 import { A2AService } from './a2a.service';
 
+@ApiTags('A2A Protocol')
+@ApiBearerAuth('api-key')
 @Controller('a2a')
 export class A2AController {
   private readonly logger = new Logger(A2AController.name);
@@ -27,6 +30,10 @@ export class A2AController {
   @Post(':agentId')
   @UseGuards(ApiKeyGuard)
   @HttpCode(200)
+  @ApiOperation({ summary: 'Send a JSON-RPC request to an agent' })
+  @ApiParam({ name: 'agentId', description: 'Target agent ID' })
+  @ApiResponse({ status: 200, description: 'JSON-RPC response' })
+  @ApiResponse({ status: 401, description: 'Invalid or missing API key' })
   async handleJsonRpc(@Param('agentId') agentId: string, @Body() request: JSONRPCRequest) {
     if (request.jsonrpc !== '2.0' || !request.method) {
       return {
@@ -41,6 +48,11 @@ export class A2AController {
 
   @Get(':agentId/stream/:taskId')
   @UseGuards(ApiKeyGuard)
+  @ApiOperation({ summary: 'Subscribe to real-time task updates via SSE' })
+  @ApiParam({ name: 'agentId', description: 'Agent ID' })
+  @ApiParam({ name: 'taskId', description: 'Task ID to stream updates for' })
+  @ApiResponse({ status: 200, description: 'SSE stream of task events' })
+  @ApiResponse({ status: 401, description: 'Invalid or missing API key' })
   async streamTask(
     @Param('agentId') agentId: string,
     @Param('taskId') taskId: string,

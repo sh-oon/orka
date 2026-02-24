@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Button, Input } from '@a2a/ui';
+import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 
@@ -34,13 +34,9 @@ export function RegisterPage() {
         </header>
 
         {error && (
-          <div
-            role="alert"
-            data-test-id="register-error"
-            className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </div>
+          <Alert variant="error" className="mb-6" data-test-id="register-error">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         <form
@@ -48,7 +44,7 @@ export function RegisterPage() {
           className="flex flex-col gap-5"
           data-test-id="register-form"
         >
-          <Input
+          <TextField
             label="Name"
             type="text"
             placeholder="Your name (optional)"
@@ -57,7 +53,7 @@ export function RegisterPage() {
             autoComplete="name"
             data-test-id="register-name"
           />
-          <Input
+          <TextField
             label="Email"
             type="email"
             placeholder="you@example.com"
@@ -67,15 +63,15 @@ export function RegisterPage() {
             autoComplete="email"
             data-test-id="register-email"
           />
-          <Input
+          <PasswordField
             label="Password"
-            type="password"
             placeholder="Choose a password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={8}
             autoComplete="new-password"
+            helperText="Minimum 8 characters"
             data-test-id="register-password"
           />
           <Button

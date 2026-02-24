@@ -1,11 +1,10 @@
 import { cn } from '@a2a/shared';
-import type { TextAlign, TextColor, Typography } from './text.variants';
-import { alignClassMap, colorClassMap } from './text.variants';
+import type { TextAlign, Typography } from './text.variants';
+import { alignClassMap } from './text.variants';
 
 export interface TextProps extends React.HTMLAttributes<HTMLElement> {
   as?: React.ElementType;
   typography?: Typography;
-  color?: TextColor;
   lineLimit?: number;
   align?: TextAlign;
   ref?: React.Ref<HTMLElement>;
@@ -14,7 +13,6 @@ export interface TextProps extends React.HTMLAttributes<HTMLElement> {
 export function Text({
   as: Component = 'p',
   typography = 'text-md-regular',
-  color,
   lineLimit,
   align,
   className,
@@ -35,7 +33,6 @@ export function Text({
     <Component
       ref={ref}
       className={cn(
-        color && colorClassMap[color],
         align && alignClassMap[align],
         typography,
         className

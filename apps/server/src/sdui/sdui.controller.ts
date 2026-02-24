@@ -1,21 +1,28 @@
 import { Controller, Get, NotFoundException, Param, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/types';
 import { SDUIService } from './sdui.service';
 
+@ApiTags('SDUI')
+@ApiBearerAuth('jwt')
 @Controller('sdui')
 @UseGuards(JwtAuthGuard)
 export class SDUIController {
   constructor(private readonly sduiService: SDUIService) {}
 
-  /** GET /sdui/screens - Returns list of available screen IDs. */
   @Get('screens')
+  @ApiOperation({ summary: 'List available SDUI screen IDs' })
+  @ApiResponse({ status: 200, description: 'Array of screen IDs' })
   getAvailableScreens() {
     return this.sduiService.getAvailableScreens();
   }
 
-  /** GET /sdui/screens/:screenId - Returns an SDUIScreen for the given screen ID. */
   @Get('screens/:screenId')
+  @ApiOperation({ summary: 'Get an SDUI screen by ID' })
+  @ApiParam({ name: 'screenId', description: 'Screen ID (e.g. agent-overview, task-monitor)' })
+  @ApiResponse({ status: 200, description: 'SDUI screen with component tree' })
+  @ApiResponse({ status: 404, description: 'Screen not found' })
   async getScreen(@Param('screenId') screenId: string, @Req() req: AuthenticatedRequest) {
     const userId = req.user.id;
     const screen = await this.sduiService.getScreen(screenId, userId);

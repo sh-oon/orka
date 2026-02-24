@@ -1,8 +1,7 @@
 {
   "extends": "@a2a/tsconfig/react-library.json",
   "compilerOptions": {
-    "outDir": "./dist",
     "rootDir": "./src"
   },
-  "include": ["src"]
+  "include": ["./src/**/*"]
 }

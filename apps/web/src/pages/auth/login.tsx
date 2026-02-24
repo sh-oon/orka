@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Button, Input } from '@a2a/ui';
+import { Alert, Text, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
 
@@ -28,18 +28,19 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
         <header className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Sign In</h1>
+          <Text
+            typography="title-xl-bold"
+            as="h1"
+          >
+            Sign In
+          </Text>
           <p className="mt-2 text-sm text-gray-600">Welcome back to the A2A Platform</p>
         </header>
 
         {error && (
-          <div
-            role="alert"
-            data-test-id="login-error"
-            className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </div>
+          <Alert variant="error" className="mb-6" data-test-id="login-error">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         <form
@@ -47,7 +48,7 @@ export function LoginPage() {
           className="flex flex-col gap-5"
           data-test-id="login-form"
         >
-          <Input
+          <TextField
             label="Email"
             type="email"
             placeholder="you@example.com"
@@ -57,9 +58,8 @@ export function LoginPage() {
             autoComplete="email"
             data-test-id="login-email"
           />
-          <Input
+          <PasswordField
             label="Password"
-            type="password"
             placeholder="Your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

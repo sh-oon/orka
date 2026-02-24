@@ -4,7 +4,8 @@ export default defineConfig({
   entry: ['src/index.ts'],
   format: ['cjs', 'esm'],
   dts: true,
-  clean: true,
-  sourcemap: true,
-  external: ['react', 'react-dom'],
+  external: ['react', 'react-dom', 'overlay-kit', 'sonner', 'gsap', 'lucide-react'],
+  banner: {
+    js: '"use client";',
+  },
 });

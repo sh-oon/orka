@@ -1,18 +1,30 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TasksService } from './tasks.service';
 
+@ApiTags('Tasks')
+@ApiBearerAuth('jwt')
 @Controller('tasks')
 @UseGuards(JwtAuthGuard)
 export class TasksController {
   constructor(private tasksService: TasksService) {}
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a task by ID' })
+  @ApiParam({ name: 'id', description: 'Task ID' })
+  @ApiResponse({ status: 200, description: 'Task details with messages and artifacts' })
+  @ApiResponse({ status: 404, description: 'Task not found' })
   findOne(@Param('id') id: string) {
     return this.tasksService.findOne(id);
   }
 
   @Get('agent/:agentId')
+  @ApiOperation({ summary: 'List tasks for an agent' })
+  @ApiParam({ name: 'agentId', description: 'Agent ID' })
+  @ApiQuery({ name: 'limit', description: 'Number of tasks to return', required: false, example: 50 })
+  @ApiQuery({ name: 'offset', description: 'Number of tasks to skip', required: false, example: 0 })
+  @ApiResponse({ status: 200, description: 'List of tasks for the agent' })
   findByAgent(
     @Param('agentId') agentId: string,
     @Query('limit') limit?: string,

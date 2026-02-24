@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/dashboard-layout';
-import { useAuth } from '@/lib/auth-context';
+import { useAuthStore } from '@/stores/auth';
+import { ErrorBoundary } from '@/shared/error-boundary';
 import { LoginPage } from '@/pages/auth/login';
 import { RegisterPage } from '@/pages/auth/register';
 import { DashboardPage } from '@/pages/dashboard';
@@ -14,8 +16,55 @@ import { TasksPage } from '@/pages/dashboard/tasks';
 import { TaskDetailPage } from '@/pages/dashboard/tasks/detail';
 import './app.css';
 
+function SuspenseWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <ErrorBoundary>
+      <Suspense
+        fallback={
+          <div
+            className="flex items-center justify-center py-20 text-gray-500"
+            data-test-id="page-loading"
+          >
+            Loading...
+          </div>
+        }
+      >
+        {children}
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+function GuestRoute({ children }: { children: React.ReactNode }) {
+  const user = useAuthStore((s) => s.user);
+  const isLoading = useAuthStore((s) => s.isLoading);
+
+  if (isLoading) {
+    return (
+      <div
+        className="flex min-h-screen items-center justify-center text-gray-500"
+        data-test-id="auth-loading"
+      >
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  if (user) {
+    return (
+      <Navigate
+        to="/dashboard"
+        replace
+      />
+    );
+  }
+
+  return <>{children}</>;
+}
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const user = useAuthStore((s) => s.user);
+  const isLoading = useAuthStore((s) => s.isLoading);
 
   if (isLoading) {
     return (
@@ -43,14 +92,22 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <Routes>
-      {/* Public routes */}
+      {/* Guest-only routes */}
       <Route
         path="/login"
-        element={<LoginPage />}
+        element={
+          <GuestRoute>
+            <LoginPage />
+          </GuestRoute>
+        }
       />
       <Route
         path="/register"
-        element={<RegisterPage />}
+        element={
+          <GuestRoute>
+            <RegisterPage />
+          </GuestRoute>
+        }
       />
 
       {/* Protected dashboard routes */}
@@ -64,39 +121,75 @@ export function App() {
       >
         <Route
           index
-          element={<DashboardPage />}
+          element={
+            <SuspenseWrapper>
+              <DashboardPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="agents"
-          element={<AgentsPage />}
+          element={
+            <SuspenseWrapper>
+              <AgentsPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="agents/new"
-          element={<NewAgentPage />}
+          element={
+            <SuspenseWrapper>
+              <NewAgentPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="agents/:id"
-          element={<AgentDetailPage />}
+          element={
+            <SuspenseWrapper>
+              <AgentDetailPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="agents/:id/edit"
-          element={<EditAgentPage />}
+          element={
+            <SuspenseWrapper>
+              <EditAgentPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="tasks"
-          element={<TasksPage />}
+          element={
+            <SuspenseWrapper>
+              <TasksPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="tasks/:id"
-          element={<TaskDetailPage />}
+          element={
+            <SuspenseWrapper>
+              <TaskDetailPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="settings/api-keys"
-          element={<ApiKeysPage />}
+          element={
+            <SuspenseWrapper>
+              <ApiKeysPage />
+            </SuspenseWrapper>
+          }
         />
         <Route
           path="sdui/:screenId"
-          element={<SDUIPage />}
+          element={
+            <SuspenseWrapper>
+              <SDUIPage />
+            </SuspenseWrapper>
+          }
         />
       </Route>
 

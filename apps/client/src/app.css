@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@a2a/lib/tokens.css";
+@import "@a2a/lib/semantic.css";
+@import "@a2a/lib/typography.css";
+
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+/* Safe area insets for mobile webview */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Hide scrollbar for horizontal scroll containers */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

@@ -10,7 +10,11 @@ export default defineConfig({
     },
     server: {
         proxy: {
-            '/api': { target: serverUrl, changeOrigin: true },
+            '/api': {
+                target: serverUrl,
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api/, ''),
+            },
             '/auth': { target: serverUrl, changeOrigin: true },
             '/sdui': { target: serverUrl, changeOrigin: true },
         },

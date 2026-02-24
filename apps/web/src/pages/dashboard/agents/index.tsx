@@ -1,77 +1,17 @@
-import { useEffect, useState } from 'react';
-import type { AgentCapabilities, AgentSkill } from '@a2a/types';
 import { Badge, Button } from '@a2a/ui';
 import { Link } from 'react-router-dom';
-import { api } from '@/lib/api';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/shared/ui/card';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-interface AgentRecord {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: AgentCapabilities;
-  skills: AgentSkill[];
-  createdAt: string;
-}
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+import { useAgents } from '@/queries';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/shared/ui/card';
 
 export function AgentsPage() {
-  const [agents, setAgents] = useState<AgentRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    api<AgentRecord[]>('/api/agents')
-      .then((data) => {
-        if (!cancelled) setAgents(data);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load agents');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="agents-loading"
-      >
-        Loading agents...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="agents-error"
-      >
-        {error}
-      </div>
-    );
-  }
+  const { data: agents } = useAgents();
 
   return (
     <section aria-label="Agents list">
@@ -118,7 +58,9 @@ export function AgentsPage() {
                       <CardTitle>{agent.name}</CardTitle>
                       <Badge variant="secondary">v{agent.version}</Badge>
                     </div>
-                    <CardDescription className="line-clamp-2">{agent.description}</CardDescription>
+                    <CardDescription className="line-clamp-2">
+                      {agent.description}
+                    </CardDescription>
                   </CardHeader>
 
                   <CardContent className="flex-1">

@@ -19,7 +19,7 @@ import type {
 } from '@a2a/types';
 import { Badge, Button, Input, toast } from '@a2a/ui';
 import { useNavigate } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { apiClient } from '@/lib/api-client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
@@ -37,10 +37,10 @@ function useActionHandler() {
           break;
         case 'api-call':
           try {
-            await api(action.endpoint, {
+            await apiClient(action.endpoint, {
               method: action.method,
-              body: action.body ? JSON.stringify(action.body) : undefined,
-            });
+              json: action.body || undefined,
+            }).json();
             toast.success('Action completed');
           } catch (err) {
             toast.error(err instanceof Error ? err.message : 'Action failed');

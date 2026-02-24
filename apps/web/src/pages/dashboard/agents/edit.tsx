@@ -1,48 +1,16 @@
 import { type FormEvent, useEffect, useState } from 'react';
-import type { AgentCapabilities, AgentSkill } from '@a2a/types';
 import { Button, toast } from '@a2a/ui';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { useAgent, useUpdateAgent } from '@/queries';
+import { updateAgentSchema } from '@/schemas';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LabeledInput } from '@/shared/ui/labeled-input';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-interface AgentRecord {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: AgentCapabilities;
-  skills: AgentSkill[];
-  authentication: { schemes: string[]; credentials?: string };
-  defaultInputModes: string[];
-  defaultOutputModes: string[];
-  createdAt: string;
-}
-
-interface UpdateAgentPayload {
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: {
-    streaming: boolean;
-    pushNotifications: boolean;
-    stateTransitionHistory: boolean;
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
 
 export function EditAgentPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { data: agent } = useAgent(id!);
+  const updateAgent = useUpdateAgent(id!);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -51,46 +19,23 @@ export function EditAgentPage() {
   const [streaming, setStreaming] = useState(false);
   const [pushNotifications, setPushNotifications] = useState(false);
   const [stateTransitionHistory, setStateTransitionHistory] = useState(false);
-
-  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-
-    api<AgentRecord>(`/api/agents/${id}`)
-      .then((agent) => {
-        if (cancelled) return;
-        setName(agent.name);
-        setDescription(agent.description);
-        setUrl(agent.url);
-        setVersion(agent.version);
-        setStreaming(agent.capabilities.streaming);
-        setPushNotifications(agent.capabilities.pushNotifications);
-        setStateTransitionHistory(agent.capabilities.stateTransitionHistory);
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load agent');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+    setName(agent.name);
+    setDescription(agent.description);
+    setUrl(agent.url);
+    setVersion(agent.version);
+    setStreaming(agent.capabilities.streaming);
+    setPushNotifications(agent.capabilities.pushNotifications);
+    setStateTransitionHistory(agent.capabilities.stateTransitionHistory);
+  }, [agent]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setIsSubmitting(true);
 
-    const payload: UpdateAgentPayload = {
+    const payload = {
       name: name.trim(),
       description: description.trim(),
       url: url.trim(),
@@ -102,43 +47,23 @@ export function EditAgentPage() {
       },
     };
 
+    const result = updateAgentSchema.safeParse(payload);
+    if (!result.success) {
+      const message = result.error.issues[0].message;
+      setError(message);
+      toast.error(message);
+      return;
+    }
+
     try {
-      await api(`/api/agents/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      });
+      await updateAgent.mutateAsync(result.data);
       toast.success('Agent updated successfully');
       navigate(`/dashboard/agents/${id}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to update agent';
       setError(message);
       toast.error(message);
-    } finally {
-      setIsSubmitting(false);
     }
-  }
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="edit-agent-loading"
-      >
-        Loading agent...
-      </div>
-    );
-  }
-
-  if (error && !name) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="edit-agent-error"
-      >
-        {error}
-      </div>
-    );
   }
 
   return (
@@ -278,10 +203,10 @@ export function EditAgentPage() {
         <div className="flex items-center gap-3">
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={updateAgent.isPending}
             data-test-id="edit-agent-submit"
           >
-            {isSubmitting ? 'Saving...' : 'Save Changes'}
+            {updateAgent.isPending ? 'Saving...' : 'Save Changes'}
           </Button>
           <Button
             type="button"

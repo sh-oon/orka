@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from 'react';
 import { Button, toast } from '@a2a/ui';
 import { useNavigate } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { useCreateAgent } from '@/queries';
+import { createAgentSchema } from '@/schemas';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { LabeledInput } from '@/shared/ui/labeled-input';
 
@@ -15,35 +16,13 @@ interface SkillInput {
   description: string;
 }
 
-interface CreateAgentPayload {
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: {
-    streaming: boolean;
-    pushNotifications: boolean;
-    stateTransitionHistory: boolean;
-  };
-  skills: Array<{
-    name: string;
-    description: string;
-    tags: string[];
-    examples: string[];
-  }>;
-  defaultInputModes: string[];
-  defaultOutputModes: string[];
-  authentication: {
-    schemes: string[];
-  };
-}
-
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function NewAgentPage() {
   const navigate = useNavigate();
+  const createAgent = useCreateAgent();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -57,7 +36,6 @@ export function NewAgentPage() {
     { id: crypto.randomUUID(), name: '', description: '' },
   ]);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function addSkill() {
@@ -75,11 +53,10 @@ export function NewAgentPage() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setIsSubmitting(true);
 
     const validSkills = skills.filter((s) => s.name.trim() !== '');
 
-    const payload: CreateAgentPayload = {
+    const payload = {
       name: name.trim(),
       description: description.trim(),
       url: url.trim(),
@@ -102,19 +79,22 @@ export function NewAgentPage() {
       },
     };
 
+    const result = createAgentSchema.safeParse(payload);
+    if (!result.success) {
+      const message = result.error.issues[0].message;
+      setError(message);
+      toast.error(message);
+      return;
+    }
+
     try {
-      await api('/api/agents', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+      await createAgent.mutateAsync(result.data);
       toast.success('Agent created successfully');
       navigate('/dashboard/agents');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to create agent';
       setError(message);
       toast.error(message);
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -289,10 +269,10 @@ export function NewAgentPage() {
         <div className="flex items-center gap-3">
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={createAgent.isPending}
             data-test-id="new-agent-submit"
           >
-            {isSubmitting ? 'Creating...' : 'Create Agent'}
+            {createAgent.isPending ? 'Creating...' : 'Create Agent'}
           </Button>
           <Button
             type="button"

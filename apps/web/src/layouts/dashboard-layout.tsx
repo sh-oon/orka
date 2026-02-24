@@ -1,6 +1,6 @@
 import { Button, TopLayout } from '@a2a/ui';
-import { NavLink, Outlet } from 'react-router-dom';
-import { useAuth } from '@/lib/auth-context';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth';
 
 const navItems = [
   { to: '/dashboard', label: 'Overview', end: true },
@@ -18,7 +18,14 @@ function navLinkClassName({ isActive }: { isActive: boolean }): string {
 }
 
 export function DashboardLayout() {
-  const { user, logout } = useAuth();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
 
   return (
     <TopLayout
@@ -59,7 +66,7 @@ export function DashboardLayout() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={logout}
+            onClick={handleLogout}
             data-test-id="logout-button"
           >
             Sign Out

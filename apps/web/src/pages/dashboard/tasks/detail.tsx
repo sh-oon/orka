@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
 import { Badge } from '@a2a/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { taskKeys, useTask } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
@@ -11,7 +12,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+const stateVariant: Record<
+  string,
+  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
+> = {
   submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
@@ -23,11 +27,6 @@ const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destruct
 
 const ACTIVE_STATES: TaskState[] = ['submitted', 'working', 'input-required'];
 
-/**
- * Generate a stable key for a Part based on its content.
- * Uses a prefix + sequential counter scoped per render to avoid collisions
- * when multiple parts share the same type.
- */
 function buildPartKeys(parts: Part[], prefix: string): string[] {
   const counts = new Map<string, number>();
   return parts.map((part) => {
@@ -54,7 +53,9 @@ function PartRenderer({ part }: { part: Part }) {
       return (
         <div className="rounded-md border border-gray-200 bg-gray-50 p-2 text-sm">
           <span className="font-medium">{part.file.name ?? 'File'}</span>
-          {part.file.mimeType && <span className="ml-2 text-gray-500">({part.file.mimeType})</span>}
+          {part.file.mimeType && (
+            <span className="ml-2 text-gray-500">({part.file.mimeType})</span>
+          )}
           {part.file.uri && (
             <a
               href={part.file.uri}
@@ -126,7 +127,9 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
         </h4>
         <span className="text-xs text-gray-400">Index: {artifact.index}</span>
       </div>
-      {artifact.description && <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>}
+      {artifact.description && (
+        <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>
+      )}
       <div className="mt-3 space-y-2">
         {artifact.parts.map((part, partIndex) => (
           <PartRenderer
@@ -196,42 +199,15 @@ function StatusTimeline({ entries }: { entries: TaskStatus[] }) {
 
 export function TaskDetailPage() {
   const { id } = useParams<{ id: string }>();
-
-  const [task, setTask] = useState<Task | null>(null);
-  const [statusHistory, setStatusHistory] = useState<TaskStatus[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const { data: task } = useTask(id!);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  // Load task
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-
-    api<Task>(`/api/tasks/${id}`)
-      .then((data) => {
-        if (cancelled) return;
-        setTask(data);
-        // Build status history from metadata or fallback to single status
-        if (data.metadata && Array.isArray(data.metadata.statusHistory)) {
-          setStatusHistory(data.metadata.statusHistory as TaskStatus[]);
-        } else {
-          setStatusHistory([data.status]);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load task');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+  // Build status history from metadata or fallback to single status
+  const statusHistory: TaskStatus[] =
+    task.metadata && Array.isArray(task.metadata.statusHistory)
+      ? (task.metadata.statusHistory as TaskStatus[])
+      : [task.status];
 
   // SSE for live updates when task is active
   useEffect(() => {
@@ -244,11 +220,10 @@ export function TaskDetailPage() {
     eventSource.addEventListener('status', (event) => {
       try {
         const data = JSON.parse(event.data) as { status: TaskStatus };
-        setTask((prev) => {
+        queryClient.setQueryData<Task>(taskKeys.detail(id), (prev) => {
           if (!prev) return prev;
           return { ...prev, status: data.status };
         });
-        setStatusHistory((prev) => [data.status, ...prev]);
       } catch {
         // Ignore malformed SSE data
       }
@@ -257,7 +232,7 @@ export function TaskDetailPage() {
     eventSource.addEventListener('artifact', (event) => {
       try {
         const data = JSON.parse(event.data) as { artifact: Artifact };
-        setTask((prev) => {
+        queryClient.setQueryData<Task>(taskKeys.detail(id), (prev) => {
           if (!prev) return prev;
           const existing = prev.artifacts ?? [];
           const idx = existing.findIndex((a) => a.index === data.artifact.index);
@@ -275,7 +250,7 @@ export function TaskDetailPage() {
     eventSource.addEventListener('message', (event) => {
       try {
         const data = JSON.parse(event.data) as { message: Message };
-        setTask((prev) => {
+        queryClient.setQueryData<Task>(taskKeys.detail(id), (prev) => {
           if (!prev) return prev;
           const history = prev.history ?? [];
           return { ...prev, history: [...history, data.message] };
@@ -297,41 +272,7 @@ export function TaskDetailPage() {
       eventSource.close();
       eventSourceRef.current = null;
     };
-  }, [task?.status.state, id, task]);
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="task-detail-loading"
-      >
-        Loading task details...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="task-detail-error"
-      >
-        {error}
-      </div>
-    );
-  }
-
-  if (!task) {
-    return (
-      <div
-        className="text-gray-500"
-        data-test-id="task-detail-not-found"
-      >
-        Task not found
-      </div>
-    );
-  }
+  }, [task?.status.state, id, queryClient]);
 
   const messages = task.history ?? [];
   const artifacts = task.artifacts ?? [];

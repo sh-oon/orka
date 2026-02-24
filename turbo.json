@@ -1,17 +1,74 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalDependencies": [".env"],
+  "globalDependencies": ["tsconfig.json"],
+  "globalEnv": ["NODE_ENV"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["src/**", "tsconfig.json", "tsconfig.*.json", "package.json"],
       "outputs": ["dist/**"]
     },
+    "@a2a/prisma#build": {
+      "inputs": ["schema.prisma", "package.json"],
+      "outputs": ["generated/**"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "@a2a/server#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "nest-cli.json",
+        "package.json"
+      ],
+      "outputs": ["dist/**"],
+      "env": [
+        "DATABASE_URL",
+        "JWT_SECRET",
+        "JWT_EXPIRES_IN",
+        "REDIS_HOST",
+        "REDIS_PORT",
+        "CORS_ORIGIN",
+        "PORT"
+      ]
+    },
+    "@a2a/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "index.html",
+        "tsconfig.json",
+        "tsconfig.node.json",
+        "vite.config.ts",
+        "package.json"
+      ],
+      "outputs": ["dist/**"],
+      "env": ["VITE_*"]
+    },
+    "@a2a/app#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "index.html",
+        "tsconfig.json",
+        "tsconfig.node.json",
+        "vite.config.ts",
+        "package.json"
+      ],
+      "outputs": ["dist/**"],
+      "env": ["VITE_*"]
+    },
     "dev": {
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json"],
       "cache": false,
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": ["src/**", "package.json", "biome.json"]
     },
     "clean": {
       "cache": false

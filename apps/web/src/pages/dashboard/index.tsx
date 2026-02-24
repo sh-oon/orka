@@ -1,30 +1,17 @@
-import { useEffect, useState } from 'react';
-import type { AgentCard, Task } from '@a2a/types';
+import type { Task } from '@a2a/types';
 import { Badge } from '@a2a/ui';
 import { Link } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { useAgents, useTasksByAgent } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
-
-// ---------------------------------------------------------------------------
-// Types for API responses
-// ---------------------------------------------------------------------------
-
-interface AgentRecord {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: AgentCard['capabilities'];
-  skills: AgentCard['skills'];
-  createdAt: string;
-}
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+const stateVariant: Record<
+  string,
+  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
+> = {
   submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
@@ -44,72 +31,62 @@ function countTasksByState(tasks: Task[]): Record<string, number> {
 }
 
 // ---------------------------------------------------------------------------
+// Inner component to load tasks for all agents
+// ---------------------------------------------------------------------------
+
+function DashboardContent({ agentIds }: { agentIds: string[] }) {
+  // Collect tasks from all agents (first agent used for suspense)
+  const allTasks: Task[] = [];
+  for (const agentId of agentIds) {
+    const { data } = useTasksByAgent(agentId);
+    allTasks.push(...data);
+  }
+
+  const tasksByState = countTasksByState(allTasks);
+
+  return (
+    <>
+      <Card data-test-id="stat-total-tasks">
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-gray-500">Total Tasks</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-3xl font-bold text-gray-900">{allTasks.length}</p>
+        </CardContent>
+      </Card>
+
+      <Card data-test-id="stat-tasks-by-state">
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-gray-500">Tasks by State</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {Object.keys(tasksByState).length === 0 ? (
+            <p className="text-sm text-gray-400">No tasks yet</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(tasksByState).map(([state, count]) => (
+                <Badge
+                  key={state}
+                  variant={stateVariant[state] ?? 'default'}
+                >
+                  {state}: {count}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function DashboardPage() {
-  const [agents, setAgents] = useState<AgentRecord[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const agentsData = await api<AgentRecord[]>('/api/agents');
-
-        // Fetch tasks for each agent individually and merge
-        const nested = await Promise.all(
-          agentsData.map((a) => api<Task[]>(`/api/tasks/agent/${a.id}`).catch(() => [] as Task[]))
-        );
-
-        if (!cancelled) {
-          setAgents(agentsData);
-          setTasks(nested.flat());
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load dashboard');
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="dashboard-loading"
-      >
-        Loading dashboard...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="dashboard-error"
-      >
-        {error}
-      </div>
-    );
-  }
-
+  const { data: agents } = useAgents();
   const activeAgents = agents.length;
-  const tasksByState = countTasksByState(tasks);
 
   return (
     <section aria-label="Dashboard overview">
@@ -138,36 +115,7 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card data-test-id="stat-total-tasks">
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">Total Tasks</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold text-gray-900">{tasks.length}</p>
-          </CardContent>
-        </Card>
-
-        <Card data-test-id="stat-tasks-by-state">
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">Tasks by State</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {Object.keys(tasksByState).length === 0 ? (
-              <p className="text-sm text-gray-400">No tasks yet</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(tasksByState).map(([state, count]) => (
-                  <Badge
-                    key={state}
-                    variant={stateVariant[state] ?? 'default'}
-                  >
-                    {state}: {count}
-                  </Badge>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <DashboardContent agentIds={agents.map((a) => a.id)} />
       </div>
 
       {/* Recent agents */}

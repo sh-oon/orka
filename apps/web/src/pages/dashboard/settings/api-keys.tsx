@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import {
   Badge,
   Button,
@@ -9,65 +9,24 @@ import {
   DialogTitle,
   toast,
 } from '@a2a/ui';
-import { api } from '@/lib/api';
+import { useApiKeys, useCreateApiKey, useDeleteApiKey } from '@/queries';
+import { createApiKeySchema, type ApiKeyRecord } from '@/schemas';
 import { Card, CardContent } from '@/shared/ui/card';
 import { LabeledInput } from '@/shared/ui/labeled-input';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-interface ApiKeyRecord {
-  id: string;
-  name: string;
-  keyPrefix: string;
-  active: boolean;
-  createdAt: string;
-  lastUsedAt: string | null;
-}
-
-interface CreateApiKeyResponse extends ApiKeyRecord {
-  key: string; // full key, shown only once
-}
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 export function ApiKeysPage() {
-  const [keys, setKeys] = useState<ApiKeyRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: keys } = useApiKeys();
+  const createApiKey = useCreateApiKey();
+  const deleteApiKey = useDeleteApiKey();
 
   // Create dialog state
   const [createOpen, setCreateOpen] = useState(false);
   const [newKeyName, setNewKeyName] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // Delete dialog state
   const [deleteTarget, setDeleteTarget] = useState<ApiKeyRecord | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  // ---------------------------------------------------------------------------
-  // Load keys
-  // ---------------------------------------------------------------------------
-
-  const loadKeys = useCallback(async () => {
-    try {
-      const data = await api<ApiKeyRecord[]>('/api/api-keys');
-      setKeys(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load API keys');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadKeys();
-  }, [loadKeys]);
 
   // ---------------------------------------------------------------------------
   // Create key
@@ -75,20 +34,19 @@ export function ApiKeysPage() {
 
   async function handleCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setIsCreating(true);
+
+    const result = createApiKeySchema.safeParse({ name: newKeyName.trim() });
+    if (!result.success) {
+      toast.error(result.error.issues[0].message);
+      return;
+    }
 
     try {
-      const data = await api<CreateApiKeyResponse>('/api/api-keys', {
-        method: 'POST',
-        body: JSON.stringify({ name: newKeyName.trim() }),
-      });
+      const data = await createApiKey.mutateAsync(result.data.name);
       setCreatedKey(data.key);
       toast.success('API key created');
-      await loadKeys();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create key');
-    } finally {
-      setIsCreating(false);
     }
   }
 
@@ -114,47 +72,20 @@ export function ApiKeysPage() {
   // Delete / Revoke key
   // ---------------------------------------------------------------------------
 
-  const handleDelete = useCallback(async () => {
+  async function handleDelete() {
     if (!deleteTarget) return;
-    setIsDeleting(true);
     try {
-      await api(`/api/api-keys/${deleteTarget.id}`, { method: 'DELETE' });
+      await deleteApiKey.mutateAsync(deleteTarget.id);
       toast.success('API key revoked');
       setDeleteTarget(null);
-      await loadKeys();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to revoke key');
-    } finally {
-      setIsDeleting(false);
     }
-  }, [deleteTarget, loadKeys]);
+  }
 
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="api-keys-loading"
-      >
-        Loading API keys...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="api-keys-error"
-      >
-        {error}
-      </div>
-    );
-  }
 
   return (
     <section aria-label="API Keys management">
@@ -233,10 +164,10 @@ export function ApiKeysPage() {
                 </Button>
                 <Button
                   type="submit"
-                  disabled={isCreating || !newKeyName.trim()}
+                  disabled={createApiKey.isPending || !newKeyName.trim()}
                   data-test-id="api-keys-create-submit"
                 >
-                  {isCreating ? 'Creating...' : 'Create'}
+                  {createApiKey.isPending ? 'Creating...' : 'Create'}
                 </Button>
               </DialogFooter>
             </form>
@@ -278,9 +209,13 @@ export function ApiKeysPage() {
                       Prefix:{' '}
                       <code className="rounded bg-gray-100 px-1">{keyRecord.keyPrefix}...</code>
                     </span>
-                    <span>Created: {new Date(keyRecord.createdAt).toLocaleDateString()}</span>
+                    <span>
+                      Created: {new Date(keyRecord.createdAt).toLocaleDateString()}
+                    </span>
                     {keyRecord.lastUsedAt && (
-                      <span>Last used: {new Date(keyRecord.lastUsedAt).toLocaleDateString()}</span>
+                      <span>
+                        Last used: {new Date(keyRecord.lastUsedAt).toLocaleDateString()}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -323,11 +258,11 @@ export function ApiKeysPage() {
           </Button>
           <Button
             variant="destructive"
-            disabled={isDeleting}
+            disabled={deleteApiKey.isPending}
             onClick={handleDelete}
             data-test-id="api-key-revoke-confirm"
           >
-            {isDeleting ? 'Revoking...' : 'Revoke'}
+            {deleteApiKey.isPending ? 'Revoking...' : 'Revoke'}
           </Button>
         </DialogFooter>
       </Dialog>

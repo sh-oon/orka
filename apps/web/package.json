@@ -14,10 +14,14 @@
     "@a2a/lib": "workspace:*",
     "@a2a/types": "workspace:*",
     "@a2a/ui": "workspace:*",
+    "@tanstack/react-query": "^5.90.21",
+    "ky": "^1.14.3",
     "lucide-react": "^0.575.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.3"
+    "react-router-dom": "^7.1.3",
+    "zod": "^4.3.6",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@a2a/tsconfig": "workspace:*",

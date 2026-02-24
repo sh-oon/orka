@@ -1,10 +1,12 @@
 import { type FormEvent, useState } from 'react';
 import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
-import { Link } from 'react-router-dom';
-import { useAuth } from '@/lib/auth-context';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth';
+import { registerSchema } from '@/schemas/auth';
 
 export function RegisterPage() {
-  const { register } = useAuth();
+  const register = useAuthStore((s) => s.register);
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -14,10 +16,18 @@ export function RegisterPage() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    const result = registerSchema.safeParse({ email, password, name: name || undefined });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      await register(email, password, name || undefined);
+      await register(result.data.email, result.data.password, result.data.name);
+      navigate('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
@@ -34,7 +44,11 @@ export function RegisterPage() {
         </header>
 
         {error && (
-          <Alert variant="error" className="mb-6" data-test-id="register-error">
+          <Alert
+            variant="error"
+            className="mb-6"
+            data-test-id="register-error"
+          >
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}

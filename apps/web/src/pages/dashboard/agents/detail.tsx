@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { AgentCapabilities, AgentSkill, Task } from '@a2a/types';
+import { useState } from 'react';
 import {
   Badge,
   Button,
@@ -11,28 +10,13 @@ import {
   toast,
 } from '@a2a/ui';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '@/lib/api';
+import { useAgent, useAgentCard, useDeleteAgent, useTasksByAgent } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-interface AgentRecord {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: AgentCapabilities;
-  skills: AgentSkill[];
-  authentication: { schemes: string[]; credentials?: string };
-  defaultInputModes: string[];
-  defaultOutputModes: string[];
-  createdAt: string;
-}
-
-const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+const stateVariant: Record<
+  string,
+  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
+> = {
   submitted: 'secondary',
   working: 'warning',
   'input-required': 'warning',
@@ -42,94 +26,27 @@ const stateVariant: Record<string, 'default' | 'success' | 'warning' | 'destruct
   unknown: 'default',
 };
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-
-  const [agent, setAgent] = useState<AgentRecord | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [agentCard, setAgentCard] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
+  const { data: agent } = useAgent(id!);
+  const { data: tasks } = useTasksByAgent(id!);
+  const { data: agentCard } = useAgentCard(id!);
+  const deleteAgent = useDeleteAgent();
 
-    async function load() {
-      try {
-        const [agentData, tasksData, cardData] = await Promise.all([
-          api<AgentRecord>(`/api/agents/${id}`),
-          api<Task[]>(`/api/tasks/agent/${id}`).catch(() => [] as Task[]),
-          api<Record<string, unknown>>(`/api/agents/${id}/.well-known/agent.json`)
-            .then((d) => JSON.stringify(d, null, 2))
-            .catch(() => null),
-        ]);
-
-        if (!cancelled) {
-          setAgent(agentData);
-          setTasks(tasksData);
-          setAgentCard(cardData);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load agent');
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
-  const handleDelete = useCallback(async () => {
-    if (!id) return;
-    setIsDeleting(true);
+  const handleDelete = async () => {
     try {
-      await api(`/api/agents/${id}`, { method: 'DELETE' });
+      await deleteAgent.mutateAsync(id!);
       toast.success('Agent deleted');
       navigate('/dashboard/agents');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to delete agent');
     } finally {
-      setIsDeleting(false);
       setShowDeleteDialog(false);
     }
-  }, [id, navigate]);
-
-  if (isLoading) {
-    return (
-      <div
-        className="flex items-center justify-center py-20 text-gray-500"
-        data-test-id="agent-detail-loading"
-      >
-        Loading agent...
-      </div>
-    );
-  }
-
-  if (error || !agent) {
-    return (
-      <div
-        role="alert"
-        className="rounded-md border border-red-200 bg-red-50 px-6 py-4 text-sm text-red-700"
-        data-test-id="agent-detail-error"
-      >
-        {error ?? 'Agent not found'}
-      </div>
-    );
-  }
+  };
 
   return (
     <section aria-label={`Agent: ${agent.name}`}>
@@ -179,11 +96,11 @@ export function AgentDetailPage() {
               </Button>
               <Button
                 variant="destructive"
-                disabled={isDeleting}
+                disabled={deleteAgent.isPending}
                 onClick={handleDelete}
                 data-test-id="agent-detail-delete-confirm"
               >
-                {isDeleting ? 'Deleting...' : 'Delete'}
+                {deleteAgent.isPending ? 'Deleting...' : 'Delete'}
               </Button>
             </DialogFooter>
           </Dialog>
@@ -208,7 +125,9 @@ export function AgentDetailPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="font-medium text-gray-500">Created</dt>
-                <dd className="text-gray-900">{new Date(agent.createdAt).toLocaleDateString()}</dd>
+                <dd className="text-gray-900">
+                  {new Date(agent.createdAt).toLocaleDateString()}
+                </dd>
               </div>
             </dl>
           </CardContent>
@@ -227,7 +146,9 @@ export function AgentDetailPage() {
               <Badge variant={agent.capabilities.pushNotifications ? 'success' : 'default'}>
                 Push Notifications: {agent.capabilities.pushNotifications ? 'Yes' : 'No'}
               </Badge>
-              <Badge variant={agent.capabilities.stateTransitionHistory ? 'success' : 'default'}>
+              <Badge
+                variant={agent.capabilities.stateTransitionHistory ? 'success' : 'default'}
+              >
                 State History: {agent.capabilities.stateTransitionHistory ? 'Yes' : 'No'}
               </Badge>
             </div>

@@ -1,22 +1,50 @@
 import { type FormEvent, useState } from 'react';
-import { Alert, Text, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
-import { Link } from 'react-router-dom';
-import { useAuth } from '@/lib/auth-context';
+import {
+  Alert,
+  Text,
+  AlertDescription,
+  Button,
+  Checkbox,
+  PasswordField,
+  TextField,
+} from '@a2a/ui';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/stores/auth';
+import { loginSchema } from '@/schemas/auth';
+
+const REMEMBERED_EMAIL_KEY = 'a2a_remembered_email';
 
 export function LoginPage() {
-  const { login } = useAuth();
-  const [email, setEmail] = useState('');
+  const login = useAuthStore((s) => s.login);
+  const navigate = useNavigate();
+  const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '';
+  const [email, setEmail] = useState(savedEmail);
   const [password, setPassword] = useState('');
+  const [rememberEmail, setRememberEmail] = useState(savedEmail !== '');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    const result = loginSchema.safeParse({ email, password });
+    if (!result.success) {
+      setError(result.error.issues[0].message);
+      return;
+    }
+
     setIsSubmitting(true);
 
+    if (rememberEmail) {
+      localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+    } else {
+      localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+    }
+
     try {
-      await login(email, password);
+      await login(result.data.email, result.data.password);
+      navigate('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -38,7 +66,11 @@ export function LoginPage() {
         </header>
 
         {error && (
-          <Alert variant="error" className="mb-6" data-test-id="login-error">
+          <Alert
+            variant="error"
+            className="mb-6"
+            data-test-id="login-error"
+          >
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -66,6 +98,13 @@ export function LoginPage() {
             required
             autoComplete="current-password"
             data-test-id="login-password"
+          />
+          <Checkbox
+            checked={rememberEmail}
+            onCheckedChange={setRememberEmail}
+            label="Remember email"
+            size="sm"
+            data-test-id="login-remember-email"
           />
           <Button
             type="submit"

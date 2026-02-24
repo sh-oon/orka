@@ -32,11 +32,7 @@ export function Text({
   return (
     <Component
       ref={ref}
-      className={cn(
-        align && alignClassMap[align],
-        typography,
-        className
-      )}
+      className={cn(align && alignClassMap[align], typography, className)}
       style={{ ...lineLimitStyle, ...style }}
       {...props}
     />

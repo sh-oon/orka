@@ -1,5 +1,5 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import type { AgentCard } from '@a2a/types';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
 export const agentKeys = {

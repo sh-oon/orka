@@ -1,15 +1,6 @@
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from '@tanstack/react-query';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import {
-  agentRecordSchema,
-  type AgentRecord,
-  type CreateAgentInput,
-  type UpdateAgentInput,
-} from '@/schemas';
+import { agentRecordSchema, type CreateAgentInput, type UpdateAgentInput } from '@/schemas';
 
 export const agentKeys = {
   all: ['agents'] as const,

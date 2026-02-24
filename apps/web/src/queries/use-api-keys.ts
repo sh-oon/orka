@@ -2,9 +2,8 @@ import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-q
 import { apiClient } from '@/lib/api-client';
 import {
   apiKeyRecordSchema,
-  createApiKeyResponseSchema,
-  type ApiKeyRecord,
   type CreateApiKeyResponse,
+  createApiKeyResponseSchema,
 } from '@/schemas';
 
 export const apiKeyKeys = {

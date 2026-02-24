@@ -1,16 +1,8 @@
 import { type FormEvent, useState } from 'react';
-import {
-  Alert,
-  Text,
-  AlertDescription,
-  Button,
-  Checkbox,
-  PasswordField,
-  TextField,
-} from '@a2a/ui';
+import { Alert, AlertDescription, Button, Checkbox, PasswordField, Text, TextField } from '@a2a/ui';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/stores/auth';
 import { loginSchema } from '@/schemas/auth';
+import { useAuthStore } from '@/stores/auth';
 
 const REMEMBERED_EMAIL_KEY = 'a2a_remembered_email';
 

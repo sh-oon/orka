@@ -53,9 +53,7 @@ function PartRenderer({ part }: { part: Part }) {
       return (
         <div className="rounded-md border border-gray-200 bg-gray-50 p-2 text-sm">
           <span className="font-medium">{part.file.name ?? 'File'}</span>
-          {part.file.mimeType && (
-            <span className="ml-2 text-gray-500">({part.file.mimeType})</span>
-          )}
+          {part.file.mimeType && <span className="ml-2 text-gray-500">({part.file.mimeType})</span>}
           {part.file.uri && (
             <a
               href={part.file.uri}
@@ -127,9 +125,7 @@ function ArtifactCard({ artifact }: { artifact: Artifact }) {
         </h4>
         <span className="text-xs text-gray-400">Index: {artifact.index}</span>
       </div>
-      {artifact.description && (
-        <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>
-      )}
+      {artifact.description && <p className="mt-1 text-sm text-gray-500">{artifact.description}</p>}
       <div className="mt-3 space-y-2">
         {artifact.parts.map((part, partIndex) => (
           <PartRenderer
@@ -272,7 +268,7 @@ export function TaskDetailPage() {
       eventSource.close();
       eventSourceRef.current = null;
     };
-  }, [task?.status.state, id, queryClient]);
+  }, [task?.status.state, id, queryClient, task]);
 
   const messages = task.history ?? [];
   const artifacts = task.artifacts ?? [];

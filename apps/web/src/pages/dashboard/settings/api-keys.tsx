@@ -10,7 +10,7 @@ import {
   toast,
 } from '@a2a/ui';
 import { useApiKeys, useCreateApiKey, useDeleteApiKey } from '@/queries';
-import { createApiKeySchema, type ApiKeyRecord } from '@/schemas';
+import { type ApiKeyRecord, createApiKeySchema } from '@/schemas';
 import { Card, CardContent } from '@/shared/ui/card';
 import { LabeledInput } from '@/shared/ui/labeled-input';
 
@@ -209,13 +209,9 @@ export function ApiKeysPage() {
                       Prefix:{' '}
                       <code className="rounded bg-gray-100 px-1">{keyRecord.keyPrefix}...</code>
                     </span>
-                    <span>
-                      Created: {new Date(keyRecord.createdAt).toLocaleDateString()}
-                    </span>
+                    <span>Created: {new Date(keyRecord.createdAt).toLocaleDateString()}</span>
                     {keyRecord.lastUsedAt && (
-                      <span>
-                        Last used: {new Date(keyRecord.lastUsedAt).toLocaleDateString()}
-                      </span>
+                      <span>Last used: {new Date(keyRecord.lastUsedAt).toLocaleDateString()}</span>
                     )}
                   </div>
                 </div>
@@ -244,8 +240,8 @@ export function ApiKeysPage() {
         <DialogHeader>
           <DialogTitle>Revoke API Key</DialogTitle>
           <DialogDescription>
-            Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;? Any applications
-            using this key will lose access immediately.
+            Are you sure you want to revoke &quot;{deleteTarget?.name}&quot;? Any applications using
+            this key will lose access immediately.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

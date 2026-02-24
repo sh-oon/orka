@@ -1,5 +1,12 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TasksService } from './tasks.service';
 
@@ -22,7 +29,12 @@ export class TasksController {
   @Get('agent/:agentId')
   @ApiOperation({ summary: 'List tasks for an agent' })
   @ApiParam({ name: 'agentId', description: 'Agent ID' })
-  @ApiQuery({ name: 'limit', description: 'Number of tasks to return', required: false, example: 50 })
+  @ApiQuery({
+    name: 'limit',
+    description: 'Number of tasks to return',
+    required: false,
+    example: 50,
+  })
   @ApiQuery({ name: 'offset', description: 'Number of tasks to skip', required: false, example: 0 })
   @ApiResponse({ status: 200, description: 'List of tasks for the agent' })
   findByAgent(

@@ -31,9 +31,7 @@ export function NewTaskPage() {
       </header>
 
       <div className="flex flex-1 flex-col justify-center px-6">
-        <h2 className="mb-2 text-center text-2xl font-bold text-slate-900">
-          무엇을 도와드릴까요?
-        </h2>
+        <h2 className="mb-2 text-center text-2xl font-bold text-slate-900">무엇을 도와드릴까요?</h2>
         <p className="mb-8 text-center text-sm text-slate-400">
           에이전트에게 요청할 작업을 입력하세요
         </p>

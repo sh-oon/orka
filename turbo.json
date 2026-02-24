@@ -16,13 +16,7 @@
     },
     "@a2a/server#build": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "src/**",
-        "tsconfig.json",
-        "tsconfig.build.json",
-        "nest-cli.json",
-        "package.json"
-      ],
+      "inputs": ["src/**", "tsconfig.json", "tsconfig.build.json", "nest-cli.json", "package.json"],
       "outputs": ["dist/**"],
       "env": [
         "DATABASE_URL",

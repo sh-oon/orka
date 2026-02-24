@@ -21,18 +21,14 @@ export function ProfileMenuItem({
 }: ProfileMenuItemProps) {
   const content = (
     <div className="flex items-center gap-4 rounded-2xl bg-white px-4 py-3.5 transition-colors hover:bg-slate-50">
-      <div
-        className={`rounded-xl p-2.5 ${destructive ? 'bg-red-50' : 'bg-slate-100'}`}
-      >
+      <div className={`rounded-xl p-2.5 ${destructive ? 'bg-red-50' : 'bg-slate-100'}`}>
         <Icon
           size={18}
           className={destructive ? 'text-red-500' : 'text-slate-600'}
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p
-          className={`text-sm font-medium ${destructive ? 'text-red-600' : 'text-slate-900'}`}
-        >
+        <p className={`text-sm font-medium ${destructive ? 'text-red-600' : 'text-slate-900'}`}>
           {label}
         </p>
         {description && <p className="text-[11px] text-slate-400">{description}</p>}

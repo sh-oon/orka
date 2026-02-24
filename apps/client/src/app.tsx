@@ -1,22 +1,21 @@
 import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { AppLayout } from '@/layouts/app-layout';
-import { useAuthStore } from '@/stores/auth';
-import { ErrorBoundary } from '@/shared/error-boundary';
-import { PageLoading } from '@/shared/ui/page-loading';
-
-// Feature pages
-import { HomePage } from '@/features/home/pages/home-page';
 import { ActivityPage } from '@/features/activity/pages/activity-page';
 import { TaskDetailPage } from '@/features/activity/pages/task-detail-page';
-import { StorePage } from '@/features/store/pages/store-page';
-import { AgentDetailPage } from '@/features/store/pages/agent-detail-page';
 import { ChatPage } from '@/features/chat/pages/chat-page';
-import { ProfilePage } from '@/features/profile/pages/profile-page';
+// Feature pages
+import { HomePage } from '@/features/home/pages/home-page';
+import { NewTaskPage } from '@/features/new-task/pages/new-task-page';
 import { LoginPage } from '@/features/profile/pages/login-page';
+import { ProfilePage } from '@/features/profile/pages/profile-page';
 import { RegisterPage } from '@/features/profile/pages/register-page';
 import { SettingsPage } from '@/features/profile/pages/settings-page';
-import { NewTaskPage } from '@/features/new-task/pages/new-task-page';
+import { AgentDetailPage } from '@/features/store/pages/agent-detail-page';
+import { StorePage } from '@/features/store/pages/store-page';
+import { AppLayout } from '@/layouts/app-layout';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageLoading } from '@/shared/ui/page-loading';
+import { useAuthStore } from '@/stores/auth';
 import './app.css';
 
 // ---------------------------------------------------------------------------

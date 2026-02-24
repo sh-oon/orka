@@ -201,7 +201,10 @@ function TextRenderer({ component }: { component: SDUITextComponent }) {
 }
 
 function BadgeRenderer({ component }: { component: SDUIBadgeComponent }) {
-  const variantMap: Record<string, 'default' | 'success' | 'warning' | 'destructive' | 'secondary'> = {
+  const variantMap: Record<
+    string,
+    'default' | 'success' | 'warning' | 'destructive' | 'secondary'
+  > = {
     default: 'default',
     success: 'success',
     warning: 'warning',

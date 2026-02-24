@@ -58,9 +58,7 @@ export function AgentsPage() {
                       <CardTitle>{agent.name}</CardTitle>
                       <Badge variant="secondary">v{agent.version}</Badge>
                     </div>
-                    <CardDescription className="line-clamp-2">
-                      {agent.description}
-                    </CardDescription>
+                    <CardDescription className="line-clamp-2">{agent.description}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="flex-1">

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { apiClient } from '@/lib/api-client';
-import { userSchema, type User } from '@/schemas/auth';
+import { type User, userSchema } from '@/schemas/auth';
 
 interface AuthState {
   user: User | null;
@@ -27,9 +27,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user: userSchema.parse(data) });
   },
   register: async (email, password, name?) => {
-    const data = await apiClient
-      .post('auth/register', { json: { email, password, name } })
-      .json();
+    const data = await apiClient.post('auth/register', { json: { email, password, name } }).json();
     set({ user: userSchema.parse(data) });
   },
   logout: async () => {

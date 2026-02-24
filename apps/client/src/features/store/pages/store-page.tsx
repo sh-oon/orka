@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react';
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import { useAgents } from '@/queries';
 import { AgentStoreCard } from '../components/agent-store-card';
 
@@ -10,7 +10,7 @@ export function StorePage() {
   const filtered = agents.filter(
     (a) =>
       a.name.toLowerCase().includes(search.toLowerCase()) ||
-      a.description.toLowerCase().includes(search.toLowerCase()),
+      a.description.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -24,9 +24,7 @@ export function StorePage() {
       >
         에이전트 스토어
       </h1>
-      <p className="mb-6 text-sm text-slate-400">
-        원하는 에이전트를 찾아 팀에 추가하세요
-      </p>
+      <p className="mb-6 text-sm text-slate-400">원하는 에이전트를 찾아 팀에 추가하세요</p>
 
       {/* Search */}
       <div className="group relative mb-6">

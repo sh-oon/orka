@@ -26,9 +26,9 @@ export function AgentSquadBanner({
             오늘 벌써 {completedToday}개의 업무를 해결했어요.
           </p>
           <div className="flex -space-x-2">
-            {avatarUrls.slice(0, 5).map((url, i) => (
+            {avatarUrls.slice(0, 5).map((url) => (
               <div
-                key={i}
+                key={url}
                 className="h-9 w-9 overflow-hidden rounded-full border-2 border-indigo-900 bg-indigo-400"
               >
                 <img

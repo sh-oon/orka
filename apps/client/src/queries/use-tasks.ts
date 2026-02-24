@@ -1,5 +1,5 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Task } from '@a2a/types';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
 export const taskKeys = {
@@ -23,8 +23,7 @@ export function useTasksByAgent(agentId: string) {
     queryFn: async () => {
       const data = await apiClient.get(`api/tasks/agent/${agentId}`).json<Task[]>();
       return data.sort(
-        (a, b) =>
-          new Date(b.status.timestamp).getTime() - new Date(a.status.timestamp).getTime(),
+        (a, b) => new Date(b.status.timestamp).getTime() - new Date(a.status.timestamp).getTime()
       );
     },
   });

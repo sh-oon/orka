@@ -2,8 +2,8 @@ import { type FormEvent, useState } from 'react';
 import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
 import { Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/stores/auth';
 import { loginSchema } from '@/schemas/auth';
+import { useAuthStore } from '@/stores/auth';
 
 export function LoginPage() {
   const login = useAuthStore((s) => s.login);

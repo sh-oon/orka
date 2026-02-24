@@ -1,9 +1,9 @@
 import { Search, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth';
-import { ActiveTaskCard, type ActiveTask } from '../components/active-task-card';
+import { type ActiveTask, ActiveTaskCard } from '../components/active-task-card';
 import { AgentSquadBanner } from '../components/agent-squad-banner';
-import { SuggestedTaskCard, type SuggestedTask } from '../components/suggested-task-card';
+import { type SuggestedTask, SuggestedTaskCard } from '../components/suggested-task-card';
 
 // ---------------------------------------------------------------------------
 // TODO: 실제 API 연동 시 useSuspenseQuery로 교체
@@ -34,9 +34,7 @@ export function HomePage() {
       >
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 className="text-sm font-medium text-slate-400">
-              안녕하세요, {displayName}님!
-            </h2>
+            <h2 className="text-sm font-medium text-slate-400">안녕하세요, {displayName}님!</h2>
             <h1 className="flex items-center text-2xl font-bold text-slate-900">
               무엇을 도와드릴까요?
               <Sparkles

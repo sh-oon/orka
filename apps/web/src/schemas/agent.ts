@@ -59,7 +59,7 @@ export const agentRecordSchema = z.object({
       description: z.string(),
       tags: z.array(z.string()),
       examples: z.array(z.string()).optional(),
-    }),
+    })
   ),
   authentication: z
     .object({

@@ -1,7 +1,9 @@
 import type { Task } from '@a2a/types';
 import { Badge } from '@a2a/ui';
+import { useSuspenseQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { useAgents, useTasksByAgent } from '@/queries';
+import { apiClient } from '@/lib/api-client';
+import { taskKeys, useAgents } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
@@ -35,12 +37,18 @@ function countTasksByState(tasks: Task[]): Record<string, number> {
 // ---------------------------------------------------------------------------
 
 function DashboardContent({ agentIds }: { agentIds: string[] }) {
-  // Collect tasks from all agents (first agent used for suspense)
-  const allTasks: Task[] = [];
-  for (const agentId of agentIds) {
-    const { data } = useTasksByAgent(agentId);
-    allTasks.push(...data);
-  }
+  const results = useSuspenseQueries({
+    queries: agentIds.map((agentId) => ({
+      queryKey: taskKeys.byAgent(agentId),
+      queryFn: async () => {
+        const data = await apiClient.get(`api/tasks/agent/${agentId}`).json<Task[]>();
+        return data.sort(
+          (a, b) => new Date(b.status.timestamp).getTime() - new Date(a.status.timestamp).getTime()
+        );
+      },
+    })),
+  });
+  const allTasks = results.flatMap((r) => r.data);
 
   const tasksByState = countTasksByState(allTasks);
 

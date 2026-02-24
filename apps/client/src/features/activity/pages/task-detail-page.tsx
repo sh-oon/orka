@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
-import { ArrowLeft } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { taskKeys, useTask } from '@/queries';
 
@@ -73,9 +73,9 @@ function MessageBubble({ message, index }: { message: Message; index: number }) 
         <span className="mb-1 block text-[10px] font-bold opacity-60">
           {isUser ? '나' : '에이전트'}
         </span>
-        {message.parts.map((part, pIdx) => (
+        {message.parts.map((part) => (
           <PartRenderer
-            key={`${index}-${pIdx}`}
+            key={`${index}-${part.type}-${part.type === 'text' ? part.text?.slice(0, 20) : part.type}`}
             part={part}
           />
         ))}
@@ -95,8 +95,9 @@ export function TaskDetailPage() {
   const eventSourceRef = useRef<EventSource | null>(null);
 
   // SSE for live updates
+  const taskState = task?.status.state;
   useEffect(() => {
-    if (!task || !isTaskActive(task.status.state) || !id) return;
+    if (!taskState || !isTaskActive(taskState) || !id) return;
 
     const url = `${API_URL}/tasks/${id}/events`;
     const eventSource = new EventSource(url);
@@ -151,7 +152,7 @@ export function TaskDetailPage() {
       eventSource.close();
       eventSourceRef.current = null;
     };
-  }, [task?.status.state, id, queryClient]);
+  }, [taskState, id, queryClient]);
 
   const messages = task.history ?? [];
 
@@ -194,7 +195,7 @@ export function TaskDetailPage() {
         ) : (
           messages.map((msg, i) => (
             <MessageBubble
-              key={i}
+              key={`${msg.role}-${i}`}
               message={msg}
               index={i}
             />

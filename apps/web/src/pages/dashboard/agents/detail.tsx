@@ -125,9 +125,7 @@ export function AgentDetailPage() {
               </div>
               <div className="flex justify-between">
                 <dt className="font-medium text-gray-500">Created</dt>
-                <dd className="text-gray-900">
-                  {new Date(agent.createdAt).toLocaleDateString()}
-                </dd>
+                <dd className="text-gray-900">{new Date(agent.createdAt).toLocaleDateString()}</dd>
               </div>
             </dl>
           </CardContent>
@@ -146,9 +144,7 @@ export function AgentDetailPage() {
               <Badge variant={agent.capabilities.pushNotifications ? 'success' : 'default'}>
                 Push Notifications: {agent.capabilities.pushNotifications ? 'Yes' : 'No'}
               </Badge>
-              <Badge
-                variant={agent.capabilities.stateTransitionHistory ? 'success' : 'default'}
-              >
+              <Badge variant={agent.capabilities.stateTransitionHistory ? 'success' : 'default'}>
                 State History: {agent.capabilities.stateTransitionHistory ? 'Yes' : 'No'}
               </Badge>
             </div>

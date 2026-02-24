@@ -79,9 +79,7 @@ export function AgentDetailPage() {
 
       {/* Skills */}
       <section className="border-t border-slate-100 px-6 py-5">
-        <h3 className="mb-3 text-sm font-bold text-slate-800">
-          스킬 ({agent.skills.length})
-        </h3>
+        <h3 className="mb-3 text-sm font-bold text-slate-800">스킬 ({agent.skills.length})</h3>
         {agent.skills.length === 0 ? (
           <p className="text-xs text-slate-400">등록된 스킬이 없습니다</p>
         ) : (

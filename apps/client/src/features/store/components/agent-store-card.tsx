@@ -30,9 +30,7 @@ export function AgentStoreCard({ agent }: { agent: AgentRecord }) {
             {skill.name}
           </Badge>
         ))}
-        {agent.skills.length > 3 && (
-          <Badge variant="default">+{agent.skills.length - 3}</Badge>
-        )}
+        {agent.skills.length > 3 && <Badge variant="default">+{agent.skills.length - 3}</Badge>}
       </div>
     </Link>
   );

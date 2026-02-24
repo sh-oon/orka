@@ -1,8 +1,8 @@
 export {
-  loginSchema,
-  registerSchema,
-  userSchema,
   type LoginInput,
+  loginSchema,
   type RegisterInput,
+  registerSchema,
   type User,
+  userSchema,
 } from './auth';

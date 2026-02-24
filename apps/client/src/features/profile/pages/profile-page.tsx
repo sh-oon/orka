@@ -81,9 +81,7 @@ export function ProfilePage() {
         />
       </section>
 
-      <p className="mt-8 pb-4 text-center text-[10px] text-slate-300">
-        A2A Platform v0.0.1
-      </p>
+      <p className="mt-8 pb-4 text-center text-[10px] text-slate-300">A2A Platform v0.0.1</p>
     </div>
   );
 }

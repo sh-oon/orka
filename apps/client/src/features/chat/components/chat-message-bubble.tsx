@@ -23,9 +23,7 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
         }`}
       >
         <p className="text-sm leading-relaxed">{message.text}</p>
-        <p
-          className={`mt-1 text-[10px] ${isUser ? 'text-indigo-200' : 'text-slate-400'}`}
-        >
+        <p className={`mt-1 text-[10px] ${isUser ? 'text-indigo-200' : 'text-slate-400'}`}>
           {new Date(message.timestamp).toLocaleTimeString('ko-KR', {
             hour: '2-digit',
             minute: '2-digit',

@@ -1,29 +1,27 @@
-import type { Task, TaskState } from '@a2a/types';
-import { CheckCircle2, Clock, Loader2, AlertCircle, XCircle, Ban } from 'lucide-react';
+import type { Task } from '@a2a/types';
 import type { LucideIcon } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const stateConfig: Record<
-  string,
-  { label: string; icon: LucideIcon; color: string; bg: string }
-> = {
-  submitted: { label: '제출됨', icon: Clock, color: 'text-slate-500', bg: 'bg-slate-100' },
-  working: { label: '진행 중', icon: Loader2, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-  'input-required': {
-    label: '입력 필요',
-    icon: AlertCircle,
-    color: 'text-amber-600',
-    bg: 'bg-amber-50',
-  },
-  completed: {
-    label: '완료',
-    icon: CheckCircle2,
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-  },
-  canceled: { label: '취소됨', icon: Ban, color: 'text-slate-400', bg: 'bg-slate-50' },
-  failed: { label: '실패', icon: XCircle, color: 'text-red-600', bg: 'bg-red-50' },
-};
+const stateConfig: Record<string, { label: string; icon: LucideIcon; color: string; bg: string }> =
+  {
+    submitted: { label: '제출됨', icon: Clock, color: 'text-slate-500', bg: 'bg-slate-100' },
+    working: { label: '진행 중', icon: Loader2, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+    'input-required': {
+      label: '입력 필요',
+      icon: AlertCircle,
+      color: 'text-amber-600',
+      bg: 'bg-amber-50',
+    },
+    completed: {
+      label: '완료',
+      icon: CheckCircle2,
+      color: 'text-emerald-600',
+      bg: 'bg-emerald-50',
+    },
+    canceled: { label: '취소됨', icon: Ban, color: 'text-slate-400', bg: 'bg-slate-50' },
+    failed: { label: '실패', icon: XCircle, color: 'text-red-600', bg: 'bg-red-50' },
+  };
 
 export function TaskListItem({ task }: { task: Task }) {
   const config = stateConfig[task.status.state] ?? stateConfig.submitted;

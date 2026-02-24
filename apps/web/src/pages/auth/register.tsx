@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from 'react';
 import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '@/stores/auth';
 import { registerSchema } from '@/schemas/auth';
+import { useAuthStore } from '@/stores/auth';
 
 export function RegisterPage() {
   const register = useAuthStore((s) => s.register);

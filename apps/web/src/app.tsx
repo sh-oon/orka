@@ -1,8 +1,6 @@
 import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/dashboard-layout';
-import { useAuthStore } from '@/stores/auth';
-import { ErrorBoundary } from '@/shared/error-boundary';
 import { LoginPage } from '@/pages/auth/login';
 import { RegisterPage } from '@/pages/auth/register';
 import { DashboardPage } from '@/pages/dashboard';
@@ -14,6 +12,8 @@ import { SDUIPage } from '@/pages/dashboard/sdui';
 import { ApiKeysPage } from '@/pages/dashboard/settings/api-keys';
 import { TasksPage } from '@/pages/dashboard/tasks';
 import { TaskDetailPage } from '@/pages/dashboard/tasks/detail';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { useAuthStore } from '@/stores/auth';
 import './app.css';
 
 function SuspenseWrapper({ children }: { children: React.ReactNode }) {

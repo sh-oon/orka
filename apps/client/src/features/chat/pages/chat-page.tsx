@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ChatInput } from '../components/chat-input';
-import { ChatMessageBubble, type ChatMessage } from '../components/chat-message-bubble';
+import { type ChatMessage, ChatMessageBubble } from '../components/chat-message-bubble';
 
 // ---------------------------------------------------------------------------
 // TODO: JSON-RPC / SSE로 실제 에이전트와 대화 연동

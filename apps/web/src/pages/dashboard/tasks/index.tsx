@@ -5,14 +5,7 @@ import { Link } from 'react-router-dom';
 import { useAgents, useTasksByAgent } from '@/queries';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { Card, CardContent } from '@/shared/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 const stateVariant: Record<
   string,

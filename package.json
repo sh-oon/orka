@@ -10,7 +10,7 @@
     "dev:web": "pnpm --filter @a2a/web dev",
     "dev:client": "pnpm --filter @a2a/app dev",
     "dev:server": "pnpm --filter @a2a/server dev",
-    "dev:all": "docker compose -f docker/docker-compose.yml up -d && pnpm db:generate && pnpm db:push && turbo run dev",
+    "dev:db": "docker compose -f docker/docker-compose.yml up -d && pnpm db:generate && pnpm db:push",
     "build": "turbo run build",
     "lint": "biome check .",
     "lint:fix": "biome check --write --unsafe .",

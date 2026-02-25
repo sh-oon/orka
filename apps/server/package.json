@@ -11,8 +11,12 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@a2a/client": "workspace:*",
     "@a2a/prisma": "workspace:*",
     "@a2a/types": "workspace:*",
+    "@anthropic-ai/sdk": "^0.78.0",
+    "@google/generative-ai": "^0.24.1",
+    "@tavily/core": "^0.6.1",
     "@nestjs/common": "^10.4.15",
     "@nestjs/config": "^3.3.0",
     "@nestjs/core": "^10.4.15",
@@ -25,6 +29,7 @@
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.7",
     "ioredis": "^5.4.2",
+    "openai": "^6.24.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",

@@ -113,7 +113,11 @@ export class TasksService {
 
     await this.publishEvent(task.agentId, id, 'task:status', {
       id,
-      status: { state: newState, timestamp: new Date().toISOString() },
+      status: {
+        state: newState,
+        timestamp: new Date().toISOString(),
+        ...(message ? { message } : {}),
+      },
       final: ['COMPLETED', 'FAILED', 'CANCELED'].includes(newState),
     });
 

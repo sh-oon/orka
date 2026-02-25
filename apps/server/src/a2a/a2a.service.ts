@@ -9,6 +9,7 @@ import {
   type TaskSendParams,
 } from '@a2a/types';
 import { Injectable, Logger } from '@nestjs/common';
+import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
 import { TasksService } from '../tasks/tasks.service';
 
@@ -18,7 +19,8 @@ export class A2AService {
 
   constructor(
     private tasksService: TasksService,
-    private agentsService: AgentsService
+    private agentsService: AgentsService,
+    private agentExecutor: AgentExecutorService
   ) {}
 
   async handleJsonRpc(agentId: string, request: JSONRPCRequest): Promise<JSONRPCResponse> {
@@ -62,18 +64,22 @@ export class A2AService {
 
     await this.agentsService.findOne(agentId);
 
+    const userText = this.extractText(params.message.parts);
+    const messageParts = params.message.parts as unknown as Prisma.InputJsonValue;
+
     let task: Awaited<ReturnType<TasksService['findOne']>>;
     if (params.id) {
       task = await this.tasksService.findOne(params.id);
       await this.tasksService.addMessage(
         task.id,
         params.message.role,
-        params.message.parts as unknown as Prisma.InputJsonValue,
+        messageParts,
         params.message.metadata as Prisma.InputJsonValue | undefined
       );
 
       if (task.state === TaskState.INPUT_REQUIRED) {
         await this.tasksService.transition(task.id, TaskState.WORKING);
+        this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
       }
       task = await this.tasksService.findOne(task.id);
     } else {
@@ -84,7 +90,7 @@ export class A2AService {
             message: params.message
               ? {
                   role: params.message.role,
-                  parts: params.message.parts as unknown as Prisma.InputJsonValue,
+                  parts: messageParts,
                   metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
                 }
               : undefined,
@@ -92,6 +98,7 @@ export class A2AService {
           })
         ).id
       );
+      this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
     }
 
     return this.successResponse(request.id, this.formatTask(task));
@@ -146,6 +153,14 @@ export class A2AService {
       })),
       metadata: task.metadata,
     };
+  }
+
+  private extractText(parts: unknown): string {
+    if (!Array.isArray(parts)) return '';
+    return parts
+      .filter((p: Record<string, unknown>) => p.type === 'text')
+      .map((p: Record<string, unknown>) => p.text)
+      .join('\n');
   }
 
   private successResponse(id: string | number, result: unknown): JSONRPCResponse {

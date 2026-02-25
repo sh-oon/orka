@@ -1,0 +1,39 @@
+import type { LlmMessage } from '../../../llm/types';
+import type { TavilySearchResult } from '../../web-search/types';
+
+export function buildChatMessages(
+  userMessage: string,
+  searchResults?: TavilySearchResult[]
+): LlmMessage[] {
+  const hasSearch = searchResults && searchResults.length > 0;
+
+  let systemPrompt = `You are a helpful assistant. Answer the user's question in a clear, conversational tone.
+
+Rules:
+- Respond in the same language as the user's question
+- Be concise but thorough
+- Use markdown formatting (headings, lists, bold) for readability
+- If you don't know something, say so honestly`;
+
+  if (hasSearch) {
+    systemPrompt += `
+- Use the provided search results to ensure factual accuracy
+- Cite sources inline using [1], [2] when referencing specific information
+- At the end, list the sources you referenced`;
+  }
+
+  let userContent = userMessage;
+
+  if (hasSearch) {
+    const refsBlock = searchResults
+      .map((r, i) => `[${i + 1}] ${r.title}\nURL: ${r.url}\n${r.rawContent ?? r.content}`)
+      .join('\n\n---\n\n');
+
+    userContent += `\n\nSearch Results:\n${refsBlock}`;
+  }
+
+  return [
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: userContent },
+  ];
+}

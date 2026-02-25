@@ -4,6 +4,7 @@ import { LlmService } from './llm.service';
 import { AnthropicProvider } from './providers/anthropic.provider';
 import { GeminiProvider } from './providers/gemini.provider';
 import { OpenAIProvider } from './providers/openai.provider';
+import { OpenRouterProvider } from './providers/openrouter.provider';
 
 @Global()
 @Module({
@@ -25,6 +26,10 @@ import { OpenAIProvider } from './providers/openai.provider';
         if (configService.get('ANTHROPIC_API_KEY')) {
           providers.push(new AnthropicProvider(configService));
           logger.log('Registered LLM provider: anthropic');
+        }
+        if (configService.get('OPENROUTER_API_KEY')) {
+          providers.push(new OpenRouterProvider(configService));
+          logger.log('Registered LLM provider: openrouter');
         }
 
         if (providers.length === 0) {

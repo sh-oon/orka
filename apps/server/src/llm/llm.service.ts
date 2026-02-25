@@ -35,7 +35,9 @@ export class LlmService {
     const provider =
       this.configService.get<LlmProviderName>(`LLM_${upperStep}_PROVIDER`) ?? this.defaultProvider;
     const model =
-      this.configService.get<string>(`LLM_${upperStep}_MODEL`) ?? this.getDefaultModel(provider);
+      this.configService.get<string>(`LLM_${upperStep}_MODEL`) ??
+      this.getStepModel(provider, stepName) ??
+      this.getDefaultModel(provider);
     return { provider, model };
   }
 
@@ -67,16 +69,32 @@ export class LlmService {
     return provider;
   }
 
+  private getStepModel(provider: LlmProviderName, step: string): string | undefined {
+    if (provider !== 'openrouter') return undefined;
+    const freeModels: Record<string, string> = {
+      orchestrator: 'meta-llama/llama-3.3-70b-instruct:free',
+      'general-chat': 'nousresearch/hermes-3-llama-3.1-405b:free',
+      'web-search': 'meta-llama/llama-3.3-70b-instruct:free',
+      planner: 'qwen/qwen3-235b-a22b-thinking-2507',
+      writer: 'nousresearch/hermes-3-llama-3.1-405b:free',
+      critic: 'meta-llama/llama-3.3-70b-instruct:free',
+      styler: 'qwen/qwen3-coder:free',
+    };
+    return freeModels[step];
+  }
+
   private getDefaultModel(provider: LlmProviderName): string {
     const modelKeys: Record<LlmProviderName, string> = {
       openai: 'OPENAI_MODEL',
       anthropic: 'ANTHROPIC_MODEL',
       gemini: 'GOOGLE_MODEL',
+      openrouter: 'OPENROUTER_MODEL',
     };
     const defaults: Record<LlmProviderName, string> = {
       openai: 'gpt-4o',
       anthropic: 'claude-sonnet-4-20250514',
       gemini: 'gemini-2.5-flash-lite',
+      openrouter: 'meta-llama/llama-3.3-70b-instruct:free',
     };
     return this.configService.get(modelKeys[provider], defaults[provider]);
   }

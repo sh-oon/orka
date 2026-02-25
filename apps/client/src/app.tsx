@@ -100,7 +100,9 @@ export function App() {
         path="/chat"
         element={
           <ProtectedRoute>
-            <ChatPage />
+            <SuspenseWrapper>
+              <ChatPage />
+            </SuspenseWrapper>
           </ProtectedRoute>
         }
       />

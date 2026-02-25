@@ -9,8 +9,7 @@ export function NewTaskPage() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!prompt.trim()) return;
-    // TODO: JSON-RPC 요청으로 새 태스크 생성
-    navigate('/chat');
+    navigate(`/chat?q=${encodeURIComponent(prompt.trim())}`);
   }
 
   return (

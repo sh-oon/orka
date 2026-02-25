@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { useAgents } from '@/queries';
+import { usePublicAgents } from '@/queries';
 import { AgentStoreCard } from '../components/agent-store-card';
 
 export function StorePage() {
-  const { data: agents } = useAgents();
+  const { data: agents } = usePublicAgents();
   const [search, setSearch] = useState('');
 
   const filtered = agents.filter(

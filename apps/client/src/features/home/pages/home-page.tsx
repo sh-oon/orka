@@ -1,5 +1,7 @@
+import { type FormEvent, useState } from 'react';
 import { Search, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { usePublicAgents } from '@/queries';
 import { useAuthStore } from '@/stores/auth';
 import { type ActiveTask, ActiveTaskCard } from '../components/active-task-card';
 import { AgentSquadBanner } from '../components/agent-squad-banner';
@@ -12,9 +14,30 @@ import { type SuggestedTask, SuggestedTaskCard } from '../components/suggested-t
 const mockActiveTasks: ActiveTask[] = [];
 
 const mockSuggestedTasks: SuggestedTask[] = [
-  { title: '오늘의 식단 추천', icon: '🥗', description: '영양 정보 기반' },
-  { title: '회의 일정 조정', icon: '📅', description: '구글 캘린더 연동' },
-  { title: '어제 본 영화 리뷰', icon: '🎬', description: 'SNS 포스팅 초안' },
+  {
+    title: '여행 계획',
+    icon: '✈️',
+    description: '일정 & 예산 추천',
+    prompt: '도쿄 2박3일 여행 계획 세워줘',
+  },
+  {
+    title: '블로그 작성',
+    icon: '📝',
+    description: '문서 자동 생성',
+    prompt: 'AI 트렌드에 대한 블로그 글 작성해줘',
+  },
+  {
+    title: '최신 뉴스',
+    icon: '📰',
+    description: '웹 검색 & 요약',
+    prompt: '최근 테슬라 주가 동향 알려줘',
+  },
+  {
+    title: '코드 도움',
+    icon: '💻',
+    description: '개발 질문 답변',
+    prompt: 'TypeScript 디자인 패턴 설명해줘',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -23,7 +46,17 @@ const mockSuggestedTasks: SuggestedTask[] = [
 
 export function HomePage() {
   const user = useAuthStore((s) => s.user);
+  const { data: agents } = usePublicAgents();
+  const navigate = useNavigate();
+  const [searchText, setSearchText] = useState('');
   const displayName = user?.name || user?.email?.split('@')[0] || '사용자';
+
+  function handleSearchSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = searchText.trim();
+    if (!trimmed) return;
+    navigate(`/chat?q=${encodeURIComponent(trimmed)}`);
+  }
 
   return (
     <>
@@ -53,9 +86,14 @@ export function HomePage() {
         </div>
 
         {/* Search bar */}
-        <div className="group relative">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="group relative"
+        >
           <input
             type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
             placeholder="비서에게 명령을 내려보세요..."
             className="w-full rounded-2xl border-none bg-slate-100 py-4 pl-12 pr-4 text-slate-700 transition-all placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20"
             data-test-id="home-search"
@@ -64,7 +102,7 @@ export function HomePage() {
             className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500"
             size={20}
           />
-        </div>
+        </form>
       </header>
 
       {/* Content */}
@@ -108,7 +146,7 @@ export function HomePage() {
 
         {/* Agent squad */}
         <AgentSquadBanner
-          agentCount={0}
+          agentCount={agents.length}
           completedToday={0}
           avatarUrls={[]}
         />

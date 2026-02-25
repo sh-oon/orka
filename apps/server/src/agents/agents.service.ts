@@ -2,8 +2,6 @@ import type { Agent, AgentSkill } from '@a2a/prisma';
 import type { AgentCard } from '@a2a/types';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import type { CreateAgentDto } from './dto/create-agent.dto';
-import type { UpdateAgentDto } from './dto/update-agent.dto';
 
 type AgentWithSkills = Agent & { skills: AgentSkill[] };
 
@@ -11,73 +9,64 @@ type AgentWithSkills = Agent & { skills: AgentSkill[] };
 export class AgentsService {
   constructor(private db: DatabaseService) {}
 
-  async create(userId: string, dto: CreateAgentDto) {
-    return this.db.agent.create({
-      data: {
-        ...dto,
-        userId,
-        skills: dto.skills
-          ? {
-              create: dto.skills.map((skill) => ({
-                name: skill.name,
-                description: skill.description ?? '',
-                tags: skill.tags ?? [],
-                examples: skill.examples ?? [],
-              })),
-            }
-          : undefined,
-      },
-      include: { skills: true },
-    });
-  }
-
-  async findAllByUser(userId: string) {
-    return this.db.agent.findMany({
-      where: { userId },
+  async findAllByUser(userId: string, onlyPublic?: boolean) {
+    const where: Record<string, unknown> = {
+      OR: [{ userId }, { userId: null }],
+    };
+    if (onlyPublic) {
+      where.isPublic = true;
+    }
+    const agents = await this.db.agent.findMany({
+      where,
       include: { skills: true, _count: { select: { tasks: true } } },
       orderBy: { createdAt: 'desc' },
     });
+    return agents.map((a) => this.serialize(a));
   }
 
-  async findOne(id: string, userId?: string) {
-    const where = userId ? { id, userId } : { id };
+  async updatePublic(id: string, isPublic: boolean) {
+    const agent = await this.db.agent.findFirst({ where: { id } });
+    if (!agent) throw new NotFoundException('Agent not found');
+    await this.db.agent.update({ where: { id }, data: { isPublic } });
+    return { id, isPublic };
+  }
+
+  async findOne(id: string) {
     const agent = await this.db.agent.findFirst({
-      where,
+      where: { id },
       include: { skills: true },
     });
     if (!agent) throw new NotFoundException('Agent not found');
     return agent;
   }
 
-  async update(id: string, userId: string, dto: UpdateAgentDto) {
-    await this.findOne(id, userId);
-
-    if (dto.skills) {
-      await this.db.agentSkill.deleteMany({ where: { agentId: id } });
-    }
-
-    return this.db.agent.update({
-      where: { id },
-      data: {
-        ...dto,
-        skills: dto.skills
-          ? {
-              create: dto.skills.map((skill) => ({
-                name: skill.name,
-                description: skill.description ?? '',
-                tags: skill.tags ?? [],
-                examples: skill.examples ?? [],
-              })),
-            }
-          : undefined,
+  serialize(agent: AgentWithSkills) {
+    return {
+      id: agent.id,
+      name: agent.name,
+      description: agent.description,
+      url: agent.url,
+      version: agent.version,
+      capabilities: {
+        streaming: agent.streaming,
+        pushNotifications: agent.pushNotifications,
+        stateTransitionHistory: agent.stateTransitionHistory,
       },
-      include: { skills: true },
-    });
-  }
-
-  async remove(id: string, userId: string) {
-    await this.findOne(id, userId);
-    return this.db.agent.delete({ where: { id } });
+      authentication: {
+        schemes: agent.authSchemes.length > 0 ? agent.authSchemes : ['apiKey'],
+      },
+      defaultInputModes: agent.defaultInputModes,
+      defaultOutputModes: agent.defaultOutputModes,
+      skills: agent.skills.map((s) => ({
+        id: s.id,
+        name: s.name,
+        description: s.description,
+        tags: s.tags,
+        examples: s.examples,
+      })),
+      isPublic: agent.isPublic,
+      createdAt: agent.createdAt.toISOString(),
+    };
   }
 
   buildAgentCard(agent: AgentWithSkills, baseUrl: string): AgentCard {

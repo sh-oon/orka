@@ -61,11 +61,12 @@ model Agent {
   authSchemes String[] @default([]) @map("auth_schemes")
 
   isActive  Boolean  @default(true) @map("is_active")
-  userId    String   @map("user_id")
+  isPublic  Boolean  @default(true) @map("is_public")
+  userId    String?  @map("user_id")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
   skills AgentSkill[]
   tasks  Task[]
 

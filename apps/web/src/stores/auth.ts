@@ -16,23 +16,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoading: true,
   initialize: async () => {
     try {
-      const data = await apiClient.get('auth/me').json();
+      const data = await apiClient.get('/auth/me').json();
       set({ user: userSchema.parse(data), isLoading: false });
     } catch {
       set({ user: null, isLoading: false });
     }
   },
   login: async (email, password) => {
-    const data = await apiClient.post('auth/login', { json: { email, password } }).json();
+    const data = await apiClient.post('/auth/login', { json: { email, password } }).json();
     set({ user: userSchema.parse(data) });
   },
   register: async (email, password, name?) => {
-    const data = await apiClient.post('auth/register', { json: { email, password, name } }).json();
+    const data = await apiClient.post('/auth/register', { json: { email, password, name } }).json();
     set({ user: userSchema.parse(data) });
   },
   logout: async () => {
     await apiClient
-      .post('auth/logout')
+      .post('/auth/logout')
       .json()
       .catch(() => {});
     set({ user: null });

@@ -1,5 +1,5 @@
 import type { Task } from '@a2a/types';
-import { Badge } from '@a2a/ui';
+import { Badge, Text } from '@a2a/ui';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiClient } from '@/lib/api-client';
@@ -41,7 +41,7 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
     queries: agentIds.map((agentId) => ({
       queryKey: taskKeys.byAgent(agentId),
       queryFn: async () => {
-        const data = await apiClient.get(`api/tasks/agent/${agentId}`).json<Task[]>();
+        const data = await apiClient.get(`/api/tasks/agent/${agentId}`).json<Task[]>();
         return data.sort(
           (a, b) => new Date(b.status.timestamp).getTime() - new Date(a.status.timestamp).getTime()
         );
@@ -56,20 +56,44 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
     <>
       <Card data-test-id="stat-total-tasks">
         <CardHeader>
-          <CardTitle className="text-sm font-medium text-gray-500">Total Tasks</CardTitle>
+          <Text
+            as="h3"
+            typography="text-sm-medium"
+            className="text-gray-500"
+          >
+            Total Tasks
+          </Text>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold text-gray-900">{allTasks.length}</p>
+          <Text
+            as="p"
+            typography="title-xl-bold"
+            className="text-gray-900"
+          >
+            {allTasks.length}
+          </Text>
         </CardContent>
       </Card>
 
       <Card data-test-id="stat-tasks-by-state">
         <CardHeader>
-          <CardTitle className="text-sm font-medium text-gray-500">Tasks by State</CardTitle>
+          <Text
+            as="h3"
+            typography="text-sm-medium"
+            className="text-gray-500"
+          >
+            Tasks by State
+          </Text>
         </CardHeader>
         <CardContent>
           {Object.keys(tasksByState).length === 0 ? (
-            <p className="text-sm text-gray-400">No tasks yet</p>
+            <Text
+              as="p"
+              typography="text-sm-regular"
+              className="text-gray-400"
+            >
+              No tasks yet
+            </Text>
           ) : (
             <div className="flex flex-wrap gap-2">
               {Object.entries(tasksByState).map(([state, count]) => (
@@ -98,7 +122,13 @@ export function DashboardPage() {
 
   return (
     <section aria-label="Dashboard overview">
-      <h1 className="text-2xl font-bold text-gray-900">Overview</h1>
+      <Text
+        as="h1"
+        typography="title-lg-bold"
+        className="text-gray-900"
+      >
+        Overview
+      </Text>
 
       {/* Stats cards */}
       <div
@@ -107,19 +137,43 @@ export function DashboardPage() {
       >
         <Card data-test-id="stat-total-agents">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">Total Agents</CardTitle>
+            <Text
+              as="h3"
+              typography="text-sm-medium"
+              className="text-gray-500"
+            >
+              Total Agents
+            </Text>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">{agents.length}</p>
+            <Text
+              as="p"
+              typography="title-xl-bold"
+              className="text-gray-900"
+            >
+              {agents.length}
+            </Text>
           </CardContent>
         </Card>
 
         <Card data-test-id="stat-active-agents">
           <CardHeader>
-            <CardTitle className="text-sm font-medium text-gray-500">Active Agents</CardTitle>
+            <Text
+              as="h3"
+              typography="text-sm-medium"
+              className="text-gray-500"
+            >
+              Active Agents
+            </Text>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">{activeAgents}</p>
+            <Text
+              as="p"
+              typography="title-xl-bold"
+              className="text-gray-900"
+            >
+              {activeAgents}
+            </Text>
           </CardContent>
         </Card>
 
@@ -132,28 +186,39 @@ export function DashboardPage() {
         aria-label="Recent agents"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Recent Agents</h2>
+          <Text
+            as="h2"
+            typography="title-sm-semibold"
+            className="text-gray-900"
+          >
+            Recent Agents
+          </Text>
           <Link
             to="/dashboard/agents"
-            className="text-sm font-medium text-blue-600 hover:text-blue-500"
             data-test-id="dashboard-view-all-agents"
           >
-            View all
+            <Text
+              as="span"
+              typography="text-sm-medium"
+              className="text-blue-600 hover:text-blue-500"
+            >
+              View all
+            </Text>
           </Link>
         </div>
 
         {agents.length === 0 ? (
           <div
-            className="mt-4 rounded-md border border-dashed border-gray-300 px-6 py-10 text-center text-sm text-gray-500"
+            className="mt-4 rounded-md border border-dashed border-gray-300 px-6 py-10 text-center"
             data-test-id="dashboard-empty-agents"
           >
-            No agents yet.{' '}
-            <Link
-              to="/dashboard/agents/new"
-              className="font-medium text-blue-600 hover:text-blue-500"
+            <Text
+              as="p"
+              typography="text-sm-regular"
+              className="text-gray-500"
             >
-              Create your first agent
-            </Link>
+              No agents yet.
+            </Text>
           </div>
         ) : (
           <ul
@@ -166,10 +231,23 @@ export function DashboardPage() {
                   <Card className="transition-shadow hover:shadow-md">
                     <CardHeader>
                       <CardTitle>{agent.name}</CardTitle>
-                      <p className="text-sm text-gray-500">v{agent.version}</p>
+                      <Text
+                        as="p"
+                        typography="text-sm-regular"
+                        className="text-gray-500"
+                      >
+                        v{agent.version}
+                      </Text>
                     </CardHeader>
                     <CardContent>
-                      <p className="line-clamp-2 text-sm text-gray-600">{agent.description}</p>
+                      <Text
+                        as="p"
+                        typography="text-sm-regular"
+                        lineLimit={2}
+                        className="text-gray-600"
+                      >
+                        {agent.description}
+                      </Text>
                       <div className="mt-3 flex flex-wrap gap-1">
                         {agent.skills.slice(0, 3).map((skill) => (
                           <Badge

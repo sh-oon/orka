@@ -1,11 +1,4 @@
-export {
-  type AgentRecord,
-  agentRecordSchema,
-  type CreateAgentInput,
-  createAgentSchema,
-  type UpdateAgentInput,
-  updateAgentSchema,
-} from './agent';
+export { type AgentRecord, agentRecordSchema } from './agent';
 export {
   type ApiKeyRecord,
   apiKeyRecordSchema,

@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/auth';
 
 const navItems = [
   { to: '/dashboard', label: 'Overview', end: true },
+  { to: '/dashboard/chat', label: 'Chat', end: false },
   { to: '/dashboard/agents', label: 'Agents', end: false },
   { to: '/dashboard/tasks', label: 'Tasks', end: false },
   { to: '/dashboard/settings/api-keys', label: 'API Keys', end: false },

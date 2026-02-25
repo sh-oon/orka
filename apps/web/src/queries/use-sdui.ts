@@ -10,7 +10,7 @@ export function useSduiScreen(screenId: string) {
   return useSuspenseQuery({
     queryKey: sduiKeys.screen(screenId),
     queryFn: async () => {
-      return apiClient.get(`sdui/screens/${screenId}`).json<SDUIScreen>();
+      return apiClient.get(`/sdui/screens/${screenId}`).json<SDUIScreen>();
     },
   });
 }

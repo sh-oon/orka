@@ -1,16 +1,6 @@
-import { useState } from 'react';
-import {
-  Badge,
-  Button,
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  toast,
-} from '@a2a/ui';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useAgent, useAgentCard, useDeleteAgent, useTasksByAgent } from '@/queries';
+import { Badge, Button, Switch, Text } from '@a2a/ui';
+import { Link, useParams } from 'react-router-dom';
+import { useAgent, useAgentCard, useTasksByAgent, useToggleAgentPublic } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 const stateVariant: Record<
@@ -28,82 +18,44 @@ const stateVariant: Record<
 
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const { data: agent } = useAgent(id!);
   const { data: tasks } = useTasksByAgent(id!);
   const { data: agentCard } = useAgentCard(id!);
-  const deleteAgent = useDeleteAgent();
-
-  const handleDelete = async () => {
-    try {
-      await deleteAgent.mutateAsync(id!);
-      toast.success('Agent deleted');
-      navigate('/dashboard/agents');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete agent');
-    } finally {
-      setShowDeleteDialog(false);
-    }
-  };
+  const togglePublic = useToggleAgentPublic(id!);
 
   return (
     <section aria-label={`Agent: ${agent.name}`}>
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{agent.name}</h1>
-          <p className="mt-1 text-gray-600">{agent.description}</p>
+          <Text
+            as="h1"
+            typography="title-lg-bold"
+            className="text-gray-900"
+          >
+            {agent.name}
+          </Text>
+          <Text
+            as="p"
+            typography="text-md-regular"
+            className="mt-1 text-gray-600"
+          >
+            {agent.description}
+          </Text>
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to={`/dashboard/agents/${id}/edit`}
+            to={`/dashboard/agents/${id}/conversation`}
             tabIndex={-1}
           >
             <Button
               variant="outline"
-              data-test-id="agent-detail-edit"
+              data-test-id="agent-detail-conversation"
             >
-              Edit
+              Conversation
             </Button>
           </Link>
-          <Button
-            variant="destructive"
-            onClick={() => setShowDeleteDialog(true)}
-            data-test-id="agent-detail-delete-trigger"
-          >
-            Delete
-          </Button>
-          <Dialog
-            isOpen={showDeleteDialog}
-            onClose={() => setShowDeleteDialog(false)}
-          >
-            <DialogHeader>
-              <DialogTitle>Delete Agent</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete &quot;{agent.name}&quot;? This action cannot be
-                undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setShowDeleteDialog(false)}
-                data-test-id="agent-detail-delete-cancel"
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                disabled={deleteAgent.isPending}
-                onClick={handleDelete}
-                data-test-id="agent-detail-delete-confirm"
-              >
-                {deleteAgent.isPending ? 'Deleting...' : 'Delete'}
-              </Button>
-            </DialogFooter>
-          </Dialog>
         </div>
       </div>
 
@@ -114,18 +66,72 @@ export function AgentDetailPage() {
             <CardTitle>Details</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-3">
+              {agent.url && (
+                <div className="flex justify-between">
+                  <Text
+                    as="dt"
+                    typography="text-sm-medium"
+                    className="text-gray-500"
+                  >
+                    URL
+                  </Text>
+                  <Text
+                    as="dd"
+                    typography="text-sm-regular"
+                    className="break-all text-gray-900"
+                  >
+                    {agent.url}
+                  </Text>
+                </div>
+              )}
               <div className="flex justify-between">
-                <dt className="font-medium text-gray-500">URL</dt>
-                <dd className="break-all text-gray-900">{agent.url}</dd>
+                <Text
+                  as="dt"
+                  typography="text-sm-medium"
+                  className="text-gray-500"
+                >
+                  Version
+                </Text>
+                <Text
+                  as="dd"
+                  typography="text-sm-regular"
+                  className="text-gray-900"
+                >
+                  {agent.version}
+                </Text>
               </div>
               <div className="flex justify-between">
-                <dt className="font-medium text-gray-500">Version</dt>
-                <dd className="text-gray-900">{agent.version}</dd>
+                <Text
+                  as="dt"
+                  typography="text-sm-medium"
+                  className="text-gray-500"
+                >
+                  Created
+                </Text>
+                <Text
+                  as="dd"
+                  typography="text-sm-regular"
+                  className="text-gray-900"
+                >
+                  {new Date(agent.createdAt).toLocaleDateString()}
+                </Text>
               </div>
-              <div className="flex justify-between">
-                <dt className="font-medium text-gray-500">Created</dt>
-                <dd className="text-gray-900">{new Date(agent.createdAt).toLocaleDateString()}</dd>
+              <div className="flex items-center justify-between">
+                <Text
+                  as="dt"
+                  typography="text-sm-medium"
+                  className="text-gray-500"
+                >
+                  Client 공개
+                </Text>
+                <dd>
+                  <Switch
+                    checked={agent.isPublic}
+                    onCheckedChange={(checked) => togglePublic.mutate(checked)}
+                    data-test-id="agent-public-toggle"
+                  />
+                </dd>
               </div>
             </dl>
           </CardContent>
@@ -158,12 +164,14 @@ export function AgentDetailPage() {
           </CardHeader>
           <CardContent>
             {agent.skills.length === 0 ? (
-              <p
-                className="text-sm text-gray-400"
+              <Text
+                as="p"
+                typography="text-sm-regular"
+                className="text-gray-400"
                 data-test-id="agent-no-skills"
               >
                 No skills defined
-              </p>
+              </Text>
             ) : (
               <ul
                 className="space-y-3"
@@ -174,8 +182,20 @@ export function AgentDetailPage() {
                     key={skill.id}
                     className="rounded-md border border-gray-100 p-3"
                   >
-                    <p className="font-medium text-gray-900">{skill.name}</p>
-                    <p className="mt-1 text-sm text-gray-500">{skill.description}</p>
+                    <Text
+                      as="p"
+                      typography="text-md-medium"
+                      className="text-gray-900"
+                    >
+                      {skill.name}
+                    </Text>
+                    <Text
+                      as="p"
+                      typography="text-sm-regular"
+                      className="mt-1 text-gray-500"
+                    >
+                      {skill.description}
+                    </Text>
                     {skill.tags.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {skill.tags.map((tag) => (
@@ -202,20 +222,32 @@ export function AgentDetailPage() {
           </CardHeader>
           <CardContent>
             {tasks.length === 0 ? (
-              <p className="text-sm text-gray-400">No tasks for this agent</p>
+              <Text
+                as="p"
+                typography="text-sm-regular"
+                className="text-gray-400"
+              >
+                No tasks for this agent
+              </Text>
             ) : (
               <ul className="space-y-2">
                 {tasks.slice(0, 10).map((task) => (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between rounded-md border border-gray-100 p-3 text-sm"
+                    className="flex items-center justify-between rounded-md border border-gray-100 p-3"
                   >
                     <Link
                       to={`/dashboard/tasks/${task.id}`}
-                      className="max-w-[200px] truncate font-mono text-xs text-blue-600 hover:text-blue-500"
+                      className="max-w-[200px] truncate"
                       data-test-id={`agent-task-link-${task.id}`}
                     >
-                      {task.id}
+                      <Text
+                        as="span"
+                        typography="text-xs-regular"
+                        className="font-mono text-blue-600 hover:text-blue-500"
+                      >
+                        {task.id}
+                      </Text>
                     </Link>
                     <Badge variant={stateVariant[task.status.state] ?? 'default'}>
                       {task.status.state}
@@ -238,8 +270,14 @@ export function AgentDetailPage() {
             <CardTitle>Agent Card JSON</CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="overflow-auto rounded-md bg-gray-900 p-4 text-sm text-gray-100">
-              <code>{agentCard}</code>
+            <pre className="overflow-auto rounded-md bg-gray-900 p-4">
+              <Text
+                as="code"
+                typography="text-sm-regular"
+                className="text-gray-100"
+              >
+                {agentCard}
+              </Text>
             </pre>
           </CardContent>
         </Card>

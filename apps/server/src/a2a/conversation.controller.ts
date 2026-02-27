@@ -1,11 +1,31 @@
 import type { Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
-import { Body, Controller, Logger, Param, Post, Res, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Logger,
+  Param,
+  Post,
+  Res,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { FileParserService } from '../file-upload/file-parser.service';
+import { MinioService } from '../file-upload/minio.service';
 import { RedisService } from '../redis/redis.service';
 import { TasksService } from '../tasks/tasks.service';
 
@@ -20,22 +40,49 @@ export class ConversationController {
     private tasksService: TasksService,
     private agentsService: AgentsService,
     private agentExecutor: AgentExecutorService,
-    private redis: RedisService
+    private redis: RedisService,
+    private minioService: MinioService,
+    private fileParserService: FileParserService
   ) {}
 
   @Post(':agentId')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 20 * 1024 * 1024 } }))
   @ApiOperation({ summary: 'Send a message and stream agent response via SSE' })
+  @ApiConsumes('multipart/form-data', 'application/json')
   @ApiParam({ name: 'agentId', description: 'Target agent ID' })
   @ApiResponse({ status: 200, description: 'SSE stream of task events' })
   @ApiResponse({ status: 404, description: 'Agent or task not found' })
   async sendMessage(
     @Param('agentId') agentId: string,
     @Body() body: { message: string; taskId?: string },
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Res() res: Response
   ) {
     await this.agentsService.findOne(agentId);
 
-    const messageParts: Prisma.InputJsonValue = [{ type: 'text', text: body.message }];
+    // Handle file upload & text extraction
+    let fileText = '';
+    if (file) {
+      try {
+        await this.minioService.upload(file);
+        fileText = await this.fileParserService.parse(file.buffer, file.mimetype);
+        this.logger.log(`File parsed: ${file.originalname} (${fileText.length} chars)`);
+      } catch (err) {
+        this.logger.error(`File processing failed: ${err}`);
+      }
+    }
+
+    const userMessage = fileText
+      ? `${body.message}\n\n--- 첨부 파일: ${file!.originalname} ---\n${fileText}`
+      : body.message;
+
+    const messageParts: Prisma.InputJsonValue = [{ type: 'text', text: userMessage }];
+    if (file) {
+      (messageParts as Prisma.JsonArray).push({
+        type: 'file',
+        file: { name: file.originalname, mimeType: file.mimetype },
+      });
+    }
 
     // 1. Create or resume task
     let taskId: string;
@@ -89,6 +136,6 @@ export class ConversationController {
     });
 
     // 5. Now execute handler — all events will be captured
-    this.agentExecutor.executeAsync(agentId, taskId, body.message, messageParts);
+    this.agentExecutor.executeAsync(agentId, taskId, userMessage, messageParts);
   }
 }

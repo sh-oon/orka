@@ -6,6 +6,13 @@ import { GeneralChatHandler } from '../agent-handlers/general-chat/general-chat.
 import { GeneralChatModule } from '../agent-handlers/general-chat/general-chat.module';
 import { OrchestratorHandler } from '../agent-handlers/orchestrator/orchestrator.handler';
 import { OrchestratorModule } from '../agent-handlers/orchestrator/orchestrator.module';
+import { CsvExporterHandler } from '../agent-handlers/prd-analyzer/csv-exporter/csv-exporter.handler';
+import { DocumentParserHandler } from '../agent-handlers/prd-analyzer/document-parser/document-parser.handler';
+import { EstimatorHandler } from '../agent-handlers/prd-analyzer/estimator/estimator.handler';
+import { PrdAnalyzerHandler } from '../agent-handlers/prd-analyzer/prd-analyzer.handler';
+import { PrdAnalyzerModule } from '../agent-handlers/prd-analyzer/prd-analyzer.module';
+import { RequirementExtractorHandler } from '../agent-handlers/prd-analyzer/requirement-extractor/requirement-extractor.handler';
+import { TaskDecomposerHandler } from '../agent-handlers/prd-analyzer/task-decomposer/task-decomposer.handler';
 import { WebSearchHandler } from '../agent-handlers/web-search/web-search.handler';
 import { WebSearchModule } from '../agent-handlers/web-search/web-search.module';
 import { AgentsModule } from '../agents/agents.module';
@@ -22,8 +29,25 @@ import { ConversationController } from './conversation.controller';
     TasksModule,
     AuthModule,
     AgentExecutorModule.forRoot(
-      [DocGeneratorModule, OrchestratorModule, WebSearchModule, GeneralChatModule],
-      [DocGeneratorHandler, OrchestratorHandler, WebSearchHandler, GeneralChatHandler]
+      [
+        DocGeneratorModule,
+        OrchestratorModule,
+        WebSearchModule,
+        GeneralChatModule,
+        PrdAnalyzerModule,
+      ],
+      [
+        DocGeneratorHandler,
+        OrchestratorHandler,
+        WebSearchHandler,
+        GeneralChatHandler,
+        PrdAnalyzerHandler,
+        DocumentParserHandler,
+        RequirementExtractorHandler,
+        TaskDecomposerHandler,
+        EstimatorHandler,
+        CsvExporterHandler,
+      ]
     ),
   ],
   controllers: [A2AController, AgentCardController, ConversationController],

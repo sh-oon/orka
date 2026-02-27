@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import OpenAI from 'openai';
 import type {
@@ -15,12 +15,13 @@ export class OpenRouterProvider extends BaseLlmProvider {
   readonly name: LlmProviderName = 'openrouter';
   protected readonly defaultModel: string;
   private readonly client: OpenAI;
+  private readonly logger = new Logger(OpenRouterProvider.name);
 
   constructor(private configService: ConfigService) {
     super();
     this.defaultModel = this.configService.get(
       'OPENROUTER_MODEL',
-      'meta-llama/llama-3.3-70b-instruct:free'
+      'mistralai/mistral-small-3.1-24b-instruct:free'
     );
     this.client = new OpenAI({
       baseURL: 'https://openrouter.ai/api/v1',
@@ -33,8 +34,11 @@ export class OpenRouterProvider extends BaseLlmProvider {
   }
 
   async chat(messages: LlmMessage[], options?: LlmChatOptions): Promise<LlmResult> {
+    const model = this.resolveModel(options);
+    this.logger.log(`Chat request with model: ${model}`);
+
     const response = await this.client.chat.completions.create({
-      model: this.resolveModel(options),
+      model,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
       temperature: options?.temperature ?? 0.7,
       max_tokens: options?.maxTokens,
@@ -58,8 +62,11 @@ export class OpenRouterProvider extends BaseLlmProvider {
     onChunk: LlmStreamCallback,
     options?: LlmChatOptions
   ): Promise<LlmResult> {
+    const model = this.resolveModel(options);
+    this.logger.log(`Stream request with model: ${model}`);
+
     const stream = await this.client.chat.completions.create({
-      model: this.resolveModel(options),
+      model,
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
       temperature: options?.temperature ?? 0.7,
       max_tokens: options?.maxTokens,

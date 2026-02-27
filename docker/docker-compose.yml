@@ -23,6 +23,21 @@ services:
     volumes:
       - redis_data:/data
 
+  minio:
+    image: minio/minio:latest
+    container_name: a2a-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: a2a_minio
+      MINIO_ROOT_PASSWORD: a2a_minio_secret
+    command: server /data --console-address ":9001"
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio_data:/data
+
 volumes:
   postgres_data:
   redis_data:
+  minio_data:

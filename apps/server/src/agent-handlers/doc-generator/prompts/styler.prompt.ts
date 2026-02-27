@@ -43,7 +43,8 @@ Rules:
 - Use "table" when content contains tabular data
 - Use "list" when content has enumerable items
 - Every component must have an "id" field with a unique string
-- Keep the structure clean and readable`,
+- Keep the structure clean and readable
+- IMPORTANT: Do NOT duplicate content. The document title should appear exactly ONCE as heading1 at the top. Section titles should appear exactly ONCE each as heading2 inside their section. Never repeat the same text.`,
     },
     {
       role: 'user',

@@ -6,7 +6,10 @@ export function buildSynthesizerMessages(
   searchResults: TavilySearchResult[]
 ): LlmMessage[] {
   const formattedResults = searchResults
-    .map((r, i) => `[${i + 1}] ${r.title}\nURL: ${r.url}\n${r.rawContent ?? r.content}`)
+    .map((r, i) => {
+      const text = (r.content ?? '').slice(0, 1000);
+      return `[${i + 1}] ${r.title}\nURL: ${r.url}\n${text}`;
+    })
     .join('\n\n---\n\n');
 
   return [

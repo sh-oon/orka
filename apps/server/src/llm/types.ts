@@ -1,4 +1,4 @@
-export type LlmProviderName = 'openai' | 'anthropic' | 'gemini' | 'openrouter';
+export type LlmProviderName = 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'vllm';
 
 export type LlmRole = 'system' | 'user' | 'assistant';
 

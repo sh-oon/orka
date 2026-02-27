@@ -25,19 +25,14 @@ export class LlmService {
     }
     this.defaultProvider = this.configService.get<LlmProviderName>(
       'LLM_DEFAULT_PROVIDER',
-      'gemini'
+      'openrouter'
     );
     this.logger.log(`LLM default provider: ${this.defaultProvider}`);
   }
 
   resolveStepConfig(stepName: string): StepLlmConfig {
-    const upperStep = stepName.toUpperCase();
-    const provider =
-      this.configService.get<LlmProviderName>(`LLM_${upperStep}_PROVIDER`) ?? this.defaultProvider;
-    const model =
-      this.configService.get<string>(`LLM_${upperStep}_MODEL`) ??
-      this.getStepModel(provider, stepName) ??
-      this.getDefaultModel(provider);
+    const provider: LlmProviderName = 'vllm';
+    const model = this.getStepModel(provider, stepName) ?? this.getDefaultModel(provider);
     return { provider, model };
   }
 
@@ -70,17 +65,42 @@ export class LlmService {
   }
 
   private getStepModel(provider: LlmProviderName, step: string): string | undefined {
-    if (provider !== 'openrouter') return undefined;
-    const freeModels: Record<string, string> = {
-      orchestrator: 'meta-llama/llama-3.3-70b-instruct:free',
-      'general-chat': 'nousresearch/hermes-3-llama-3.1-405b:free',
-      'web-search': 'meta-llama/llama-3.3-70b-instruct:free',
-      planner: 'qwen/qwen3-235b-a22b-thinking-2507',
-      writer: 'nousresearch/hermes-3-llama-3.1-405b:free',
-      critic: 'meta-llama/llama-3.3-70b-instruct:free',
-      styler: 'qwen/qwen3-coder:free',
-    };
-    return freeModels[step];
+    if (provider === 'vllm') {
+      return 'gpt-oss-120b';
+    }
+    if (provider === 'gemini') {
+      const geminiModels: Record<string, string> = {
+        orchestrator: 'gemini-2.0-flash',
+        'general-chat': 'gemini-2.0-flash',
+        'web-search': 'gemini-2.0-flash',
+        planner: 'gemini-2.0-flash',
+        writer: 'gemini-2.0-flash',
+        critic: 'gemini-2.0-flash',
+        styler: 'gemini-2.0-flash',
+        'document-parser': 'gemini-2.0-flash',
+        'requirement-extractor': 'gemini-2.0-flash',
+        'task-decomposer': 'gemini-2.0-flash',
+        estimator: 'gemini-2.0-flash',
+      };
+      return geminiModels[step];
+    }
+    if (provider === 'openrouter') {
+      const freeModels: Record<string, string> = {
+        orchestrator: 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'general-chat': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'web-search': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        planner: 'qwen/qwen3-coder:free',
+        writer: 'mistralai/mistral-small-3.1-24b-instruct:free',
+        critic: 'mistralai/mistral-small-3.1-24b-instruct:free',
+        styler: 'qwen/qwen3-coder:free',
+        'document-parser': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'requirement-extractor': 'qwen/qwen3-coder:free',
+        'task-decomposer': 'qwen/qwen3-coder:free',
+        estimator: 'mistralai/mistral-small-3.1-24b-instruct:free',
+      };
+      return freeModels[step];
+    }
+    return undefined;
   }
 
   private getDefaultModel(provider: LlmProviderName): string {
@@ -89,12 +109,14 @@ export class LlmService {
       anthropic: 'ANTHROPIC_MODEL',
       gemini: 'GOOGLE_MODEL',
       openrouter: 'OPENROUTER_MODEL',
+      vllm: 'VLLM_MODEL',
     };
     const defaults: Record<LlmProviderName, string> = {
       openai: 'gpt-4o',
       anthropic: 'claude-sonnet-4-20250514',
       gemini: 'gemini-2.5-flash-lite',
       openrouter: 'meta-llama/llama-3.3-70b-instruct:free',
+      vllm: 'gpt-oss-120b',
     };
     return this.configService.get(modelKeys[provider], defaults[provider]);
   }

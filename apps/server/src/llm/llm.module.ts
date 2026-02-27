@@ -5,6 +5,7 @@ import { AnthropicProvider } from './providers/anthropic.provider';
 import { GeminiProvider } from './providers/gemini.provider';
 import { OpenAIProvider } from './providers/openai.provider';
 import { OpenRouterProvider } from './providers/openrouter.provider';
+import { VllmProvider } from './providers/vllm.provider';
 
 @Global()
 @Module({
@@ -31,6 +32,9 @@ import { OpenRouterProvider } from './providers/openrouter.provider';
           providers.push(new OpenRouterProvider(configService));
           logger.log('Registered LLM provider: openrouter');
         }
+        // vLLM: 내부망 서버 — 환경변수 없어도 기본값으로 등록
+        providers.push(new VllmProvider(configService));
+        logger.log('Registered LLM provider: vllm');
 
         if (providers.length === 0) {
           logger.warn('No LLM API keys configured. Set at least GOOGLE_API_KEY.');

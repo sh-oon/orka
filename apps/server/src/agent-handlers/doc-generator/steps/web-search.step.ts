@@ -3,12 +3,19 @@ import type {
   PipelineStep,
   PipelineStepContext,
   SharedState,
+  StepMetadata,
 } from '../../orchestrator/pipeline/pipeline.types';
 import { TavilySearchService } from '../../web-search/services/tavily-search.service';
 
 @Injectable()
 export class WebSearchStep implements PipelineStep {
   readonly stepId = 'web-search';
+  readonly metadata: StepMetadata = {
+    description: '사용자 요청과 관련된 최신 자료를 웹에서 검색합니다',
+    domain: 'doc-generator',
+    requires: [],
+    produces: '웹 검색 결과',
+  };
   private readonly logger = new Logger(WebSearchStep.name);
 
   constructor(private tavilySearch: TavilySearchService) {}

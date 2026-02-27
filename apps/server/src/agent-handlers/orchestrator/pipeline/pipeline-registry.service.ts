@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { PipelineDefinition, PipelineStep } from './pipeline.types';
+import type { PipelineDefinition, PipelineStep, StepCatalogEntry } from './pipeline.types';
 
 export const PIPELINE_DEFINITIONS = Symbol('PIPELINE_DEFINITIONS');
 export const PIPELINE_STEPS = Symbol('PIPELINE_STEPS');
@@ -35,5 +35,18 @@ export class PipelineRegistryService {
 
   getStepMap(): Map<string, PipelineStep> {
     return this.stepMap;
+  }
+
+  getStepCatalog(domain?: string): StepCatalogEntry[] {
+    const entries: StepCatalogEntry[] = [];
+
+    for (const [stepId, step] of this.stepMap) {
+      if (!step.metadata) continue;
+      if (domain && step.metadata.domain !== domain) continue;
+
+      entries.push({ stepId, ...step.metadata });
+    }
+
+    return entries;
   }
 }

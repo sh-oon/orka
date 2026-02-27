@@ -4,6 +4,7 @@ import type {
   PipelineStep,
   PipelineStepContext,
   SharedState,
+  StepMetadata,
 } from '../../orchestrator/pipeline/pipeline.types';
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import type { TavilySearchResult } from '../../web-search/types';
@@ -13,6 +14,12 @@ import type { CriticFeedback, DocumentOutline, WriterOutput } from '../types/pip
 @Injectable()
 export class WriterStep implements PipelineStep {
   readonly stepId = 'writer';
+  readonly metadata: StepMetadata = {
+    description: '아웃라인을 바탕으로 본문을 작성합니다',
+    domain: 'doc-generator',
+    requires: ['planner'],
+    produces: '작성된 문서',
+  };
   private readonly logger = new Logger(WriterStep.name);
 
   constructor(private llm: LlmService) {}

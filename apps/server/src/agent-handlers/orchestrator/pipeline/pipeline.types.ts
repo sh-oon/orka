@@ -1,5 +1,16 @@
 import type { TasksService } from '../../../tasks/tasks.service';
 
+export interface StepMetadata {
+  description: string;
+  domain: string;
+  requires: string[];
+  produces: string;
+}
+
+export interface StepCatalogEntry extends StepMetadata {
+  stepId: string;
+}
+
 export interface SharedStateEntry {
   stepId: string;
   output: unknown;
@@ -27,6 +38,7 @@ export interface PipelineStepContext {
 
 export interface PipelineStep {
   readonly stepId: string;
+  readonly metadata?: StepMetadata;
   execute(state: SharedState, context: PipelineStepContext): Promise<void>;
 }
 

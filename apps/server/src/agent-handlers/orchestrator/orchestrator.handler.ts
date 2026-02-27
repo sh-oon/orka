@@ -7,8 +7,9 @@ import type {
 import { DatabaseService } from '../../database/database.service';
 import { AgentResolverService } from './agent-resolver.service';
 import { DelegationService } from './delegation.service';
-import type { SharedState } from './pipeline/pipeline.types';
+import type { PipelineDefinition, SharedState } from './pipeline/pipeline.types';
 import { PipelineExecutorService } from './pipeline/pipeline-executor.service';
+import { PipelinePlannerService } from './pipeline/pipeline-planner.service';
 import { PipelineRegistryService } from './pipeline/pipeline-registry.service';
 
 @Injectable()
@@ -23,7 +24,8 @@ export class OrchestratorHandler implements AgentHandler {
     private delegation: DelegationService,
     private db: DatabaseService,
     private pipelineExecutor: PipelineExecutorService,
-    private pipelineRegistry: PipelineRegistryService
+    private pipelineRegistry: PipelineRegistryService,
+    private pipelinePlanner: PipelinePlannerService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
@@ -106,8 +108,25 @@ export class OrchestratorHandler implements AgentHandler {
       .find((tag) => this.pipelineRegistry.hasPipeline(tag));
 
     if (handlerId) {
-      // Pipeline mode
-      const pipeline = this.pipelineRegistry.getPipeline(handlerId)!;
+      // Dynamic pipeline planning with fallback
+      let pipeline: PipelineDefinition | null = null;
+
+      try {
+        pipeline = await this.pipelinePlanner.plan(userMessage, handlerId);
+      } catch (err) {
+        this.logger.warn(`Dynamic planning failed: ${err}`);
+      }
+
+      // Fallback: use the static pipeline definition
+      if (!pipeline) {
+        pipeline = this.pipelineRegistry.getPipeline(handlerId)!;
+        this.logger.log(`Using static pipeline "${pipeline.name}"`);
+      } else {
+        this.logger.log(
+          `Using dynamic pipeline "${pipeline.name}" with steps [${pipeline.steps.join(', ')}]`
+        );
+      }
+
       const state: SharedState = {
         context: { topic: userMessage, userMessage },
         history: [],
@@ -116,8 +135,6 @@ export class OrchestratorHandler implements AgentHandler {
         revisionCount: 0,
         maxRevisions: 2,
       };
-
-      this.logger.log(`Running pipeline "${pipeline.name}" for task ${taskId}`);
 
       await this.pipelineExecutor.execute(pipeline, this.pipelineRegistry.getStepMap(), state, {
         taskId,

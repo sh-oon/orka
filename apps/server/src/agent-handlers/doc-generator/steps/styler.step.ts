@@ -4,6 +4,7 @@ import type {
   PipelineStep,
   PipelineStepContext,
   SharedState,
+  StepMetadata,
 } from '../../orchestrator/pipeline/pipeline.types';
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import { StylerService } from '../services/styler.service';
@@ -12,6 +13,12 @@ import type { CriticFeedback, DocumentOutline, WriterOutput } from '../types/pip
 @Injectable()
 export class StylerStep implements PipelineStep {
   readonly stepId = 'styler';
+  readonly metadata: StepMetadata = {
+    description: '완성된 문서에 레이아웃과 스타일을 적용하여 SDUI 아티팩트를 생성합니다',
+    domain: 'doc-generator',
+    requires: ['planner', 'writer'],
+    produces: 'SDUI 아티팩트',
+  };
   private readonly logger = new Logger(StylerStep.name);
 
   constructor(private stylerService: StylerService) {}

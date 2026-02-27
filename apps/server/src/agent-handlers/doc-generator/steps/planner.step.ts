@@ -4,6 +4,7 @@ import type {
   PipelineStep,
   PipelineStepContext,
   SharedState,
+  StepMetadata,
 } from '../../orchestrator/pipeline/pipeline.types';
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import type { TavilySearchResult } from '../../web-search/types';
@@ -13,6 +14,12 @@ import type { DocumentOutline } from '../types/pipeline.types';
 @Injectable()
 export class PlannerStep implements PipelineStep {
   readonly stepId = 'planner';
+  readonly metadata: StepMetadata = {
+    description: '문서의 주제와 구조(아웃라인)를 설계합니다',
+    domain: 'doc-generator',
+    requires: [],
+    produces: '문서 아웃라인',
+  };
   private readonly logger = new Logger(PlannerStep.name);
 
   constructor(private llm: LlmService) {}

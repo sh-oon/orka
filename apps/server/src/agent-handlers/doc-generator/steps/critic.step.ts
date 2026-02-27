@@ -3,6 +3,7 @@ import type {
   PipelineStep,
   PipelineStepContext,
   SharedState,
+  StepMetadata,
 } from '../../orchestrator/pipeline/pipeline.types';
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import { CriticService } from '../services/critic.service';
@@ -13,6 +14,12 @@ const PASSING_SCORE = 7;
 @Injectable()
 export class CriticStep implements PipelineStep {
   readonly stepId = 'critic';
+  readonly metadata: StepMetadata = {
+    description: '작성된 문서의 정확성과 완성도를 검토하고 피드백을 제공합니다',
+    domain: 'doc-generator',
+    requires: ['planner', 'writer'],
+    produces: '리뷰 피드백',
+  };
   private readonly logger = new Logger(CriticStep.name);
 
   constructor(private criticService: CriticService) {}

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Artifact, Message, Part } from '@a2a/types';
 import { Badge, EmptyState, Icon, Spinner, Text } from '@a2a/ui';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import type { DelegationInfo } from '@/hooks/use-conversation';
 import { isDelegationMessage } from '@/hooks/use-conversation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -12,6 +15,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 function isStatusMessage(msg: Message): boolean {
   const meta = msg.metadata as Record<string, unknown> | undefined;
   return msg.role === 'agent' && meta?.type === 'status';
+}
+
+function isErrorMessage(msg: Message): boolean {
+  const meta = msg.metadata as Record<string, unknown> | undefined;
+  return msg.role === 'agent' && meta?.type === 'error';
 }
 
 function getTextFromMessage(msg: Message): string {
@@ -192,17 +200,106 @@ export function PartRenderer({ part }: { part: Part }) {
   switch (part.type) {
     case 'text':
       return (
-        <Text
-          as="p"
-          typography="text-sm-regular"
-          className="whitespace-pre-wrap"
-        >
-          {part.text}
-        </Text>
+        <div className="max-w-none text-sm">
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              table: ({ children }) => <Table>{children}</Table>,
+              thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+              tbody: ({ children }) => <TableBody>{children}</TableBody>,
+              tr: ({ children }) => <TableRow>{children}</TableRow>,
+              th: ({ children }) => <TableHead>{children}</TableHead>,
+              td: ({ children }) => <TableCell>{children}</TableCell>,
+              h1: ({ children }) => (
+                <Text
+                  as="h1"
+                  typography="title-lg-bold"
+                  className="mb-2 mt-4"
+                >
+                  {children}
+                </Text>
+              ),
+              h2: ({ children }) => (
+                <Text
+                  as="h2"
+                  typography="title-md-bold"
+                  className="mb-2 mt-3"
+                >
+                  {children}
+                </Text>
+              ),
+              h3: ({ children }) => (
+                <Text
+                  as="h3"
+                  typography="title-sm-semibold"
+                  className="mb-1 mt-2"
+                >
+                  {children}
+                </Text>
+              ),
+              p: ({ children }) => (
+                <Text
+                  as="p"
+                  typography="text-sm-regular"
+                  className="mb-2 whitespace-pre-wrap"
+                >
+                  {children}
+                </Text>
+              ),
+              strong: ({ children }) => (
+                <Text
+                  as="strong"
+                  typography="text-sm-bold"
+                >
+                  {children}
+                </Text>
+              ),
+              ul: ({ children }) => <ul className="mb-2 ml-4 list-disc">{children}</ul>,
+              ol: ({ children }) => <ol className="mb-2 ml-4 list-decimal">{children}</ol>,
+              li: ({ children }) => <li className="mb-0.5">{children}</li>,
+              code: ({ children }) => (
+                <code className="rounded bg-gray-100 px-1 py-0.5 text-xs">{children}</code>
+              ),
+              pre: ({ children }) => (
+                <pre className="mb-2 overflow-auto rounded-md bg-gray-900 p-3 text-xs text-green-400">
+                  {children}
+                </pre>
+              ),
+            }}
+          >
+            {part.text}
+          </Markdown>
+        </div>
       );
-    case 'file':
+    case 'file': {
+      const handleDownload = () => {
+        const fileData = part.file as Record<string, unknown>;
+        if (fileData.bytes && typeof fileData.bytes === 'string') {
+          const binary = atob(fileData.bytes);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const blob = new Blob([bytes], {
+            type: (fileData.mimeType as string) || 'application/octet-stream',
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (fileData.name as string) || 'download';
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+      };
+
+      const fileData = part.file as Record<string, unknown>;
+      const hasBytes = Boolean(fileData.bytes && typeof fileData.bytes === 'string');
+
       return (
-        <div className="rounded-md border border-gray-200 bg-gray-50 p-2">
+        <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2">
+          <Icon
+            name="file-down"
+            size={16}
+            className="shrink-0 text-gray-500"
+          />
           <Text
             as="span"
             typography="text-sm-medium"
@@ -213,7 +310,7 @@ export function PartRenderer({ part }: { part: Part }) {
             <Text
               as="span"
               typography="text-xs-regular"
-              className="ml-2 text-muted-foreground"
+              className="text-muted-foreground"
             >
               ({part.file.mimeType})
             </Text>
@@ -223,13 +320,24 @@ export function PartRenderer({ part }: { part: Part }) {
               href={part.file.uri}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 text-sm text-blue-600 hover:underline"
+              className="ml-auto text-sm text-blue-600 hover:underline"
             >
               Download
             </a>
           )}
+          {hasBytes && (
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="ml-auto text-sm font-medium text-blue-600 hover:underline"
+              data-test-id="file-download-btn"
+            >
+              Download
+            </button>
+          )}
         </div>
       );
+    }
     case 'data':
       return (
         <pre className="overflow-auto rounded-md bg-gray-900 p-3 text-xs text-green-400">
@@ -282,24 +390,47 @@ export function MessageBubble({
   renderPart?: (part: Part, index: number) => React.ReactNode;
 }) {
   const isUser = message.role === 'user';
+  const isError = isErrorMessage(message);
+
+  const bubbleClass = isUser
+    ? 'bg-blue-600 text-white'
+    : isError
+      ? 'border border-red-300 bg-red-50 text-red-900'
+      : 'border border-gray-200 bg-gray-50 text-gray-900';
+
+  const labelClass = isUser ? 'opacity-70' : isError ? 'text-red-500' : 'text-muted-foreground';
 
   return (
     <div
       className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
-      data-test-id={`conversation-message-${message.role}`}
+      data-test-id={`conversation-message-${isError ? 'error' : message.role}`}
     >
-      <div
-        className={`max-w-[80%] space-y-2 rounded-lg px-4 py-3 ${
-          isUser ? 'bg-blue-600 text-white' : 'border border-gray-200 bg-gray-50 text-gray-900'
-        }`}
-      >
-        <Text
-          as="span"
-          typography="text-xs-medium"
-          className={`mb-1 block ${isUser ? 'opacity-70' : 'text-muted-foreground'}`}
-        >
-          {isUser ? 'You' : 'Agent'}
-        </Text>
+      <div className={`max-w-[80%] space-y-2 rounded-lg px-4 py-3 ${bubbleClass}`}>
+        {isError && (
+          <div className="flex items-center gap-1.5">
+            <Icon
+              name="alert-triangle"
+              size={14}
+              className="text-red-500"
+            />
+            <Text
+              as="span"
+              typography="text-xs-medium"
+              className="text-red-500"
+            >
+              오류
+            </Text>
+          </div>
+        )}
+        {!isError && (
+          <Text
+            as="span"
+            typography="text-xs-medium"
+            className={`mb-1 block ${labelClass}`}
+          >
+            {isUser ? 'You' : 'Agent'}
+          </Text>
+        )}
         {message.parts.map((part, i) =>
           renderPart ? (
             renderPart(part, i)

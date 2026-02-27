@@ -10,6 +10,7 @@ import {
   ConversationHistory,
   hasSourceLinks,
   MessageList,
+  PartRenderer,
   PipelineProgress,
   SourceLinksRenderer,
 } from '@/shared/chat';
@@ -63,7 +64,12 @@ export function AgentConversationPage() {
         />
       );
     }
-    return null;
+    return (
+      <PartRenderer
+        key={`part-${index}`}
+        part={part}
+      />
+    );
   }, []);
 
   const messageFilter = useMemo(() => {
@@ -196,6 +202,8 @@ export function AgentConversationPage() {
           isSending={conversation.isSending}
           suggestedPrompts={viewConfig.suggestedPrompts}
           showSuggestions={showSuggestions}
+          onFileSelect={conversation.setFile}
+          selectedFile={conversation.file}
         />
       </div>
     </section>

@@ -8,6 +8,19 @@ const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 const ACTIVE_STATES: TaskState[] = ['submitted', 'working', 'input-required'];
 
+/** Prisma enum(WORKING, INPUT_REQUIRED) → A2A protocol format(working, input-required) */
+function normalizeState(raw: string): TaskState {
+  return raw.toLowerCase().replace('_', '-') as TaskState;
+}
+
+function createErrorMessage(text: string): Message {
+  return {
+    role: 'agent',
+    parts: [{ type: 'text', text }],
+    metadata: { type: 'error' },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // SSE parser
 // ---------------------------------------------------------------------------
@@ -69,12 +82,14 @@ export interface ConversationState {
   taskState: TaskState | null;
   isSending: boolean;
   input: string;
+  file: File | null;
   activeAgent: string | null;
   isActive: boolean;
 }
 
 export interface ConversationActions {
   setInput: (value: string) => void;
+  setFile: (file: File | null) => void;
   handleSend: (text?: string) => Promise<void>;
   handleNewConversation: () => void;
   handleSelectTask: (taskId: string) => Promise<void>;
@@ -91,6 +106,7 @@ export function useConversation(
   const [taskState, setTaskState] = useState<TaskState | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [input, setInput] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [activeAgent, setActiveAgent] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -107,10 +123,14 @@ export function useConversation(
 
           case 'task:message':
             if (data.role === 'agent') {
+              const textPart = (data.parts as Part[]).find((p) => p.type === 'text');
+              const isError =
+                textPart?.type === 'text' && textPart.text.startsWith('오류가 발생했습니다:');
+
               const msg: Message = {
                 role: data.role,
                 parts: data.parts as Part[],
-                metadata: data.metadata,
+                metadata: isError ? { type: 'error' } : data.metadata,
               };
 
               const delegation = isDelegationMessage(msg);
@@ -123,8 +143,23 @@ export function useConversation(
             break;
 
           case 'task:status': {
-            const state = data.status?.state as TaskState | undefined;
+            const rawState = data.status?.state as string | undefined;
+            const state = rawState ? normalizeState(rawState) : undefined;
             if (state) setTaskState(state);
+            if (state === 'failed') {
+              setMessages((prev) => {
+                const hasError = prev.some((m) => {
+                  const meta = m.metadata as Record<string, unknown> | undefined;
+                  return meta?.type === 'error';
+                });
+                if (hasError) return prev;
+                const errDetail =
+                  (data.status?.message as Record<string, unknown>)?.error ?? data.status?.message;
+                const errText =
+                  typeof errDetail === 'string' ? errDetail : '알 수 없는 오류가 발생했습니다.';
+                return [...prev, createErrorMessage(errText)];
+              });
+            }
             if (data.final) {
               setIsSending(false);
               setActiveAgent(null);
@@ -158,25 +193,54 @@ export function useConversation(
   const handleSend = useCallback(
     async (text?: string) => {
       const msg = (text ?? input).trim();
-      if (!msg || isSending) return;
+      if (!msg && !file) return;
+      if (isSending) return;
 
-      setMessages((prev) => [...prev, { role: 'user', parts: [{ type: 'text', text: msg }] }]);
+      const userParts: Part[] = [];
+      if (msg) userParts.push({ type: 'text', text: msg });
+      if (file) userParts.push({ type: 'file', file: { name: file.name, mimeType: file.type } });
+      setMessages((prev) => [...prev, { role: 'user', parts: userParts }]);
+      const currentFile = file;
       setInput('');
+      setFile(null);
       setIsSending(true);
 
       const controller = new AbortController();
       abortRef.current = controller;
 
       try {
+        let fetchBody: BodyInit;
+        const headers: Record<string, string> = {};
+
+        if (currentFile) {
+          const formData = new FormData();
+          formData.append('message', msg);
+          formData.append('file', currentFile);
+          if (taskId) formData.append('taskId', taskId);
+          fetchBody = formData;
+        } else {
+          headers['Content-Type'] = 'application/json';
+          fetchBody = JSON.stringify({ message: msg, taskId: taskId ?? undefined });
+        }
+
         const res = await fetch(`${API_URL}/conversations/${agentId}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           credentials: 'include',
-          body: JSON.stringify({ message: msg, taskId: taskId ?? undefined }),
+          body: fetchBody,
           signal: controller.signal,
         });
 
         if (!res.ok || !res.body) {
+          let errorText = `요청에 실패했습니다. (HTTP ${res.status})`;
+          try {
+            const body = await res.json();
+            if (body.message) errorText = body.message;
+          } catch {
+            // no JSON body
+          }
+          setMessages((prev) => [...prev, createErrorMessage(errorText)]);
+          setTaskState('failed');
           setIsSending(false);
           return;
         }
@@ -199,12 +263,15 @@ export function useConversation(
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
+        const errorText = err instanceof Error ? err.message : '네트워크 오류가 발생했습니다.';
+        setMessages((prev) => [...prev, createErrorMessage(errorText)]);
+        setTaskState('failed');
       } finally {
         setIsSending(false);
         abortRef.current = null;
       }
     },
-    [input, isSending, agentId, taskId, handleSSEEvent]
+    [input, file, isSending, agentId, taskId, handleSSEEvent]
   );
 
   const handleNewConversation = useCallback(() => {
@@ -217,6 +284,7 @@ export function useConversation(
     setActiveAgent(null);
     setIsSending(false);
     setInput('');
+    setFile(null);
     queryClient.invalidateQueries({ queryKey: taskKeys.byAgent(agentId ?? '') });
   }, [agentId, queryClient]);
 
@@ -258,9 +326,11 @@ export function useConversation(
     taskState,
     isSending,
     input,
+    file,
     activeAgent,
     isActive,
     setInput,
+    setFile,
     handleSend,
     handleNewConversation,
     handleSelectTask,

@@ -10,6 +10,7 @@ import {
   ConversationHistory,
   hasSourceLinks,
   MessageList,
+  PartRenderer,
   PipelineProgress,
   SourceLinksRenderer,
 } from '@/shared/chat';
@@ -67,7 +68,12 @@ export function ChatHubPage() {
         />
       );
     }
-    return null;
+    return (
+      <PartRenderer
+        key={`part-${index}`}
+        part={part}
+      />
+    );
   }, []);
 
   const showSuggestions = conversation.messages.length === 0;
@@ -213,6 +219,8 @@ export function ChatHubPage() {
           isSending={conversation.isSending}
           suggestedPrompts={SUGGESTED_PROMPTS}
           showSuggestions={showSuggestions}
+          onFileSelect={conversation.setFile}
+          selectedFile={conversation.file}
         />
       </div>
     </section>

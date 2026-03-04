@@ -1,0 +1,17 @@
+import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../../auth/types';
+import { UsageService } from '../usage.service';
+
+@Injectable()
+export class UsageLimitGuard implements CanActivate {
+  constructor(private usageService: UsageService) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    if (request.user) {
+      await this.usageService.checkLimit(request.user.id);
+    }
+    return true;
+  }
+}

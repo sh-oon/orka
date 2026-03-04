@@ -1,12 +1,18 @@
 import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
+import { Throttle } from '@nestjs/throttler';
+import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from './types';
+
+interface OAuthRequest extends Request {
+  user: { user: { id: string; email: string; name: string | null }; accessToken: string };
+}
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -17,6 +23,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
@@ -27,6 +34,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
   @ApiOperation({ summary: 'Log in with email and password' })
   @ApiResponse({ status: 201, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
@@ -65,6 +73,31 @@ export class AuthController {
     return this.authService.getProfile(req.user.id);
   }
 
+  // --- Google OAuth ---
+
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  @ApiOperation({ summary: 'Initiate Google OAuth login' })
+  googleAuth() {
+    // Guard redirects to Google
+  }
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  @ApiOperation({ summary: 'Google OAuth callback' })
+  googleAuthCallback(@Req() req: OAuthRequest, @Res() res: Response) {
+    this.handleOAuthCallback(req, res);
+  }
+
+  // --- Helpers ---
+
+  private handleOAuthCallback(req: OAuthRequest, res: Response) {
+    const { accessToken } = req.user;
+    this.setAuthCookie(res, accessToken);
+    const clientUrl = this.configService.get('CLIENT_URL', 'http://localhost:3000');
+    res.redirect(clientUrl);
+  }
+
   private setAuthCookie(res: Response, token: string) {
     const isProduction = this.configService.get('NODE_ENV') === 'production';
     res.cookie('a2a_session', token, {
@@ -72,7 +105,7 @@ export class AuthController {
       secure: isProduction,
       sameSite: 'lax',
       path: '/',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
   }
 }

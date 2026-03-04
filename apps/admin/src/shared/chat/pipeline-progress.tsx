@@ -126,7 +126,7 @@ export function PipelineProgress({ messages, isActive }: PipelineProgressProps) 
                 </div>
                 <Text
                   as="span"
-                  typography="text-xs-medium"
+                  typography="body-xs-medium"
                   className={isCompleted || isCurrent ? 'text-blue-600' : 'text-gray-400'}
                 >
                   {step.label}

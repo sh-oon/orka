@@ -23,7 +23,7 @@ export const buttonVariants = cva(
       size: {
         sm: 'h-10 px-4 label-md-medium',
         md: 'h-12 px-5 label-lg-medium',
-        lg: 'h-14 px-8 text-md-medium',
+        lg: 'h-14 px-8 body-md-medium',
       },
       rounded: {
         none: 'rounded-none',

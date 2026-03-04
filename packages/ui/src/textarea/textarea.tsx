@@ -40,6 +40,12 @@ export function Textarea({
   const isFloated = isFocused || hasValue;
   const isFloating = !!floatingLabel;
 
+  const isFilled = variant === 'filled';
+  const labelLeft = isFilled ? 'left-4' : 'left-1';
+  const labelDefaultPosition = isFilled
+    ? 'top-4 translate-y-0 text-sm'
+    : 'top-6 translate-y-0 text-sm';
+
   const handleFocus = useCallback(
     (e: React.FocusEvent<HTMLTextAreaElement>) => {
       setIsFocused(true);
@@ -89,10 +95,11 @@ export function Textarea({
       <label
         htmlFor={floatingLabelId}
         className={cn(
-          'absolute left-1 origin-top-left pointer-events-none',
+          'absolute origin-top-left pointer-events-none',
+          labelLeft,
           'transition-all duration-200',
           'text-muted-foreground',
-          isFloated ? 'top-2 translate-y-0 scale-75' : 'top-6 translate-y-0 text-sm',
+          isFloated ? 'top-2 translate-y-0 scale-75' : labelDefaultPosition,
           isFocused && isFloated && 'text-[var(--input-border-focus)]'
         )}
         data-test-id="textarea-floating-label"

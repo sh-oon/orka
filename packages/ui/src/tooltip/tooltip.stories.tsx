@@ -29,7 +29,7 @@ export const Default: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             Hover me
@@ -54,7 +54,7 @@ export const Sides: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             Top
@@ -68,7 +68,7 @@ export const Sides: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             Bottom
@@ -82,7 +82,7 @@ export const Sides: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             Left
@@ -96,7 +96,7 @@ export const Sides: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             Right
@@ -121,7 +121,7 @@ export const WithDelay: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             No delay
@@ -135,7 +135,7 @@ export const WithDelay: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             150ms
@@ -149,7 +149,7 @@ export const WithDelay: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             300ms
@@ -163,7 +163,7 @@ export const WithDelay: Story = {
         <span className="cursor-default underline decoration-dashed underline-offset-4">
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             800ms

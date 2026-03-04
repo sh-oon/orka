@@ -67,7 +67,7 @@ export function Progress({
       {showLabel && (
         <Text
           as="span"
-          typography="text-xs-medium"
+          typography="body-xs-medium"
           color="muted"
           className="shrink-0 tabular-nums"
           data-test-id="progress-label"

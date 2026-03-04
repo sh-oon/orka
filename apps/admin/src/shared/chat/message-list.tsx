@@ -150,7 +150,7 @@ function ThinkingBlock({
         )}
         <Text
           as="span"
-          typography="text-xs-medium"
+          typography="body-xs-medium"
           className="text-muted-foreground"
         >
           {summary}
@@ -181,7 +181,7 @@ function ThinkingBlock({
               <div className="min-w-0">
                 <Text
                   as="p"
-                  typography="text-xs-medium"
+                  typography="body-xs-medium"
                   className={step.completed ? 'text-gray-700' : 'text-blue-600'}
                 >
                   {step.endText ?? step.startText}
@@ -247,7 +247,7 @@ export function PartRenderer({ part }: { part: Part }) {
               p: ({ children }) => (
                 <Text
                   as="p"
-                  typography="text-md-regular"
+                  typography="body-md-regular"
                   className="mb-3 leading-relaxed last:mb-0"
                 >
                   {children}
@@ -280,7 +280,7 @@ export function PartRenderer({ part }: { part: Part }) {
                   {children}
                 </ol>
               ),
-              li: ({ children }) => <li className="text-md-regular leading-relaxed">{children}</li>,
+              li: ({ children }) => <li className="body-md-regular leading-relaxed">{children}</li>,
               code: ({ className, children }) => {
                 if (className) {
                   return <code className={className}>{children}</code>;
@@ -340,14 +340,14 @@ export function PartRenderer({ part }: { part: Part }) {
           />
           <Text
             as="span"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
           >
             {part.file.name ?? 'File'}
           </Text>
           {part.file.mimeType && (
             <Text
               as="span"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               className="text-muted-foreground"
             >
               ({part.file.mimeType})
@@ -405,7 +405,7 @@ export function DelegationBanner({ info }: { info: DelegationInfo }) {
         />
         <Text
           as="span"
-          typography="text-xs-medium"
+          typography="body-xs-medium"
           className="text-blue-700"
         >
           {info.agentName}
@@ -453,7 +453,7 @@ export function MessageBubble({
             />
             <Text
               as="span"
-              typography="text-xs-medium"
+              typography="body-xs-medium"
               className="text-red-500"
             >
               오류
@@ -463,7 +463,7 @@ export function MessageBubble({
         {!isError && (
           <Text
             as="span"
-            typography="text-xs-medium"
+            typography="body-xs-medium"
             className={`mb-1 block ${labelClass}`}
           >
             {isUser ? 'You' : 'Agent'}
@@ -508,7 +508,7 @@ export function ArtifactCard({
           </CardTitle>
           <Text
             as="span"
-            typography="text-xs-regular"
+            typography="body-xs-regular"
             className="text-muted-foreground"
           >
             Index: {artifact.index}
@@ -517,7 +517,7 @@ export function ArtifactCard({
         {artifact.description && (
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             className="text-muted-foreground"
           >
             {artifact.description}
@@ -640,7 +640,7 @@ export function MessageList({
                   />
                   <Text
                     as="span"
-                    typography="text-sm-regular"
+                    typography="body-sm-regular"
                     className="text-muted-foreground"
                   >
                     {activeAgent ? `${activeAgent} is working...` : 'Thinking...'}
@@ -659,7 +659,7 @@ export function MessageList({
         >
           <Text
             as="h3"
-            typography="text-sm-semibold"
+            typography="body-sm-semibold"
           >
             Artifacts
           </Text>

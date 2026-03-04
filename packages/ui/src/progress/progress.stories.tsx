@@ -22,21 +22,21 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex w-96 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Small</p>
+        <p className="body-xs-medium text-muted-foreground">Small</p>
         <Progress
           value={60}
           size="sm"
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Medium (default)</p>
+        <p className="body-xs-medium text-muted-foreground">Medium (default)</p>
         <Progress
           value={60}
           size="md"
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Large</p>
+        <p className="body-xs-medium text-muted-foreground">Large</p>
         <Progress
           value={60}
           size="lg"
@@ -51,28 +51,28 @@ export const Colors: Story = {
   render: () => (
     <div className="flex w-96 flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Primary</p>
+        <p className="body-xs-medium text-muted-foreground">Primary</p>
         <Progress
           value={70}
           color="primary"
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Success</p>
+        <p className="body-xs-medium text-muted-foreground">Success</p>
         <Progress
           value={70}
           color="success"
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Warning</p>
+        <p className="body-xs-medium text-muted-foreground">Warning</p>
         <Progress
           value={70}
           color="warning"
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Error</p>
+        <p className="body-xs-medium text-muted-foreground">Error</p>
         <Progress
           value={70}
           color="error"

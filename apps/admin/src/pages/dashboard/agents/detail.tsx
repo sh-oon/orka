@@ -38,7 +38,7 @@ export function AgentDetailPage() {
           </Text>
           <Text
             as="p"
-            typography="text-md-regular"
+            typography="body-md-regular"
             className="mt-1 text-gray-600"
           >
             {agent.description}
@@ -71,14 +71,14 @@ export function AgentDetailPage() {
                 <div className="flex justify-between">
                   <Text
                     as="dt"
-                    typography="text-sm-medium"
+                    typography="body-sm-medium"
                     className="text-gray-500"
                   >
                     URL
                   </Text>
                   <Text
                     as="dd"
-                    typography="text-sm-regular"
+                    typography="body-sm-regular"
                     className="break-all text-gray-900"
                   >
                     {agent.url}
@@ -88,14 +88,14 @@ export function AgentDetailPage() {
               <div className="flex justify-between">
                 <Text
                   as="dt"
-                  typography="text-sm-medium"
+                  typography="body-sm-medium"
                   className="text-gray-500"
                 >
                   Version
                 </Text>
                 <Text
                   as="dd"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   className="text-gray-900"
                 >
                   {agent.version}
@@ -104,14 +104,14 @@ export function AgentDetailPage() {
               <div className="flex justify-between">
                 <Text
                   as="dt"
-                  typography="text-sm-medium"
+                  typography="body-sm-medium"
                   className="text-gray-500"
                 >
                   Created
                 </Text>
                 <Text
                   as="dd"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   className="text-gray-900"
                 >
                   {new Date(agent.createdAt).toLocaleDateString()}
@@ -120,7 +120,7 @@ export function AgentDetailPage() {
               <div className="flex items-center justify-between">
                 <Text
                   as="dt"
-                  typography="text-sm-medium"
+                  typography="body-sm-medium"
                   className="text-gray-500"
                 >
                   Client 공개
@@ -166,7 +166,7 @@ export function AgentDetailPage() {
             {agent.skills.length === 0 ? (
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-gray-400"
                 data-test-id="agent-no-skills"
               >
@@ -184,14 +184,14 @@ export function AgentDetailPage() {
                   >
                     <Text
                       as="p"
-                      typography="text-md-medium"
+                      typography="body-md-medium"
                       className="text-gray-900"
                     >
                       {skill.name}
                     </Text>
                     <Text
                       as="p"
-                      typography="text-sm-regular"
+                      typography="body-sm-regular"
                       className="mt-1 text-gray-500"
                     >
                       {skill.description}
@@ -224,7 +224,7 @@ export function AgentDetailPage() {
             {tasks.length === 0 ? (
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-gray-400"
               >
                 No tasks for this agent
@@ -243,7 +243,7 @@ export function AgentDetailPage() {
                     >
                       <Text
                         as="span"
-                        typography="text-xs-regular"
+                        typography="body-xs-regular"
                         className="font-mono text-blue-600 hover:text-blue-500"
                       >
                         {task.id}
@@ -273,7 +273,7 @@ export function AgentDetailPage() {
             <pre className="overflow-auto rounded-md bg-gray-900 p-4">
               <Text
                 as="code"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-gray-100"
               >
                 {agentCard}

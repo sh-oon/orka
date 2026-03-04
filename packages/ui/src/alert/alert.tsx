@@ -68,7 +68,7 @@ export function AlertTitle({ children, className, ref }: AlertTitleProps) {
     <Text
       ref={ref}
       as="h5"
-      typography="text-sm-semibold"
+      typography="body-sm-semibold"
       color="foreground"
       className={className}
       data-test-id="alert-title"
@@ -93,7 +93,7 @@ export function AlertDescription({ children, className, ref }: AlertDescriptionP
     <Text
       ref={ref}
       as="p"
-      typography="text-sm-regular"
+      typography="body-sm-regular"
       color="muted"
       className={cn('mt-1', className)}
       data-test-id="alert-description"

@@ -6,6 +6,16 @@ const meta = {
   title: 'Form/Input',
   component: Input,
   tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'filled', 'error'],
+    },
+    inputSize: {
+      control: 'select',
+      options: ['sm', 'md', 'lg'],
+    },
+  },
 } satisfies Meta<typeof Input>;
 
 export default meta;

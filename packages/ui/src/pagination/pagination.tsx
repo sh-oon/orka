@@ -168,7 +168,7 @@ export function Pagination({
                 >
                   <Text
                     as="span"
-                    typography="text-sm-regular"
+                    typography="body-sm-regular"
                     color="muted"
                   >
                     {ELLIPSIS}
@@ -198,7 +198,7 @@ export function Pagination({
               >
                 <Text
                   as="span"
-                  typography="text-sm-medium"
+                  typography="body-sm-medium"
                   color="inherit"
                 >
                   {item}

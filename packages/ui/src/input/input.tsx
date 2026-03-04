@@ -35,6 +35,13 @@ export function Input({
   ...props
 }: InputProps) {
   const config = inputSizeConfig[inputSize ?? 'md'];
+  const isFilled = variant === 'filled';
+  const padding = isFilled ? config.filledPadding : config.padding;
+  const offset = isFilled ? config.filledOffset : config.offset;
+  const labelLeft = isFilled ? 'left-4' : 'left-1';
+  const labelStart = isFilled ? config.floating.filledLabelStart : config.floating.labelStart;
+  const labelDefault = isFilled ? config.floating.filledLabelDefault : config.floating.labelDefault;
+  const labelFloated = isFilled ? config.floating.filledLabelFloated : config.floating.labelFloated;
 
   const [isFocused, setIsFocused] = useState(false);
   const internalRef = useRef<HTMLInputElement | null>(null);
@@ -95,8 +102,8 @@ export function Input({
       id={isFloating ? floatingLabelId : undefined}
       className={cn(
         inputVariants({ variant, inputSize }),
-        startAdornment && config.padding.start,
-        endAdornment && config.padding.end,
+        startAdornment && padding.start,
+        endAdornment && padding.end,
         isFloating && config.floating.inputPadding,
         className
       )}
@@ -121,7 +128,7 @@ export function Input({
           className={cn(
             'pointer-events-none absolute inset-y-0 left-0 flex items-center',
             config.typography,
-            config.offset.start
+            offset.start
           )}
         >
           {startAdornment}
@@ -132,12 +139,13 @@ export function Input({
         <label
           htmlFor={floatingLabelId}
           className={cn(
-            'absolute left-1 origin-top-left pointer-events-none',
+            'absolute origin-top-left pointer-events-none',
+            labelLeft,
             'transition-all duration-200',
             'text-muted-foreground',
-            isFloated ? config.floating.labelFloated : config.floating.labelDefault,
+            isFloated ? labelFloated : labelDefault,
             isFocused && isFloated && 'text-[var(--input-border-focus)]',
-            startAdornment && config.floating.labelStart
+            startAdornment && labelStart
           )}
           data-test-id={floatingLabel ? 'input-floating-label' : undefined}
         >
@@ -149,7 +157,7 @@ export function Input({
           className={cn(
             'absolute inset-y-0 right-0 flex items-center',
             config.typography,
-            config.offset.end
+            offset.end
           )}
         >
           {endAdornment}

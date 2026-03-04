@@ -6,6 +6,16 @@ const meta = {
   title: 'Form/TextField',
   component: TextField,
   tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'filled', 'error'],
+    },
+    inputSize: {
+      control: 'select',
+      options: ['sm', 'md', 'lg'],
+    },
+  },
 } satisfies Meta<typeof TextField>;
 
 export default meta;

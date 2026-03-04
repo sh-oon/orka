@@ -246,7 +246,7 @@ export function Tooltip({ content, side = 'top', delay = 300, children, classNam
     typeof content === 'string' ? (
       <Text
         as="span"
-        typography="text-xs-medium"
+        typography="body-xs-medium"
         color="inherit"
       >
         {content}

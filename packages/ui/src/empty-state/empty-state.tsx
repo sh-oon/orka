@@ -42,7 +42,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
       {description && (
         <Text
           as="p"
-          typography="text-sm-regular"
+          typography="body-sm-regular"
           color="muted"
           className="mt-1"
         >

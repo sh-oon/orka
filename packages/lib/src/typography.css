@@ -181,108 +181,108 @@
   font-weight: var(--font-weight-regular);
 }
 
-/* ── Text lg · 1.125rem / 1.75rem ── */
+/* ── Body lg · 1.125rem / 1.75rem ── */
 
-@utility text-lg-bold {
+@utility body-lg-bold {
   font-family: var(--font-sans);
   font-size: var(--text-lg);
   line-height: 1.75rem;
   font-weight: var(--font-weight-bold);
 }
-@utility text-lg-semibold {
+@utility body-lg-semibold {
   font-family: var(--font-sans);
   font-size: var(--text-lg);
   line-height: 1.75rem;
   font-weight: var(--font-weight-semibold);
 }
-@utility text-lg-medium {
+@utility body-lg-medium {
   font-family: var(--font-sans);
   font-size: var(--text-lg);
   line-height: 1.75rem;
   font-weight: var(--font-weight-medium);
 }
-@utility text-lg-regular {
+@utility body-lg-regular {
   font-family: var(--font-sans);
   font-size: var(--text-lg);
   line-height: 1.75rem;
   font-weight: var(--font-weight-regular);
 }
 
-/* ── Text md · 1rem / 1.5rem ── */
+/* ── Body md · 1rem / 1.5rem ── */
 
-@utility text-md-bold {
+@utility body-md-bold {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.5rem;
   font-weight: var(--font-weight-bold);
 }
-@utility text-md-semibold {
+@utility body-md-semibold {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.5rem;
   font-weight: var(--font-weight-semibold);
 }
-@utility text-md-medium {
+@utility body-md-medium {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.5rem;
   font-weight: var(--font-weight-medium);
 }
-@utility text-md-regular {
+@utility body-md-regular {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.5rem;
   font-weight: var(--font-weight-regular);
 }
 
-/* ── Text sm · 0.875rem / 1.25rem ── */
+/* ── Body sm · 0.875rem / 1.25rem ── */
 
-@utility text-sm-bold {
+@utility body-sm-bold {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: 1.25rem;
   font-weight: var(--font-weight-bold);
 }
-@utility text-sm-semibold {
+@utility body-sm-semibold {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: 1.25rem;
   font-weight: var(--font-weight-semibold);
 }
-@utility text-sm-medium {
+@utility body-sm-medium {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: 1.25rem;
   font-weight: var(--font-weight-medium);
 }
-@utility text-sm-regular {
+@utility body-sm-regular {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   line-height: 1.25rem;
   font-weight: var(--font-weight-regular);
 }
 
-/* ── Text xs · 0.75rem / 1rem ── */
+/* ── Body xs · 0.75rem / 1rem ── */
 
-@utility text-xs-bold {
+@utility body-xs-bold {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: 1rem;
   font-weight: var(--font-weight-bold);
 }
-@utility text-xs-semibold {
+@utility body-xs-semibold {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: 1rem;
   font-weight: var(--font-weight-semibold);
 }
-@utility text-xs-medium {
+@utility body-xs-medium {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: 1rem;
   font-weight: var(--font-weight-medium);
 }
-@utility text-xs-regular {
+@utility body-xs-regular {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   line-height: 1rem;

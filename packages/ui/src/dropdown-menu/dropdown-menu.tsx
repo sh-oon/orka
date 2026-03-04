@@ -531,7 +531,7 @@ export function DropdownMenuItem({
     >
       <Text
         as="span"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         color={destructive ? 'destructive' : 'foreground'}
       >
         {children}
@@ -565,7 +565,7 @@ export function DropdownMenuLabel({ children, className }: DropdownMenuLabelProp
     >
       <Text
         as="span"
-        typography="text-xs-semibold"
+        typography="body-xs-semibold"
         color="muted"
       >
         {children}

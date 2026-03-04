@@ -26,8 +26,8 @@ export const tagVariants = cva(
 export type TagVariants = VariantProps<typeof tagVariants>;
 
 const textVariantMap = {
-  sm: 'text-xs-medium',
-  md: 'text-sm-medium',
+  sm: 'body-xs-medium',
+  md: 'body-sm-medium',
 } as const;
 
 export { textVariantMap };

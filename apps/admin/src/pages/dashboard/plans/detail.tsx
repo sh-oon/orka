@@ -174,7 +174,7 @@ export function PlanDetailPage() {
               {error && (
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   className="text-red-600"
                 >
                   {error}
@@ -271,7 +271,7 @@ export function PlanDetailPage() {
               {filteredAgents.length === 0 && (
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   className="py-4 text-center text-gray-400"
                 >
                   No agents found.

@@ -91,7 +91,7 @@ export function BreadcrumbLink({ href, children, className }: BreadcrumbLinkProp
     >
       <Text
         as="span"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         color="inherit"
       >
         {children}
@@ -106,7 +106,7 @@ export function BreadcrumbPage({ children, className }: BreadcrumbPageProps) {
   return (
     <Text
       as="span"
-      typography="text-sm-medium"
+      typography="body-sm-medium"
       color="foreground"
       aria-current="page"
       className={className}

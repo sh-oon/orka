@@ -30,8 +30,8 @@ export const chipVariants = cva(
 export type ChipVariants = VariantProps<typeof chipVariants>;
 
 const textVariantMap = {
-  sm: 'text-xs-medium',
-  md: 'text-sm-medium',
+  sm: 'body-xs-medium',
+  md: 'body-sm-medium',
 } as const;
 
 export { textVariantMap };

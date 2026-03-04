@@ -50,7 +50,7 @@ export const Controlled: Story = {
         />
         <Text
           as="p"
-          typography="text-sm-regular"
+          typography="body-sm-regular"
           color="muted"
         >
           {date ? `Selected: ${date.toLocaleDateString('ko-KR')}` : 'No date selected'}

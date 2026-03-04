@@ -132,7 +132,7 @@ export function AgentConversationPage() {
               </Text>
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-muted-foreground"
               >
                 Conversation

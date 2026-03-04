@@ -24,6 +24,7 @@ export interface AutoCompleteProps {
   emptyMessage?: string;
   filterFn?: (option: AutoCompleteOption, inputValue: string) => boolean;
   floatingLabel?: string;
+  variant?: 'default' | 'filled' | 'error';
 }
 
 /* ---------------------------------- Utils --------------------------------- */
@@ -51,6 +52,7 @@ export function AutoComplete({
   emptyMessage = 'No results found',
   filterFn,
   floatingLabel,
+  variant = 'default',
 }: AutoCompleteProps) {
   const listboxId = useId();
   const inputId = useId();
@@ -301,11 +303,16 @@ export function AutoComplete({
           disabled={disabled}
           autoComplete="off"
           className={cn(
-            'flex w-full bg-transparent border-b-2 border-border px-1 h-12 text-sm text-foreground',
+            'flex w-full h-12 text-sm text-foreground',
             'transition-all duration-200',
             'placeholder:text-muted-foreground',
             'focus-visible:outline-none focus-visible:border-[var(--input-border-focus)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
+            variant === 'filled'
+              ? 'bg-muted border-2 border-transparent rounded-xl px-4'
+              : variant === 'error'
+                ? 'bg-transparent border-b-2 border-destructive-500 px-1'
+                : 'bg-transparent border-b-2 border-border px-1',
             floatingLabel && 'pt-5 pb-1'
           )}
           data-test-id="auto-complete-input"
@@ -313,7 +320,8 @@ export function AutoComplete({
         {floatingLabel && (
           <span
             className={cn(
-              'absolute left-1 origin-top-left pointer-events-none',
+              'absolute origin-top-left pointer-events-none',
+              variant === 'filled' ? 'left-4' : 'left-1',
               'transition-all duration-200',
               'text-muted-foreground',
               isFloated ? 'top-2 translate-y-0 scale-75' : 'top-1/2 -translate-y-1/2 text-sm',
@@ -370,7 +378,7 @@ export function AutoComplete({
                 >
                   <Text
                     as="span"
-                    typography="text-sm-regular"
+                    typography="body-sm-regular"
                     color="foreground"
                     className="flex-1"
                   >
@@ -392,7 +400,7 @@ export function AutoComplete({
             >
               <Text
                 as="span"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 color="muted"
               >
                 {emptyMessage}

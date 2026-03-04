@@ -97,7 +97,7 @@ export function DialogDescription({ children, className }: DialogDescriptionProp
   return (
     <Text
       as="p"
-      typography="text-sm-regular"
+      typography="body-sm-regular"
       color="muted"
       className={className}
       data-test-id="dialog-description"

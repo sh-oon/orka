@@ -12,7 +12,7 @@ export interface TextProps extends React.HTMLAttributes<HTMLElement> {
 
 export function Text({
   as: Component = 'p',
-  typography = 'text-md-regular',
+  typography = 'body-md-regular',
   lineLimit,
   align,
   className,

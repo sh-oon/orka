@@ -5,6 +5,16 @@ const meta = {
   title: 'Form/Textarea',
   component: Textarea,
   tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'filled', 'error'],
+    },
+    textareaSize: {
+      control: 'select',
+      options: ['sm', 'md', 'lg'],
+    },
+  },
 } satisfies Meta<typeof Textarea>;
 
 export default meta;

@@ -128,7 +128,7 @@ export function CreatePlanPage() {
             {error && (
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-red-600"
                 data-test-id="plan-form-error"
               >

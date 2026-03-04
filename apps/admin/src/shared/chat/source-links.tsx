@@ -108,7 +108,7 @@ function CitationText({ text, sources }: { text: string; sources: SourceLink[] }
   return (
     <Text
       as="p"
-      typography="text-sm-regular"
+      typography="body-sm-regular"
       className="whitespace-pre-wrap"
     >
       {parts}
@@ -146,14 +146,14 @@ function SourceCards({ sources }: { sources: SourceLink[] }) {
           <div className="min-w-0 flex-1">
             <Text
               as="span"
-              typography="text-xs-medium"
+              typography="body-xs-medium"
               className="block truncate"
             >
               {source.title}
             </Text>
             <Text
               as="span"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               className="text-muted-foreground"
             >
               {getDomain(source.url)}
@@ -179,7 +179,7 @@ export function SourceLinksRenderer({ text }: { text: string }) {
     return (
       <Text
         as="p"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         className="whitespace-pre-wrap"
       >
         {text}

@@ -36,7 +36,7 @@ export function ConversationHistory({
       <div className="flex items-center justify-between border-b border-gray-200 p-3">
         <Text
           as="span"
-          typography="text-sm-semibold"
+          typography="body-sm-semibold"
         >
           History
         </Text>
@@ -66,7 +66,7 @@ export function ConversationHistory({
           <div className="p-4">
             <Text
               as="p"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               className="text-muted-foreground text-center"
             >
               No conversations yet.
@@ -99,7 +99,7 @@ export function ConversationHistory({
                     <div className="flex items-center justify-between gap-2">
                       <Text
                         as="span"
-                        typography="text-xs-medium"
+                        typography="body-xs-medium"
                         className="truncate"
                       >
                         {task.id.slice(0, 8)}...
@@ -110,7 +110,7 @@ export function ConversationHistory({
                     </div>
                     <Text
                       as="span"
-                      typography="text-xs-regular"
+                      typography="body-xs-regular"
                       className="text-muted-foreground mt-0.5 block"
                     >
                       {dateStr} {timeStr}

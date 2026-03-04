@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { cn } from '@a2a/shared';
+import { Text } from '../text';
 
 export interface FieldProps {
   label?: string;
@@ -48,16 +49,14 @@ export function Field({
         'aria-required': required ? true : undefined,
       })}
       {(errorMessage || helperText) && (
-        <p
+        <Text
           id={descriptionId}
-          className={cn(
-            'text-xs-regular',
-            errorMessage ? 'text-destructive-500' : 'text-muted-foreground'
-          )}
+          className={cn(errorMessage ? 'text-destructive-500' : 'text-muted-foreground')}
+          typography={'body-sm-regular'}
           aria-live={errorMessage ? 'polite' : undefined}
         >
           {errorMessage || helperText}
-        </p>
+        </Text>
       )}
     </div>
   );

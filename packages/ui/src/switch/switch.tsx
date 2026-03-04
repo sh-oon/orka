@@ -52,9 +52,9 @@ const switchThumbVariants = cva(
 );
 
 const labelSizeVariants = {
-  sm: 'text-xs-regular',
-  md: 'text-sm-regular',
-  lg: 'text-md-regular',
+  sm: 'body-xs-regular',
+  md: 'body-sm-regular',
+  lg: 'body-md-regular',
 } as const;
 
 type SwitchSize = VariantProps<typeof switchTrackVariants>['size'];
@@ -137,7 +137,7 @@ export function Switch({
           {description && (
             <Text
               as="span"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               color="muted"
               data-test-id="switch-description"
             >

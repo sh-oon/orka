@@ -19,6 +19,12 @@ const meta = {
   title: 'Form/AutoComplete',
   component: AutoComplete,
   tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'filled', 'error'],
+    },
+  },
 } satisfies Meta<typeof AutoComplete>;
 
 export default meta;
@@ -54,7 +60,7 @@ export const Controlled: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-sm-regular text-muted-foreground">
+        <p className="body-sm-regular text-muted-foreground">
           Selected value: <strong className="text-foreground">{value || '(none)'}</strong>
         </p>
       </div>

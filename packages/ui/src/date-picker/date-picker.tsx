@@ -238,7 +238,7 @@ function Calendar({
           >
             <Text
               as="span"
-              typography="text-xs-medium"
+              typography="body-xs-medium"
               color="muted"
             >
               {name}
@@ -286,7 +286,7 @@ function Calendar({
             >
               <Text
                 as="span"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 color="inherit"
               >
                 {day.getDate()}
@@ -440,7 +440,7 @@ export function DatePicker({
         {displayValue ? (
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="foreground"
           >
             {displayValue}
@@ -448,7 +448,7 @@ export function DatePicker({
         ) : (
           <Text
             as="span"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             {placeholder}

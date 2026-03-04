@@ -53,17 +53,17 @@ const sizeConfig = {
   sm: {
     circle: 'size-4',
     dot: 'size-1.5',
-    label: 'text-sm-regular',
+    label: 'body-sm-regular',
   },
   md: {
     circle: 'size-5',
     dot: 'size-2',
-    label: 'text-sm-regular',
+    label: 'body-sm-regular',
   },
   lg: {
     circle: 'size-6',
     dot: 'size-2.5',
-    label: 'text-md-regular',
+    label: 'body-md-regular',
   },
 } as const;
 
@@ -188,7 +188,7 @@ export function RadioItem({
           {description && (
             <Text
               as="span"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               color="muted"
             >
               {description}

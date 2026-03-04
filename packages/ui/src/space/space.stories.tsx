@@ -22,7 +22,7 @@ export const Sizes: Story = {
         <div key={size}>
           <Text
             as="span"
-            typography="text-xs-medium"
+            typography="body-xs-medium"
             color="muted"
           >
             {size}
@@ -79,7 +79,7 @@ export const BetweenContent: Story = {
       <Space size="sm" />
       <Text
         as="p"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         color="muted"
       >
         This is the first paragraph of content. The Space component creates consistent vertical
@@ -96,7 +96,7 @@ export const BetweenContent: Story = {
       <Space size="sm" />
       <Text
         as="p"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         color="muted"
       >
         This section is separated from the previous one by a large space. Consistent spacing

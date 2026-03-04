@@ -18,11 +18,11 @@ export const Variants: Story = {
   render: () => (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Text (default)</p>
+        <p className="body-xs-medium text-muted-foreground">Text (default)</p>
         <Skeleton variant="text" />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Circular</p>
+        <p className="body-xs-medium text-muted-foreground">Circular</p>
         <Skeleton
           variant="circular"
           width={48}
@@ -30,7 +30,7 @@ export const Variants: Story = {
         />
       </div>
       <div className="flex flex-col gap-2">
-        <p className="text-xs-medium text-muted-foreground">Rectangular</p>
+        <p className="body-xs-medium text-muted-foreground">Rectangular</p>
         <Skeleton
           variant="rectangular"
           width={240}

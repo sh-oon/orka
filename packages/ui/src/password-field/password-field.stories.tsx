@@ -5,6 +5,16 @@ const meta = {
   title: 'Form/PasswordField',
   component: PasswordField,
   tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['default', 'filled', 'error'],
+    },
+    inputSize: {
+      control: 'select',
+      options: ['sm', 'md', 'lg'],
+    },
+  },
 } satisfies Meta<typeof PasswordField>;
 
 export default meta;

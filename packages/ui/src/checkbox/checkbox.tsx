@@ -8,17 +8,17 @@ const sizeConfig = {
   sm: {
     box: 'size-4 rounded',
     icon: { width: 12, height: 12 },
-    labelTypography: 'text-sm-regular',
+    labelTypography: 'body-sm-regular',
   },
   md: {
     box: 'size-5 rounded-md',
     icon: { width: 14, height: 14 },
-    labelTypography: 'text-sm-regular',
+    labelTypography: 'body-sm-regular',
   },
   lg: {
     box: 'size-6 rounded-lg',
     icon: { width: 16, height: 16 },
-    labelTypography: 'text-md-regular',
+    labelTypography: 'body-md-regular',
   },
 } as const;
 
@@ -115,7 +115,7 @@ export function Checkbox({
           {description && (
             <Text
               as="span"
-              typography="text-xs-regular"
+              typography="body-xs-regular"
               color="muted"
               data-test-id="checkbox-description"
             >

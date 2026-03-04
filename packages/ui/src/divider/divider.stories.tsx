@@ -33,16 +33,16 @@ export const InContent: Story = {
   args: { orientation: 'horizontal' },
   render: () => (
     <div className="flex flex-col gap-4">
-      <p className="text-sm-regular text-foreground">
+      <p className="body-sm-regular text-foreground">
         This is the first section of content. It contains some text that appears above the divider.
       </p>
       <Divider />
-      <p className="text-sm-regular text-foreground">
+      <p className="body-sm-regular text-foreground">
         This is the second section of content. It appears below the divider, visually separated from
         the first section.
       </p>
       <Divider />
-      <p className="text-sm-regular text-foreground">
+      <p className="body-sm-regular text-foreground">
         And here is one more section, also separated by a divider.
       </p>
     </div>

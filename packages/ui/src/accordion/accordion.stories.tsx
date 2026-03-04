@@ -26,7 +26,7 @@ export const Default: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             You can return any item within 30 days of purchase for a full refund. Items must be in
@@ -39,7 +39,7 @@ export const Default: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Standard shipping takes 5-7 business days. Express shipping is available for 2-3
@@ -52,7 +52,7 @@ export const Default: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Yes, we ship to over 50 countries worldwide. International shipping times vary by
@@ -79,7 +79,7 @@ export const Multiple: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Update your name, email, and phone number associated with your account.
@@ -91,7 +91,7 @@ export const Multiple: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Manage your password, two-factor authentication, and recovery options.
@@ -103,7 +103,7 @@ export const Multiple: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Choose which notifications you want to receive via email, SMS, or push notifications.
@@ -131,7 +131,7 @@ export const WithDefaultOpen: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             This section is open by default. It contains introductory information that users should
@@ -144,7 +144,7 @@ export const WithDefaultOpen: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Additional details that can be expanded when needed by the user.
@@ -156,7 +156,7 @@ export const WithDefaultOpen: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             Advanced configuration options for power users.
@@ -182,7 +182,7 @@ export const Disabled: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             This section can be opened and closed normally.
@@ -197,7 +197,7 @@ export const Disabled: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             This content should not be visible because the item is disabled.
@@ -209,7 +209,7 @@ export const Disabled: Story = {
         <AccordionContent>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             color="muted"
           >
             This is another section that can be interacted with normally.

@@ -34,8 +34,8 @@ export function ToastProvider({
       toastOptions={{
         classNames: {
           toast: 'font-sans !rounded-xl',
-          title: 'text-sm-semibold',
-          description: 'text-xs-regular',
+          title: 'body-sm-semibold',
+          description: 'body-xs-regular',
         },
       }}
       data-test-id="toast-provider"

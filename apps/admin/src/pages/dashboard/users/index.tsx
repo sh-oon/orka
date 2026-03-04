@@ -81,7 +81,7 @@ function UsersTable() {
                   ) : (
                     <Text
                       as="span"
-                      typography="text-sm-regular"
+                      typography="body-sm-regular"
                       className="text-gray-400"
                     >
                       None
@@ -93,7 +93,7 @@ function UsersTable() {
                     fallback={
                       <Text
                         as="span"
-                        typography="text-xs-regular"
+                        typography="body-xs-regular"
                         className="text-gray-400"
                       >
                         Loading...
@@ -120,7 +120,7 @@ function UsersTable() {
         <div className="mt-4 flex items-center justify-between">
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             className="text-gray-500"
           >
             Showing {(page - 1) * data.limit + 1}-{Math.min(page * data.limit, data.total)} of{' '}

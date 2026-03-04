@@ -36,7 +36,7 @@ export const TitleLgSemibold: Story = {
 
 export const TextMdRegular: Story = {
   args: {
-    typography: 'text-md-regular',
+    typography: 'body-md-regular',
     children:
       'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
   },
@@ -44,7 +44,7 @@ export const TextMdRegular: Story = {
 
 export const TextSmMedium: Story = {
   args: {
-    typography: 'text-sm-medium',
+    typography: 'body-sm-medium',
     children: 'Secondary info with medium weight.',
   },
 };
@@ -59,7 +59,7 @@ export const LabelMdMedium: Story = {
 
 export const WithColor: Story = {
   args: {
-    typography: 'text-md-regular',
+    typography: 'body-md-regular',
     color: 'destructive',
     children: 'Destructive colored text',
   },
@@ -67,7 +67,7 @@ export const WithColor: Story = {
 
 export const WithLineLimit: Story = {
   args: {
-    typography: 'text-md-regular',
+    typography: 'body-md-regular',
     lineLimit: 2,
     children:
       'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
@@ -76,7 +76,7 @@ export const WithLineLimit: Story = {
 
 export const WithAlign: Story = {
   args: {
-    typography: 'text-md-regular',
+    typography: 'body-md-regular',
     align: 'center',
     children: 'Center aligned text',
   },
@@ -123,10 +123,10 @@ export const AllVariants: Story = {
         title-xs-semibold
       </Text>
       <hr />
-      <Text typography="text-lg-regular">text-lg-regular</Text>
-      <Text typography="text-md-regular">text-md-regular</Text>
-      <Text typography="text-sm-regular">text-sm-regular</Text>
-      <Text typography="text-xs-regular">text-xs-regular</Text>
+      <Text typography="body-lg-regular">body-lg-regular</Text>
+      <Text typography="body-md-regular">body-md-regular</Text>
+      <Text typography="body-sm-regular">body-sm-regular</Text>
+      <Text typography="body-xs-regular">body-xs-regular</Text>
       <hr />
       <Text
         as="label"

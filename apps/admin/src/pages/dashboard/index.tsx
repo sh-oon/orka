@@ -58,7 +58,7 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
         <CardHeader>
           <Text
             as="h3"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
             className="text-gray-500"
           >
             Total Tasks
@@ -79,7 +79,7 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
         <CardHeader>
           <Text
             as="h3"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
             className="text-gray-500"
           >
             Tasks by State
@@ -89,7 +89,7 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
           {Object.keys(tasksByState).length === 0 ? (
             <Text
               as="p"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               className="text-gray-400"
             >
               No tasks yet
@@ -127,7 +127,7 @@ function UsageOverviewCards() {
         <CardHeader>
           <Text
             as="h3"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
             className="text-gray-500"
           >
             Today Requests
@@ -148,7 +148,7 @@ function UsageOverviewCards() {
         <CardHeader>
           <Text
             as="h3"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
             className="text-gray-500"
           >
             Monthly Requests
@@ -169,7 +169,7 @@ function UsageOverviewCards() {
         <CardHeader>
           <Text
             as="h3"
-            typography="text-sm-medium"
+            typography="body-sm-medium"
             className="text-gray-500"
           >
             Active Users
@@ -216,7 +216,7 @@ export function DashboardPage() {
           <CardHeader>
             <Text
               as="h3"
-              typography="text-sm-medium"
+              typography="body-sm-medium"
               className="text-gray-500"
             >
               Total Agents
@@ -237,7 +237,7 @@ export function DashboardPage() {
           <CardHeader>
             <Text
               as="h3"
-              typography="text-sm-medium"
+              typography="body-sm-medium"
               className="text-gray-500"
             >
               Active Agents
@@ -277,7 +277,7 @@ export function DashboardPage() {
           >
             <Text
               as="span"
-              typography="text-sm-medium"
+              typography="body-sm-medium"
               className="text-blue-600 hover:text-blue-500"
             >
               View all
@@ -292,7 +292,7 @@ export function DashboardPage() {
           >
             <Text
               as="p"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               className="text-gray-500"
             >
               No agents yet.
@@ -311,7 +311,7 @@ export function DashboardPage() {
                       <CardTitle>{agent.name}</CardTitle>
                       <Text
                         as="p"
-                        typography="text-sm-regular"
+                        typography="body-sm-regular"
                         className="text-gray-500"
                       >
                         v{agent.version}
@@ -320,7 +320,7 @@ export function DashboardPage() {
                     <CardContent>
                       <Text
                         as="p"
-                        typography="text-sm-regular"
+                        typography="body-sm-regular"
                         lineLimit={2}
                         className="text-gray-600"
                       >

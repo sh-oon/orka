@@ -53,7 +53,7 @@ export const Default: Story = {
           <div className="py-4">
             <Text
               as="p"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               color="foreground"
             >
               Dialog body content goes here.
@@ -91,7 +91,7 @@ function OverlayKitDemo() {
               <div className="py-4">
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   color="foreground"
                 >
                   This dialog is managed by overlay-kit. Click the buttons below or the X to close
@@ -176,7 +176,7 @@ export const Sizes: Story = {
             <div className="py-4">
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 color="foreground"
               >
                 The max-width changes based on the size prop.
@@ -230,7 +230,7 @@ function WithFormDemo() {
           >
             <Text
               as="span"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               color="foreground"
             >
               Name
@@ -246,7 +246,7 @@ function WithFormDemo() {
           >
             <Text
               as="span"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               color="foreground"
             >
               Email

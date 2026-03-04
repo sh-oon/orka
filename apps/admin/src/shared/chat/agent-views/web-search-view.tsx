@@ -54,14 +54,14 @@ export function EnhancedSourceCard({ source }: { source: SourceInfo }) {
       <div className="min-w-0 flex-1">
         <Text
           as="span"
-          typography="text-sm-medium"
+          typography="body-sm-medium"
           className="block truncate group-hover:text-blue-700"
         >
           {source.title}
         </Text>
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           className="text-muted-foreground"
         >
           {domain}

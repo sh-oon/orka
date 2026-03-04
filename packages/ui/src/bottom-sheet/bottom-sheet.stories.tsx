@@ -52,7 +52,7 @@ export const Default: Story = {
           <div className="py-4">
             <Text
               as="p"
-              typography="text-sm-regular"
+              typography="body-sm-regular"
               color="foreground"
             >
               Bottom sheet body content goes here.
@@ -120,7 +120,7 @@ export const SnapPoints: Story = {
             <div className="py-4">
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 color="foreground"
               >
                 The max-height changes based on the snapPoint prop.
@@ -158,7 +158,7 @@ function OverlayKitDemo() {
               <div className="py-4">
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   color="foreground"
                 >
                   This bottom sheet is managed by overlay-kit. Drag down or tap a button to close.
@@ -226,7 +226,7 @@ export const LongContent: Story = {
               >
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   color="foreground"
                 >
                   Item {i + 1} — Scroll through this content. Drag the handle to dismiss.

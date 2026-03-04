@@ -26,7 +26,7 @@ export const Sizes: Story = {
         <Spinner size="sm" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Small
@@ -36,7 +36,7 @@ export const Sizes: Story = {
         <Spinner size="md" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Medium
@@ -46,7 +46,7 @@ export const Sizes: Story = {
         <Spinner size="lg" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Large
@@ -63,7 +63,7 @@ export const Colors: Story = {
         <Spinner color="primary" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Primary
@@ -73,7 +73,7 @@ export const Colors: Story = {
         <Spinner color="muted" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Muted
@@ -83,7 +83,7 @@ export const Colors: Story = {
         <Spinner color="inherit" />
         <Text
           as="span"
-          typography="text-xs-regular"
+          typography="body-xs-regular"
           color="muted"
         >
           Inherit (red)
@@ -99,7 +99,7 @@ export const WithLabel: Story = {
       <Spinner size="sm" />
       <Text
         as="span"
-        typography="text-sm-regular"
+        typography="body-sm-regular"
         color="muted"
       >
         Loading...
@@ -118,7 +118,7 @@ export const InButton: Story = {
         />
         <Text
           as="span"
-          typography="text-sm-regular"
+          typography="body-sm-regular"
           color="inherit"
         >
           Loading...
@@ -134,7 +134,7 @@ export const InButton: Story = {
         />
         <Text
           as="span"
-          typography="text-sm-regular"
+          typography="body-sm-regular"
           color="inherit"
         >
           Saving

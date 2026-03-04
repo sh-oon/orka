@@ -45,13 +45,13 @@ export const WithCustomSeparator: Story = {
           <BreadcrumbLink href="/">Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>
-          <span className="text-muted-foreground text-sm-regular">/</span>
+          <span className="text-muted-foreground body-sm-regular">/</span>
         </BreadcrumbSeparator>
         <BreadcrumbItem>
           <BreadcrumbLink href="/docs">Docs</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator>
-          <span className="text-muted-foreground text-sm-regular">/</span>
+          <span className="text-muted-foreground body-sm-regular">/</span>
         </BreadcrumbSeparator>
         <BreadcrumbItem>
           <BreadcrumbPage>Getting Started</BreadcrumbPage>

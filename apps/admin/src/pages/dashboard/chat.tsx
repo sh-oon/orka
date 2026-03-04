@@ -99,7 +99,7 @@ export function ChatHubPage() {
           </Text>
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             className="text-muted-foreground"
           >
             Please register an agent with the &quot;orchestrator&quot; skill tag to use the Chat
@@ -152,7 +152,7 @@ export function ChatHubPage() {
               </Text>
               <Text
                 as="p"
-                typography="text-sm-regular"
+                typography="body-sm-regular"
                 className="text-muted-foreground"
               >
                 {orchestrator.name}

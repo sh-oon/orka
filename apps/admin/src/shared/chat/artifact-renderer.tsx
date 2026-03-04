@@ -76,7 +76,7 @@ function SduiArtifactCard({
         {artifact.description && (
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             className="text-muted-foreground"
           >
             {artifact.description}
@@ -108,7 +108,7 @@ function DefaultArtifactCard({ artifact }: { artifact: Artifact }) {
           </CardTitle>
           <Text
             as="span"
-            typography="text-xs-regular"
+            typography="body-xs-regular"
             className="text-muted-foreground"
           >
             Index: {artifact.index}
@@ -117,7 +117,7 @@ function DefaultArtifactCard({ artifact }: { artifact: Artifact }) {
         {artifact.description && (
           <Text
             as="p"
-            typography="text-sm-regular"
+            typography="body-sm-regular"
             className="text-muted-foreground"
           >
             {artifact.description}

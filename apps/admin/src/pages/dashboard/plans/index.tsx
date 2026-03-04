@@ -105,7 +105,7 @@ export function PlansPage() {
               <CardContent>
                 <Text
                   as="p"
-                  typography="text-sm-regular"
+                  typography="body-sm-regular"
                   className="py-8 text-center text-gray-400"
                 >
                   No plans yet. Create your first plan.

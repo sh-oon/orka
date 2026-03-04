@@ -63,45 +63,45 @@ const typography = {
   /** font-size: 1rem · line-height: 1.5rem · font-weight: 400 */
   'title-xs-regular': 'title-xs-regular',
 
-  // Text LG
+  // Body LG
   /** font-size: 1.125rem · line-height: 1.75rem · font-weight: 700 */
-  'text-lg-bold': 'text-lg-bold',
+  'body-lg-bold': 'body-lg-bold',
   /** font-size: 1.125rem · line-height: 1.75rem · font-weight: 600 */
-  'text-lg-semibold': 'text-lg-semibold',
+  'body-lg-semibold': 'body-lg-semibold',
   /** font-size: 1.125rem · line-height: 1.75rem · font-weight: 500 */
-  'text-lg-medium': 'text-lg-medium',
+  'body-lg-medium': 'body-lg-medium',
   /** font-size: 1.125rem · line-height: 1.75rem · font-weight: 400 */
-  'text-lg-regular': 'text-lg-regular',
+  'body-lg-regular': 'body-lg-regular',
 
-  // Text MD
+  // Body MD
   /** font-size: 1rem · line-height: 1.5rem · font-weight: 700 */
-  'text-md-bold': 'text-md-bold',
+  'body-md-bold': 'body-md-bold',
   /** font-size: 1rem · line-height: 1.5rem · font-weight: 600 */
-  'text-md-semibold': 'text-md-semibold',
+  'body-md-semibold': 'body-md-semibold',
   /** font-size: 1rem · line-height: 1.5rem · font-weight: 500 */
-  'text-md-medium': 'text-md-medium',
+  'body-md-medium': 'body-md-medium',
   /** font-size: 1rem · line-height: 1.5rem · font-weight: 400 */
-  'text-md-regular': 'text-md-regular',
+  'body-md-regular': 'body-md-regular',
 
-  // Text SM
+  // Body SM
   /** font-size: 0.875rem · line-height: 1.25rem · font-weight: 700 */
-  'text-sm-bold': 'text-sm-bold',
+  'body-sm-bold': 'body-sm-bold',
   /** font-size: 0.875rem · line-height: 1.25rem · font-weight: 600 */
-  'text-sm-semibold': 'text-sm-semibold',
+  'body-sm-semibold': 'body-sm-semibold',
   /** font-size: 0.875rem · line-height: 1.25rem · font-weight: 500 */
-  'text-sm-medium': 'text-sm-medium',
+  'body-sm-medium': 'body-sm-medium',
   /** font-size: 0.875rem · line-height: 1.25rem · font-weight: 400 */
-  'text-sm-regular': 'text-sm-regular',
+  'body-sm-regular': 'body-sm-regular',
 
-  // Text XS
+  // Body XS
   /** font-size: 0.75rem · line-height: 1rem · font-weight: 700 */
-  'text-xs-bold': 'text-xs-bold',
+  'body-xs-bold': 'body-xs-bold',
   /** font-size: 0.75rem · line-height: 1rem · font-weight: 600 */
-  'text-xs-semibold': 'text-xs-semibold',
+  'body-xs-semibold': 'body-xs-semibold',
   /** font-size: 0.75rem · line-height: 1rem · font-weight: 500 */
-  'text-xs-medium': 'text-xs-medium',
+  'body-xs-medium': 'body-xs-medium',
   /** font-size: 0.75rem · line-height: 1rem · font-weight: 400 */
-  'text-xs-regular': 'text-xs-regular',
+  'body-xs-regular': 'body-xs-regular',
 
   // Label LG
   /** font-size: 1rem · line-height: 1.25rem · font-weight: 700 */

@@ -65,7 +65,7 @@ function AgentMessageContent({ text }: { text: string }) {
           p: ({ children }) => (
             <Text
               as="p"
-              typography="text-md-regular"
+              typography="body-md-regular"
               className="mb-3 leading-relaxed last:mb-0"
             >
               {children}
@@ -98,7 +98,7 @@ function AgentMessageContent({ text }: { text: string }) {
               {children}
             </ol>
           ),
-          li: ({ children }) => <li className="text-md-regular leading-relaxed">{children}</li>,
+          li: ({ children }) => <li className="body-md-regular leading-relaxed">{children}</li>,
           code: ({ className, children }) => {
             if (className) {
               return <code className={className}>{children}</code>;

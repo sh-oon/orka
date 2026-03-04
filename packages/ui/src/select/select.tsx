@@ -189,6 +189,8 @@ export function SelectTrigger({
   const ctx = useSelectContext();
   const selectSize = selectSizeProp ?? ctx.selectSize;
   const config = selectSizeConfig[selectSize];
+  const isFilled = variant === 'filled';
+  const labelLeft = isFilled ? 'left-4' : 'left-1';
   const internalRef = useRef<HTMLButtonElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -289,7 +291,8 @@ export function SelectTrigger({
         <>
           <span
             className={cn(
-              'absolute left-1 origin-top-left pointer-events-none',
+              'absolute origin-top-left pointer-events-none',
+              labelLeft,
               'transition-all duration-200',
               'text-muted-foreground',
               isFloated ? config.floating.labelFloated : config.floating.labelDefault,
@@ -557,7 +560,7 @@ export function SelectLabel({ children, className }: SelectLabelProps) {
     >
       <Text
         as="span"
-        typography="text-xs-semibold"
+        typography="body-xs-semibold"
         color="muted"
       >
         {children}

@@ -2,18 +2,28 @@ import { cva, type VariantProps } from '@a2a/shared';
 
 export const textareaVariants = cva(
   [
-    'flex w-full bg-transparent border-b-2 border-border px-1 py-2 text-foreground',
+    'flex w-full text-foreground',
     'transition-all duration-200',
     'placeholder:text-muted-foreground',
-    'focus-visible:outline-none focus-visible:border-[var(--input-border-focus)]',
+    'focus-visible:outline-none',
     'disabled:cursor-not-allowed disabled:opacity-50',
     'resize-vertical',
   ],
   {
     variants: {
       variant: {
-        default: '',
-        error: 'border-destructive-500 focus-visible:border-destructive-500',
+        default: [
+          'bg-transparent border-b-2 border-border px-1 py-2',
+          'focus-visible:border-[var(--input-border-focus)]',
+        ],
+        filled: [
+          'bg-muted border-2 border-transparent rounded-xl px-4 py-2',
+          'focus-visible:border-[var(--input-border-focus)]',
+        ],
+        error: [
+          'bg-transparent border-b-2 border-destructive-500 px-1 py-2',
+          'focus-visible:border-destructive-500',
+        ],
       },
       textareaSize: {
         sm: 'min-h-24 text-sm',

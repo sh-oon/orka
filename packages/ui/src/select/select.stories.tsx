@@ -12,6 +12,12 @@ const meta = {
   title: 'Form/Select',
   component: SelectGroup,
   tags: ['autodocs'],
+  argTypes: {
+    selectSize: {
+      control: 'select',
+      options: ['sm', 'md', 'lg'],
+    },
+  },
 } satisfies Meta<typeof SelectGroup>;
 
 export default meta;
@@ -86,6 +92,24 @@ export const ErrorVariant: Story = {
       <>
         <SelectTrigger
           variant="error"
+          placeholder="Choose a fruit..."
+        />
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+          <SelectItem value="cherry">Cherry</SelectItem>
+        </SelectContent>
+      </>
+    ),
+  },
+};
+
+export const FilledVariant: Story = {
+  args: {
+    children: (
+      <>
+        <SelectTrigger
+          variant="filled"
           placeholder="Choose a fruit..."
         />
         <SelectContent>

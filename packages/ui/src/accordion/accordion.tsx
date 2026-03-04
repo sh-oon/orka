@@ -167,7 +167,7 @@ export function AccordionTrigger({ children, className }: AccordionTriggerProps)
       >
         <Text
           as="span"
-          typography="text-sm-medium"
+          typography="body-sm-medium"
           color="foreground"
         >
           {children}

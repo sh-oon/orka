@@ -11,15 +11,36 @@ datasource db {
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
-  password  String
+  emailHash String?  @unique @map("email_hash")
+  password  String?
   name      String?
+  planId    String?  @map("plan_id")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  agents  Agent[]
-  apiKeys ApiKey[]
+  plan          Plan?          @relation(fields: [planId], references: [id], onDelete: SetNull)
+  agents        Agent[]
+  apiKeys       ApiKey[]
+  usageRecords  UsageRecord[]
+  oauthAccounts OAuthAccount[]
 
   @@map("users")
+}
+
+model OAuthAccount {
+  id           String   @id @default(cuid())
+  provider     String
+  providerId   String   @map("provider_id")
+  userId       String   @map("user_id")
+  accessToken  String?  @map("access_token")
+  refreshToken String?  @map("refresh_token")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@map("oauth_accounts")
 }
 
 model ApiKey {
@@ -66,9 +87,10 @@ model Agent {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user   User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  skills AgentSkill[]
-  tasks  Task[]
+  user       User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills     AgentSkill[]
+  tasks      Task[]
+  planAgents PlanAgent[]
 
   @@map("agents")
 }
@@ -157,4 +179,51 @@ model TaskArtifact {
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@map("task_artifacts")
+}
+
+model Plan {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  slug         String   @unique
+  description  String   @default("")
+  dailyLimit   Int      @map("daily_limit")
+  monthlyLimit Int      @map("monthly_limit")
+  isDefault    Boolean  @default(false) @map("is_default")
+  isActive     Boolean  @default(true) @map("is_active")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  users  User[]
+  agents PlanAgent[]
+
+  @@map("plans")
+}
+
+model PlanAgent {
+  id        String   @id @default(cuid())
+  planId    String   @map("plan_id")
+  agentId   String   @map("agent_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  plan  Plan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, agentId])
+  @@map("plan_agents")
+}
+
+model UsageRecord {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  count     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@map("usage_records")
 }

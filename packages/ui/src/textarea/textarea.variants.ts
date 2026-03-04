@@ -17,13 +17,15 @@ export const textareaVariants = cva(
           'focus-visible:border-[var(--input-border-focus)]',
         ],
         filled: [
-          'bg-muted border-2 border-transparent rounded-xl px-4 py-2',
+          'bg-input-filled-bg border-2 border-transparent rounded-xl px-4 py-2',
           'focus-visible:border-[var(--input-border-focus)]',
         ],
-        error: [
-          'bg-transparent border-b-2 border-destructive-500 px-1 py-2',
-          'focus-visible:border-destructive-500',
-        ],
+      },
+      state: {
+        default: '',
+        error: '',
+        success: '',
+        warning: '',
       },
       textareaSize: {
         sm: 'min-h-24 text-sm',
@@ -31,8 +33,41 @@ export const textareaVariants = cva(
         lg: 'min-h-40 text-base',
       },
     },
+    compoundVariants: [
+      {
+        variant: 'default',
+        state: 'error',
+        class: 'border-input-border-error focus-visible:border-input-border-error',
+      },
+      {
+        variant: 'filled',
+        state: 'error',
+        class: 'border-input-border-error focus-visible:border-input-border-error',
+      },
+      {
+        variant: 'default',
+        state: 'success',
+        class: 'border-input-border-success focus-visible:border-input-border-success',
+      },
+      {
+        variant: 'filled',
+        state: 'success',
+        class: 'border-input-border-success focus-visible:border-input-border-success',
+      },
+      {
+        variant: 'default',
+        state: 'warning',
+        class: 'border-input-border-warning focus-visible:border-input-border-warning',
+      },
+      {
+        variant: 'filled',
+        state: 'warning',
+        class: 'border-input-border-warning focus-visible:border-input-border-warning',
+      },
+    ],
     defaultVariants: {
       variant: 'default',
+      state: 'default',
       textareaSize: 'md',
     },
   }

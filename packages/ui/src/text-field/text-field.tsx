@@ -102,7 +102,8 @@ export function TextField({
           {...props}
           ref={mergedRef}
           value={currentValue}
-          variant={errorMessage ? 'error' : variant}
+          variant={variant}
+          state={errorMessage ? 'error' : undefined}
           inputSize={inputSize}
           required={required}
           disabled={disabled}

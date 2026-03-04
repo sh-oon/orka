@@ -524,7 +524,7 @@ export function DropdownMenuItem({
         'px-2.5 h-8 flex items-center cursor-pointer transition-all duration-200',
         isHighlighted && 'bg-muted',
         disabled && 'opacity-50 cursor-not-allowed',
-        destructive && 'text-destructive-500',
+        destructive && 'text-destructive',
         className
       )}
       data-test-id="dropdown-menu-item"

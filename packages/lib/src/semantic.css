@@ -3,7 +3,7 @@
     --background: var(--color-gray-50);
     --foreground: var(--color-gray-950);
     --primary: var(--color-gray-950);
-    --primary-foreground: #fff;
+    --primary-foreground: var(--color-white);
     --primary-hover: var(--color-gray-800);
     --primary-pressed: var(--color-gray-700);
     --primary-disabled: var(--color-gray-300);
@@ -12,21 +12,67 @@
     --border: var(--color-gray-200);
     --ring: var(--color-gray-950);
 
-    /* Button — override these per theme */
+    /* Button — primary */
     --button-primary: var(--primary);
     --button-primary-foreground: var(--primary-foreground);
     --button-primary-hover: var(--primary-hover);
     --button-primary-pressed: var(--primary-pressed);
     --button-primary-disabled: var(--primary-disabled);
 
+    /* Button — secondary */
+    --button-secondary: var(--color-gray-100);
+    --button-secondary-foreground: var(--color-gray-700);
+    --button-secondary-hover: var(--color-gray-200);
+    --button-secondary-pressed: var(--color-gray-300);
+
+    /* Button — destructive */
+    --button-destructive: var(--color-destructive-600);
+    --button-destructive-foreground: var(--color-white);
+    --button-destructive-hover: var(--color-destructive-700);
+    --button-destructive-pressed: var(--color-destructive-800);
+
+    /* Button — outline */
+    --button-outline-border: var(--color-gray-200);
+    --button-outline-foreground: var(--color-gray-700);
+    --button-outline-hover: var(--color-gray-50);
+    --button-outline-pressed: var(--color-gray-100);
+
+    /* Button — ghost */
+    --button-ghost-foreground: var(--color-gray-700);
+    --button-ghost-hover: var(--color-gray-100);
+    --button-ghost-pressed: var(--color-gray-200);
+
     /* Form controls (checkbox, radio, switch) */
     --control-checked: var(--primary);
+    --control-border: var(--color-gray-200);
+    --control-border-hover: var(--color-gray-300);
+    --control-unchecked: var(--color-gray-100);
 
-    /* Input */
-    --input-bg: var(--color-gray-100);
-    --input-bg-hover: var(--color-gray-200);
-    --input-bg-focus: #fff;
+    /* Input — filled variant */
+    --input-filled-bg: var(--color-gray-100);
+    --input-filled-bg-hover: var(--color-gray-200);
+    --input-filled-bg-focus: var(--color-white);
+
+    /* Input — shared */
     --input-border-focus: var(--primary);
+    --input-border-error: var(--color-destructive-500);
+    --input-border-success: var(--color-success-500);
+    --input-border-warning: var(--color-warning-500);
+
+    /* Badge */
+    --badge-default: var(--color-gray-100);
+    --badge-default-foreground: var(--color-gray-700);
+    --badge-destructive: var(--color-destructive-100);
+    --badge-destructive-foreground: var(--color-destructive-700);
+    --badge-success: var(--color-success-100);
+    --badge-success-foreground: var(--color-success-700);
+    --badge-warning: var(--color-warning-100);
+    --badge-warning-foreground: var(--color-warning-700);
+    --badge-outline-border: var(--color-gray-200);
+    --badge-outline-foreground: var(--color-gray-700);
+
+    /* Destructive (generic text) */
+    --destructive: var(--color-destructive-500);
 
     /* Gradient */
     --gradient-start: var(--color-blue-500);
@@ -47,10 +93,58 @@
     --border: var(--color-gray-800);
     --ring: var(--color-gray-50);
 
-    /* Input */
-    --input-bg: var(--color-gray-900);
-    --input-bg-hover: var(--color-gray-800);
-    --input-bg-focus: var(--color-gray-950);
+    /* Button — secondary */
+    --button-secondary: var(--color-gray-800);
+    --button-secondary-foreground: var(--color-gray-200);
+    --button-secondary-hover: var(--color-gray-700);
+    --button-secondary-pressed: var(--color-gray-600);
+
+    /* Button — destructive */
+    --button-destructive: var(--color-destructive-500);
+    --button-destructive-foreground: var(--color-white);
+    --button-destructive-hover: var(--color-destructive-600);
+    --button-destructive-pressed: var(--color-destructive-700);
+
+    /* Button — outline */
+    --button-outline-border: var(--color-gray-700);
+    --button-outline-foreground: var(--color-gray-200);
+    --button-outline-hover: var(--color-gray-800);
+    --button-outline-pressed: var(--color-gray-700);
+
+    /* Button — ghost */
+    --button-ghost-foreground: var(--color-gray-200);
+    --button-ghost-hover: var(--color-gray-800);
+    --button-ghost-pressed: var(--color-gray-700);
+
+    /* Controls */
+    --control-border: var(--color-gray-700);
+    --control-border-hover: var(--color-gray-600);
+    --control-unchecked: var(--color-gray-800);
+
+    /* Input — filled variant */
+    --input-filled-bg: var(--color-gray-900);
+    --input-filled-bg-hover: var(--color-gray-800);
+    --input-filled-bg-focus: var(--color-gray-950);
+
+    /* Input — shared */
+    --input-border-error: var(--color-destructive-400);
+    --input-border-success: var(--color-success-400);
+    --input-border-warning: var(--color-warning-400);
+
+    /* Badge */
+    --badge-default: var(--color-gray-800);
+    --badge-default-foreground: var(--color-gray-200);
+    --badge-destructive: var(--color-destructive-900);
+    --badge-destructive-foreground: var(--color-destructive-200);
+    --badge-success: var(--color-success-900);
+    --badge-success-foreground: var(--color-success-200);
+    --badge-warning: var(--color-warning-900);
+    --badge-warning-foreground: var(--color-warning-200);
+    --badge-outline-border: var(--color-gray-700);
+    --badge-outline-foreground: var(--color-gray-200);
+
+    /* Destructive (generic text) */
+    --destructive: var(--color-destructive-400);
 
     /* Gradient */
     --gradient-start: var(--color-blue-400);
@@ -72,10 +166,58 @@
         --border: var(--color-gray-800);
         --ring: var(--color-gray-50);
 
-        /* Input */
-        --input-bg: var(--color-gray-900);
-        --input-bg-hover: var(--color-gray-800);
-        --input-bg-focus: var(--color-gray-950);
+        /* Button — secondary */
+        --button-secondary: var(--color-gray-800);
+        --button-secondary-foreground: var(--color-gray-200);
+        --button-secondary-hover: var(--color-gray-700);
+        --button-secondary-pressed: var(--color-gray-600);
+
+        /* Button — destructive */
+        --button-destructive: var(--color-destructive-500);
+        --button-destructive-foreground: var(--color-white);
+        --button-destructive-hover: var(--color-destructive-600);
+        --button-destructive-pressed: var(--color-destructive-700);
+
+        /* Button — outline */
+        --button-outline-border: var(--color-gray-700);
+        --button-outline-foreground: var(--color-gray-200);
+        --button-outline-hover: var(--color-gray-800);
+        --button-outline-pressed: var(--color-gray-700);
+
+        /* Button — ghost */
+        --button-ghost-foreground: var(--color-gray-200);
+        --button-ghost-hover: var(--color-gray-800);
+        --button-ghost-pressed: var(--color-gray-700);
+
+        /* Controls */
+        --control-border: var(--color-gray-700);
+        --control-border-hover: var(--color-gray-600);
+        --control-unchecked: var(--color-gray-800);
+
+        /* Input — filled variant */
+        --input-filled-bg: var(--color-gray-900);
+        --input-filled-bg-hover: var(--color-gray-800);
+        --input-filled-bg-focus: var(--color-gray-950);
+
+        /* Input — shared */
+        --input-border-error: var(--color-destructive-400);
+        --input-border-success: var(--color-success-400);
+        --input-border-warning: var(--color-warning-400);
+
+        /* Badge */
+        --badge-default: var(--color-gray-800);
+        --badge-default-foreground: var(--color-gray-200);
+        --badge-destructive: var(--color-destructive-900);
+        --badge-destructive-foreground: var(--color-destructive-200);
+        --badge-success: var(--color-success-900);
+        --badge-success-foreground: var(--color-success-200);
+        --badge-warning: var(--color-warning-900);
+        --badge-warning-foreground: var(--color-warning-200);
+        --badge-outline-border: var(--color-gray-700);
+        --badge-outline-foreground: var(--color-gray-200);
+
+        /* Destructive (generic text) */
+        --destructive: var(--color-destructive-400);
 
         /* Gradient */
         --gradient-start: var(--color-blue-400);
@@ -101,11 +243,43 @@
     --color-button-primary-hover: var(--button-primary-hover);
     --color-button-primary-pressed: var(--button-primary-pressed);
     --color-button-primary-disabled: var(--button-primary-disabled);
+    --color-button-secondary: var(--button-secondary);
+    --color-button-secondary-foreground: var(--button-secondary-foreground);
+    --color-button-secondary-hover: var(--button-secondary-hover);
+    --color-button-secondary-pressed: var(--button-secondary-pressed);
+    --color-button-destructive: var(--button-destructive);
+    --color-button-destructive-foreground: var(--button-destructive-foreground);
+    --color-button-destructive-hover: var(--button-destructive-hover);
+    --color-button-destructive-pressed: var(--button-destructive-pressed);
+    --color-button-outline-border: var(--button-outline-border);
+    --color-button-outline-foreground: var(--button-outline-foreground);
+    --color-button-outline-hover: var(--button-outline-hover);
+    --color-button-outline-pressed: var(--button-outline-pressed);
+    --color-button-ghost-foreground: var(--button-ghost-foreground);
+    --color-button-ghost-hover: var(--button-ghost-hover);
+    --color-button-ghost-pressed: var(--button-ghost-pressed);
     --color-control-checked: var(--control-checked);
-    --color-input-bg: var(--input-bg);
-    --color-input-bg-hover: var(--input-bg-hover);
-    --color-input-bg-focus: var(--input-bg-focus);
+    --color-control-border: var(--control-border);
+    --color-control-border-hover: var(--control-border-hover);
+    --color-control-unchecked: var(--control-unchecked);
+    --color-input-filled-bg: var(--input-filled-bg);
+    --color-input-filled-bg-hover: var(--input-filled-bg-hover);
+    --color-input-filled-bg-focus: var(--input-filled-bg-focus);
     --color-input-border-focus: var(--input-border-focus);
+    --color-input-border-error: var(--input-border-error);
+    --color-input-border-success: var(--input-border-success);
+    --color-input-border-warning: var(--input-border-warning);
+    --color-badge-default: var(--badge-default);
+    --color-badge-default-foreground: var(--badge-default-foreground);
+    --color-badge-destructive: var(--badge-destructive);
+    --color-badge-destructive-foreground: var(--badge-destructive-foreground);
+    --color-badge-success: var(--badge-success);
+    --color-badge-success-foreground: var(--badge-success-foreground);
+    --color-badge-warning: var(--badge-warning);
+    --color-badge-warning-foreground: var(--badge-warning-foreground);
+    --color-badge-outline-border: var(--badge-outline-border);
+    --color-badge-outline-foreground: var(--badge-outline-foreground);
+    --color-destructive: var(--destructive);
     --color-gradient-start: var(--gradient-start);
     --color-gradient-end: var(--gradient-end);
 }

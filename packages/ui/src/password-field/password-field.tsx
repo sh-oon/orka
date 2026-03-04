@@ -44,7 +44,8 @@ export function PasswordField({
           {...fieldProps}
           {...rest}
           type={visible ? 'text' : 'password'}
-          variant={errorMessage ? 'error' : variant}
+          variant={variant}
+          state={errorMessage ? 'error' : undefined}
           inputSize={inputSize}
           disabled={disabled}
           ref={ref}

@@ -19,6 +19,7 @@ export function Textarea({
   className,
   variant,
   textareaSize,
+  state,
   ref,
   floatingLabel,
   floatingLabelId,
@@ -75,7 +76,11 @@ export function Textarea({
     <textarea
       ref={ref}
       id={isFloating ? floatingLabelId : undefined}
-      className={cn(textareaVariants({ variant, textareaSize }), isFloating && 'pt-6', className)}
+      className={cn(
+        textareaVariants({ variant, textareaSize, state }),
+        isFloating && 'pt-6',
+        className
+      )}
       placeholder={isFloating ? undefined : placeholder}
       value={value}
       defaultValue={defaultValue}

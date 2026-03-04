@@ -39,7 +39,7 @@ export function Field({
           className={cn('label-sm-medium', disabled && 'text-muted-foreground')}
         >
           {label}
-          {required && <span className="text-destructive-500 ml-0.5">*</span>}
+          {required && <span className="text-destructive ml-0.5">*</span>}
         </label>
       )}
       {children({
@@ -51,7 +51,7 @@ export function Field({
       {(errorMessage || helperText) && (
         <Text
           id={descriptionId}
-          className={cn(errorMessage ? 'text-destructive-500' : 'text-muted-foreground')}
+          className={cn(errorMessage ? 'text-destructive' : 'text-muted-foreground')}
           typography={'body-sm-regular'}
           aria-live={errorMessage ? 'polite' : undefined}
         >

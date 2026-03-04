@@ -91,7 +91,7 @@ export const ErrorVariant: Story = {
     children: (
       <>
         <SelectTrigger
-          variant="error"
+          state="error"
           placeholder="Choose a fruit..."
         />
         <SelectContent>

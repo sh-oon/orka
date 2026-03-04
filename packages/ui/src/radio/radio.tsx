@@ -158,7 +158,7 @@ export function RadioItem({
           disabled={isDisabled}
           onChange={handleChange}
           className={cn(
-            'peer appearance-none rounded-full border-2 border-gray-200 bg-transparent',
+            'peer appearance-none rounded-full border-2 border-control-border bg-transparent',
             'transition-all duration-200',
             'checked:border-control-checked',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',

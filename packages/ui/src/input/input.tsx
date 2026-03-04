@@ -21,6 +21,7 @@ export function Input({
   className,
   variant,
   inputSize,
+  state,
   ref,
   startAdornment,
   endAdornment,
@@ -101,7 +102,7 @@ export function Input({
       ref={mergedRef}
       id={isFloating ? floatingLabelId : undefined}
       className={cn(
-        inputVariants({ variant, inputSize }),
+        inputVariants({ variant, inputSize, state }),
         startAdornment && padding.start,
         endAdornment && padding.end,
         isFloating && config.floating.inputPadding,

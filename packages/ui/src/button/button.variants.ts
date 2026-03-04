@@ -13,12 +13,14 @@ export const buttonVariants = cva(
       variant: {
         primary:
           'bg-button-primary text-button-primary-foreground hover:bg-button-primary-hover active:bg-button-primary-pressed disabled:bg-button-primary-disabled disabled:text-button-primary-foreground',
-        secondary: 'bg-gray-100 text-gray-700 hover:bg-gray-200 active:bg-gray-300',
+        secondary:
+          'bg-button-secondary text-button-secondary-foreground hover:bg-button-secondary-hover active:bg-button-secondary-pressed',
         destructive:
-          'bg-destructive-600 text-white hover:bg-destructive-700 active:bg-destructive-800',
+          'bg-button-destructive text-button-destructive-foreground hover:bg-button-destructive-hover active:bg-button-destructive-pressed',
         outline:
-          'border border-gray-200 bg-transparent text-gray-700 hover:bg-gray-50 active:bg-gray-100',
-        ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 active:bg-gray-200',
+          'border border-button-outline-border bg-transparent text-button-outline-foreground hover:bg-button-outline-hover active:bg-button-outline-pressed',
+        ghost:
+          'bg-transparent text-button-ghost-foreground hover:bg-button-ghost-hover active:bg-button-ghost-pressed',
       },
       size: {
         sm: 'h-10 px-4 label-md-medium',

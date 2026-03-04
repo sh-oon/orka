@@ -75,7 +75,7 @@ export function Checkbox({
             'peer appearance-none',
             'absolute inset-0',
             'border-2 bg-transparent transition-all duration-200',
-            'border-gray-200 hover:border-gray-300',
+            'border-control-border hover:border-control-border-hover',
             'checked:bg-control-checked checked:border-control-checked',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
             'disabled:cursor-not-allowed disabled:opacity-50',

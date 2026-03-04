@@ -428,10 +428,10 @@ export function DatePicker({
         onClick={handleToggle}
         className={cn(
           'flex w-full items-center justify-between',
-          'bg-input-bg border border-transparent rounded-xl h-12 px-3',
+          'bg-input-filled-bg border border-transparent rounded-xl h-12 px-3',
           'transition-all duration-200',
-          'hover:bg-input-bg-hover',
-          'focus-visible:outline-none focus-visible:bg-input-bg-focus focus-visible:border-input-border-focus',
+          'hover:bg-input-filled-bg-hover',
+          'focus-visible:outline-none focus-visible:bg-input-filled-bg-focus focus-visible:border-input-border-focus',
           'disabled:cursor-not-allowed disabled:opacity-50',
           'cursor-pointer'
         )}

@@ -9,7 +9,11 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'filled', 'error'],
+      options: ['default', 'filled'],
+    },
+    state: {
+      control: 'select',
+      options: ['default', 'error', 'success', 'warning'],
     },
     inputSize: {
       control: 'select',
@@ -30,7 +34,7 @@ export const Default: Story = {
 export const ErrorState: Story = {
   args: {
     placeholder: 'Invalid input',
-    variant: 'error',
+    state: 'error',
   },
 };
 

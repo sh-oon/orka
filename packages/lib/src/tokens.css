@@ -1,6 +1,7 @@
 @theme {
   /* ── Colors (oklch) ── */
-
+  --color-white: oklch(1 0 0);
+  --color-black: oklch(0 0 0);
   /* Gray */
   --color-gray-50: oklch(0.985 0 0);
   --color-gray-100: oklch(0.97 0.001 286.38);

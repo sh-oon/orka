@@ -5,12 +5,12 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-gray-100 text-gray-700',
-        secondary: 'bg-gray-100 text-gray-700',
-        destructive: 'bg-destructive-100 text-destructive-700',
-        success: 'bg-success-100 text-success-700',
-        warning: 'bg-warning-100 text-warning-700',
-        outline: 'border border-gray-200 text-gray-700 bg-transparent',
+        default: 'bg-badge-default text-badge-default-foreground',
+        secondary: 'bg-badge-default text-badge-default-foreground',
+        destructive: 'bg-badge-destructive text-badge-destructive-foreground',
+        success: 'bg-badge-success text-badge-success-foreground',
+        warning: 'bg-badge-warning text-badge-warning-foreground',
+        outline: 'border border-badge-outline-border text-badge-outline-foreground bg-transparent',
       },
       rounded: {
         none: 'rounded-none',

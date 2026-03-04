@@ -182,6 +182,7 @@ export function SelectTrigger({
   placeholder = 'Select an option',
   variant,
   selectSize: selectSizeProp,
+  state,
   className,
   ref,
   floatingLabel,
@@ -351,7 +352,7 @@ export function SelectTrigger({
       onFocus={handleFocus}
       onBlur={handleBlur}
       className={cn(
-        selectTriggerVariants({ variant, selectSize }),
+        selectTriggerVariants({ variant, selectSize, state }),
         'relative cursor-pointer',
         floatingLabel && config.floating.inputPadding,
         ctx.disabled && 'cursor-not-allowed',

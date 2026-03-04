@@ -24,7 +24,8 @@ export interface AutoCompleteProps {
   emptyMessage?: string;
   filterFn?: (option: AutoCompleteOption, inputValue: string) => boolean;
   floatingLabel?: string;
-  variant?: 'default' | 'filled' | 'error';
+  variant?: 'default' | 'filled';
+  state?: 'default' | 'error' | 'success' | 'warning';
 }
 
 /* ---------------------------------- Utils --------------------------------- */
@@ -53,6 +54,7 @@ export function AutoComplete({
   filterFn,
   floatingLabel,
   variant = 'default',
+  state = 'default',
 }: AutoCompleteProps) {
   const listboxId = useId();
   const inputId = useId();
@@ -309,10 +311,14 @@ export function AutoComplete({
             'focus-visible:outline-none focus-visible:border-[var(--input-border-focus)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
             variant === 'filled'
-              ? 'bg-muted border-2 border-transparent rounded-xl px-4'
-              : variant === 'error'
-                ? 'bg-transparent border-b-2 border-destructive-500 px-1'
-                : 'bg-transparent border-b-2 border-border px-1',
+              ? 'bg-input-filled-bg border-2 border-transparent rounded-xl px-4'
+              : 'bg-transparent border-b-2 border-border px-1',
+            state === 'error' &&
+              'border-input-border-error focus-visible:border-input-border-error',
+            state === 'success' &&
+              'border-input-border-success focus-visible:border-input-border-success',
+            state === 'warning' &&
+              'border-input-border-warning focus-visible:border-input-border-warning',
             floatingLabel && 'pt-5 pb-1'
           )}
           data-test-id="auto-complete-input"

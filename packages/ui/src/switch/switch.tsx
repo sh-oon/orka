@@ -109,7 +109,7 @@ export function Switch({
         onClick={toggle}
         className={cn(
           switchTrackVariants({ size }),
-          isChecked ? 'bg-control-checked' : 'bg-gray-100'
+          isChecked ? 'bg-control-checked' : 'bg-control-unchecked'
         )}
         data-test-id="switch-track"
       >

@@ -118,9 +118,17 @@ const SEMANTIC_TOKENS = [
     tailwind: 'bg-button-primary-disabled',
   },
   { token: '--control-checked', label: 'Control Checked', tailwind: 'bg-control-checked' },
-  { token: '--input-bg', label: 'Input BG', tailwind: 'bg-input-bg' },
-  { token: '--input-bg-hover', label: 'Input BG Hover', tailwind: 'bg-input-bg-hover' },
-  { token: '--input-bg-focus', label: 'Input BG Focus', tailwind: 'bg-input-bg-focus' },
+  { token: '--input-filled-bg', label: 'Input Filled BG', tailwind: 'bg-input-filled-bg' },
+  {
+    token: '--input-filled-bg-hover',
+    label: 'Input Filled BG Hover',
+    tailwind: 'bg-input-filled-bg-hover',
+  },
+  {
+    token: '--input-filled-bg-focus',
+    label: 'Input Filled BG Focus',
+    tailwind: 'bg-input-filled-bg-focus',
+  },
   {
     token: '--input-border-focus',
     label: 'Input Border Focus',

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "@a2a/lib/tokens.css";
+@import "@a2a/lib/semantic.css";
+@import "@a2a/lib/typography.css";
+
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+/* Syntax highlight: let pre handle background/padding */
+pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+/* KaTeX: inline math spacing */
+.katex-display {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+

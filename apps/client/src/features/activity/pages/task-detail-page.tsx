@@ -23,17 +23,17 @@ function isTaskActive(state: TaskState): boolean {
 function PartRenderer({ part }: { part: Part }) {
   switch (part.type) {
     case 'text':
-      return <p className="whitespace-pre-wrap text-sm text-slate-700">{part.text}</p>;
+      return <p className="whitespace-pre-wrap text-sm text-foreground">{part.text}</p>;
     case 'file':
       return (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+        <div className="rounded-xl border border-border bg-background p-3 text-sm">
           <span className="font-medium">{part.file.name ?? 'File'}</span>
           {part.file.uri && (
             <a
               href={part.file.uri}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-2 text-indigo-600"
+              className="ml-2 text-primary"
             >
               다운로드
             </a>
@@ -42,7 +42,7 @@ function PartRenderer({ part }: { part: Part }) {
       );
     case 'data':
       return (
-        <pre className="overflow-auto rounded-xl bg-slate-900 p-3 text-xs text-green-400">
+        <pre className="overflow-auto rounded-xl bg-gray-900 p-3 text-xs text-green-400">
           {JSON.stringify(part.data, null, 2)}
         </pre>
       );
@@ -66,8 +66,8 @@ function MessageBubble({ message, index }: { message: Message; index: number }) 
       <div
         className={`max-w-[85%] space-y-2 rounded-2xl px-4 py-3 ${
           isUser
-            ? 'rounded-tr-md bg-indigo-600 text-white'
-            : 'rounded-tl-md border border-slate-200 bg-white text-slate-900'
+            ? 'rounded-tr-md bg-button-primary text-white'
+            : 'rounded-tl-md border border-border bg-background text-foreground'
         }`}
       >
         <span className="mb-1 block text-[10px] font-bold opacity-60">
@@ -158,28 +158,28 @@ export function TaskDetailPage() {
 
   return (
     <div
-      className="flex h-screen flex-col bg-slate-50"
+      className="flex h-screen flex-col bg-background"
       style={{ paddingTop: 'var(--sat)' }}
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 bg-white px-4 py-3 shadow-sm">
+      <header className="flex shrink-0 items-center gap-3 bg-background px-4 py-3 shadow-sm">
         <Link
           to="/activity"
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
+          className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
           data-test-id="task-detail-back"
         >
           <ArrowLeft size={20} />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-bold text-slate-900">작업 상세</h1>
-          <p className="text-[10px] text-slate-400">
+          <h1 className="truncate text-sm font-bold text-foreground">작업 상세</h1>
+          <p className="text-[10px] text-muted-foreground">
             {task.status.state}
             {isTaskActive(task.status.state) && ' · 실시간'}
           </p>
         </div>
         {isTaskActive(task.status.state) && (
-          <span className="flex items-center gap-1 text-xs text-indigo-600">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
+          <span className="flex items-center gap-1 text-xs text-primary">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
             Live
           </span>
         )}
@@ -191,7 +191,7 @@ export function TaskDetailPage() {
         data-test-id="task-detail-messages"
       >
         {messages.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-400">아직 메시지가 없습니다</p>
+          <p className="py-12 text-center text-sm text-muted-foreground">아직 메시지가 없습니다</p>
         ) : (
           messages.map((msg, i) => (
             <MessageBubble

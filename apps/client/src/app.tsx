@@ -7,6 +7,7 @@ import { ChatPage } from '@/features/chat/pages/chat-page';
 import { HomePage } from '@/features/home/pages/home-page';
 import { NewTaskPage } from '@/features/new-task/pages/new-task-page';
 import { LoginPage } from '@/features/profile/pages/login-page';
+import { PlanPage } from '@/features/profile/pages/plan-page';
 import { ProfilePage } from '@/features/profile/pages/profile-page';
 import { RegisterPage } from '@/features/profile/pages/register-page';
 import { SettingsPage } from '@/features/profile/pages/settings-page';
@@ -16,6 +17,8 @@ import { AppLayout } from '@/layouts/app-layout';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLoading } from '@/shared/ui/page-loading';
 import { useAuthStore } from '@/stores/auth';
+import 'katex/dist/katex.min.css';
+import 'highlight.js/styles/github-dark.css';
 import './app.css';
 
 // ---------------------------------------------------------------------------
@@ -162,6 +165,10 @@ export function App() {
         <Route
           path="profile"
           element={<ProfilePage />}
+        />
+        <Route
+          path="profile/plan"
+          element={<PlanPage />}
         />
         <Route
           path="profile/settings"

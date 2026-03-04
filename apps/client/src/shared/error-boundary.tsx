@@ -34,12 +34,12 @@ export class ErrorBoundary extends Component<Props, State> {
           className="flex flex-col items-center justify-center px-6 py-20 text-center"
           data-test-id="error-boundary"
         >
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             {this.state.error.message || '문제가 발생했습니다'}
           </p>
           <button
             type="button"
-            className="mt-4 text-sm font-medium text-indigo-600"
+            className="mt-4 text-sm font-medium text-primary"
             onClick={() => this.setState({ error: null })}
           >
             다시 시도

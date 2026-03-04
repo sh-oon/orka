@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Part } from '@a2a/types';
+import { Flex } from '@a2a/ui';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAgents } from '@/queries';
 import { ChatInput } from '../components/chat-input';
@@ -126,53 +128,63 @@ function ThinkingBlock({
         onClick={() => setExpanded((v) => !v)}
         className="w-full max-w-[85%] text-left"
       >
-        <div className="rounded-2xl rounded-tl-md border border-slate-100 bg-slate-50 px-4 py-2.5">
+        <div className="rounded-2xl rounded-tl-md border border-border bg-background px-4 py-2.5">
           <div className="flex items-center gap-2">
             {isThinking ? (
-              <div className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-slate-300 border-t-slate-600" />
+              <div className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-border border-t-foreground" />
             ) : (
               <Sparkles
                 size={12}
-                className="text-slate-400"
+                className="text-muted-foreground"
               />
             )}
-            <span className="flex-1 truncate text-xs text-slate-500">{summary}</span>
+            <span className="flex-1 truncate text-xs text-muted-foreground">{summary}</span>
             {expanded ? (
               <ChevronUp
                 size={12}
-                className="text-slate-400"
+                className="text-muted-foreground"
               />
             ) : (
               <ChevronDown
                 size={12}
-                className="text-slate-400"
+                className="text-muted-foreground"
               />
             )}
           </div>
-          {expanded && (
-            <div className="mt-2 space-y-1.5 border-t border-slate-100 pt-2">
-              {steps.map((step) => (
-                <div
-                  key={step.step}
-                  className="flex items-start gap-2"
-                >
-                  {step.completed ? (
-                    <Check
-                      size={12}
-                      className="mt-0.5 shrink-0 text-emerald-500"
-                    />
-                  ) : (
-                    <div className="mt-1 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-indigo-400" />
-                  )}
-                  <span
-                    className={`text-[11px] leading-relaxed ${step.completed ? 'text-slate-600' : 'text-indigo-500'}`}
-                  >
-                    {step.endText ?? step.startText}
-                  </span>
+          <AnimatePresence initial={false}>
+            {expanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-2 space-y-1.5 border-t border-border pt-2">
+                  {steps.map((step) => (
+                    <Flex
+                      key={step.step}
+                      className="flex items-start gap-2"
+                    >
+                      {step.completed ? (
+                        <Check
+                          size={12}
+                          className="mt-0.5 shrink-0 text-emerald-500"
+                        />
+                      ) : (
+                        <div className="mt-1 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-primary" />
+                      )}
+                      <span
+                        className={`text-[11px] leading-relaxed ${step.completed ? 'text-muted-foreground' : 'text-primary'}`}
+                      >
+                        {step.endText ?? step.startText}
+                      </span>
+                    </Flex>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </button>
     </div>
@@ -284,6 +296,21 @@ export function ChatPage() {
         });
 
         if (!res.ok || !res.body) {
+          if (res.status === 403) {
+            const errorBody = await res.json().catch(() => ({}));
+            const errorMessage =
+              (errorBody as { message?: string }).message ??
+              '사용 한도를 초과했습니다. 플랜을 업그레이드해주세요.';
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `limit-${Date.now()}`,
+                role: 'agent',
+                text: errorMessage,
+                timestamp: new Date().toISOString(),
+              },
+            ]);
+          }
           setIsSending(false);
           return;
         }
@@ -342,27 +369,27 @@ export function ChatPage() {
 
   return (
     <div
-      className="flex h-screen flex-col bg-slate-50"
+      className="flex h-screen flex-col bg-background"
       style={{ paddingTop: 'var(--sat)' }}
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 bg-white px-4 py-3 shadow-sm">
+      <header className="flex shrink-0 items-center gap-3 bg-background px-4 py-3 shadow-sm">
         <Link
           to="/"
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
+          className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
           data-test-id="chat-back"
         >
           <ArrowLeft size={20} />
         </Link>
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted">
             <Sparkles
               size={16}
-              className="text-indigo-600"
+              className="text-primary"
             />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-slate-900">A2A 비서</h1>
+            <h1 className="text-sm font-bold text-foreground">A2A 비서</h1>
             <p className={`text-[10px] ${isSending ? 'text-amber-500' : 'text-emerald-500'}`}>
               {isSending ? '응답 중...' : '온라인'}
             </p>
@@ -397,22 +424,26 @@ export function ChatPage() {
           });
         })()}
         {isSending && !messages[messages.length - 1]?.isStatus && (
-          <div className="flex justify-start">
-            <div className="rounded-2xl rounded-tl-md border border-slate-200 bg-white px-4 py-3">
-              <div className="flex items-center gap-1.5">
-                <div
-                  className="h-2 w-2 animate-bounce rounded-full bg-slate-400"
-                  style={{ animationDelay: '0ms' }}
-                />
-                <div
-                  className="h-2 w-2 animate-bounce rounded-full bg-slate-400"
-                  style={{ animationDelay: '150ms' }}
-                />
-                <div
-                  className="h-2 w-2 animate-bounce rounded-full bg-slate-400"
-                  style={{ animationDelay: '300ms' }}
-                />
-              </div>
+          <div className="flex items-start gap-3">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
+              <Sparkles
+                size={14}
+                className="text-primary"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 pt-2">
+              <div
+                className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                style={{ animationDelay: '0ms' }}
+              />
+              <div
+                className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                style={{ animationDelay: '150ms' }}
+              />
+              <div
+                className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                style={{ animationDelay: '300ms' }}
+              />
             </div>
           </div>
         )}

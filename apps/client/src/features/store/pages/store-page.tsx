@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import { usePublicAgents } from '@/queries';
 import { AgentStoreCard } from '../components/agent-store-card';
 
@@ -19,12 +20,12 @@ export function StorePage() {
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
       <h1
-        className="mb-2 text-2xl font-bold text-slate-900"
+        className="mb-2 text-2xl font-bold text-foreground"
         data-test-id="store-title"
       >
         에이전트 스토어
       </h1>
-      <p className="mb-6 text-sm text-slate-400">원하는 에이전트를 찾아 팀에 추가하세요</p>
+      <p className="mb-6 text-sm text-muted-foreground">원하는 에이전트를 찾아 팀에 추가하세요</p>
 
       {/* Search */}
       <div className="group relative mb-6">
@@ -33,11 +34,11 @@ export function StorePage() {
           placeholder="에이전트 검색..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-2xl border-none bg-slate-100 py-3.5 pl-11 pr-4 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20"
+          className="w-full rounded-2xl border-none bg-muted py-3.5 pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
           data-test-id="store-search"
         />
         <Search
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary"
           size={18}
         />
       </div>
@@ -48,7 +49,7 @@ export function StorePage() {
           className="flex flex-col items-center py-20 text-center"
           data-test-id="store-empty"
         >
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             {search ? '검색 결과가 없습니다' : '등록된 에이전트가 없습니다'}
           </p>
         </div>
@@ -57,12 +58,15 @@ export function StorePage() {
           className="grid grid-cols-1 gap-4 sm:grid-cols-2"
           data-test-id="store-grid"
         >
-          {filtered.map((agent) => (
-            <AgentStoreCard
-              key={agent.id}
-              agent={agent}
-            />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {filtered.map((agent, index) => (
+              <AgentStoreCard
+                key={agent.id}
+                agent={agent}
+                index={index}
+              />
+            ))}
+          </AnimatePresence>
         </div>
       )}
     </div>

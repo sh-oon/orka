@@ -21,3 +21,15 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Syntax highlight: let pre handle background/padding */
+pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+/* KaTeX: block math spacing */
+.katex-display {
+  margin: 1rem 0;
+  overflow-x: auto;
+}

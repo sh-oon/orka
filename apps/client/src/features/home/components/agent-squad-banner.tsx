@@ -17,10 +17,10 @@ export function AgentSquadBanner({
       to="/store"
       data-test-id="agent-squad-banner"
     >
-      <section className="relative overflow-hidden rounded-[2.5rem] bg-indigo-900 p-6 text-white shadow-xl">
+      <section className="relative overflow-hidden rounded-[2.5rem] bg-primary p-6 text-white shadow-xl">
         <div className="relative z-10">
           <h3 className="mb-2 text-lg font-bold">나의 에이전트 팀</h3>
-          <p className="mb-6 text-xs leading-relaxed text-indigo-200">
+          <p className="mb-6 text-xs leading-relaxed text-primary-foreground">
             {agentCount}명의 전문 에이전트가 24시간 대기 중입니다.
             <br />
             오늘 벌써 {completedToday}개의 업무를 해결했어요.
@@ -29,7 +29,7 @@ export function AgentSquadBanner({
             {avatarUrls.slice(0, 5).map((url) => (
               <div
                 key={url}
-                className="h-9 w-9 overflow-hidden rounded-full border-2 border-indigo-900 bg-indigo-400"
+                className="h-9 w-9 overflow-hidden rounded-full border-2 border-primary bg-primary"
               >
                 <img
                   src={url}
@@ -39,7 +39,7 @@ export function AgentSquadBanner({
               </div>
             ))}
             {agentCount > 5 && (
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-indigo-900 bg-indigo-700 text-[10px] font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-primary bg-primary text-[10px] font-bold">
                 +{agentCount - 5}
               </div>
             )}

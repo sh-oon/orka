@@ -20,7 +20,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-2 border-t border-slate-100 bg-white px-4 py-3"
+      className="flex items-center gap-2 border-t border-border bg-white px-4 py-3"
       style={{ paddingBottom: 'max(var(--sab), 0.75rem)' }}
       data-test-id="chat-input-form"
     >
@@ -30,13 +30,13 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         onChange={(e) => setText(e.target.value)}
         placeholder="메시지를 입력하세요..."
         disabled={disabled}
-        className="flex-1 rounded-2xl border-none bg-slate-100 px-4 py-3 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50"
+        className="flex-1 rounded-2xl border-none bg-muted px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40 disabled:opacity-50"
         data-test-id="chat-input"
       />
       <button
         type="submit"
         disabled={disabled || !text.trim()}
-        className="rounded-2xl bg-indigo-600 p-3 text-white transition-colors hover:bg-indigo-700 disabled:opacity-40"
+        className="rounded-2xl bg-button-primary p-3 text-white transition-colors hover:bg-button-primary-hover disabled:opacity-40"
         data-test-id="chat-send"
       >
         <Send size={18} />

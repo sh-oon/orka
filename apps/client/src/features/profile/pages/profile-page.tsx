@@ -1,4 +1,4 @@
-import { Bell, HelpCircle, LogOut, Settings, Shield } from 'lucide-react';
+import { Bell, CreditCard, HelpCircle, LogOut, Settings, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth';
 import { ProfileMenuItem } from '../components/profile-menu-item';
@@ -26,20 +26,26 @@ export function ProfilePage() {
         className="mb-8 flex items-center gap-4"
         data-test-id="profile-header"
       >
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-xl font-bold text-white shadow-lg">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-gradient-start to-gradient-end text-xl font-bold text-white shadow-lg">
           {initials}
         </div>
         <div>
-          <h1 className="text-xl font-bold text-slate-900">{displayName}</h1>
-          <p className="text-sm text-slate-400">{user?.email}</p>
+          <h1 className="text-xl font-bold text-foreground">{displayName}</h1>
+          <p className="text-sm text-muted-foreground">{user?.email}</p>
         </div>
       </div>
 
       {/* Menu sections */}
       <section className="space-y-2">
-        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           설정
         </h2>
+        <ProfileMenuItem
+          to="/profile/plan"
+          icon={CreditCard}
+          label="내 플랜"
+          description="요금제, 사용량"
+        />
         <ProfileMenuItem
           to="/profile/settings"
           icon={Settings}
@@ -61,7 +67,7 @@ export function ProfilePage() {
       </section>
 
       <section className="mt-6 space-y-2">
-        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           지원
         </h2>
         <ProfileMenuItem
@@ -81,7 +87,7 @@ export function ProfilePage() {
         />
       </section>
 
-      <p className="mt-8 pb-4 text-center text-[10px] text-slate-300">A2A Platform v0.0.1</p>
+      <p className="mt-8 pb-4 text-center text-[10px] text-muted-foreground">A2A Platform v0.0.1</p>
     </div>
   );
 }

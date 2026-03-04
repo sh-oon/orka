@@ -1,15 +1,25 @@
 import { MessageCircle } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
 export function FloatingChatButton() {
   return (
-    <Link
-      to="/chat"
-      className="fixed bottom-24 right-6 z-40 rounded-full bg-indigo-600 p-4 text-white shadow-2xl shadow-indigo-200 transition-transform hover:scale-110 active:scale-95"
-      aria-label="채팅 열기"
-      data-test-id="floating-chat-button"
+    <motion.div
+      initial={{ scale: 0, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.3 }}
+      className="fixed bottom-24 right-6 z-40"
     >
-      <MessageCircle size={24} />
-    </Link>
+      <motion.div whileTap={{ scale: 0.9 }}>
+        <Link
+          to="/chat"
+          className="flex rounded-full bg-button-primary p-4 text-white shadow-soft-sm"
+          aria-label="채팅 열기"
+          data-test-id="floating-chat-button"
+        >
+          <MessageCircle size={24} />
+        </Link>
+      </motion.div>
+    </motion.div>
   );
 }

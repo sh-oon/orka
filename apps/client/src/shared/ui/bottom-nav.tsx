@@ -1,5 +1,6 @@
 import { Clock, Grid, Home, Plus, User } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const tabs = [
   { to: '/', label: '홈', icon: Home, end: true },
@@ -9,9 +10,15 @@ const tabs = [
 ] as const;
 
 export function BottomNav() {
+  const location = useLocation();
+
+  const activeIndex = tabs.findIndex((tab) =>
+    tab.end ? location.pathname === tab.to : location.pathname.startsWith(tab.to)
+  );
+
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-100 bg-white/80 backdrop-blur-xl"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white/80 backdrop-blur-xl"
       style={{ paddingBottom: 'var(--sab)' }}
       aria-label="Main navigation"
       data-test-id="bottom-nav"
@@ -23,12 +30,23 @@ export function BottomNav() {
             to={tab.to}
             end={tab.end}
             className={({ isActive }) =>
-              `flex flex-col items-center ${isActive ? 'text-indigo-600' : 'text-slate-400'}`
+              `relative flex flex-col items-center ${isActive ? 'text-primary' : 'text-muted-foreground'}`
             }
             data-test-id={`nav-${tab.label}`}
           >
-            <tab.icon size={22} />
-            <span className="mt-1 text-[10px] font-bold">{tab.label}</span>
+            {({ isActive }) => (
+              <>
+                <tab.icon size={22} />
+                <span className="mt-1 text-[10px] font-bold">{tab.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="bottom-nav-indicator"
+                    className="absolute -bottom-3 h-[3px] w-5 rounded-full bg-button-primary"
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  />
+                )}
+              </>
+            )}
           </NavLink>
         ))}
 
@@ -36,7 +54,7 @@ export function BottomNav() {
         <div className="relative -top-8">
           <NavLink
             to="/new-task"
-            className="flex items-center justify-center rounded-[2rem] border-4 border-white bg-slate-900 p-4 text-white shadow-xl shadow-slate-200 transition-transform active:scale-90"
+            className="flex items-center justify-center rounded-[2rem] border-4 border-white bg-foreground p-4 text-white shadow-soft-sm transition-transform active:scale-90"
             data-test-id="nav-new-task"
           >
             <Plus size={24} />
@@ -49,12 +67,23 @@ export function BottomNav() {
             to={tab.to}
             end={tab.end}
             className={({ isActive }) =>
-              `flex flex-col items-center ${isActive ? 'text-indigo-600' : 'text-slate-400'}`
+              `relative flex flex-col items-center ${isActive ? 'text-primary' : 'text-muted-foreground'}`
             }
             data-test-id={`nav-${tab.label}`}
           >
-            <tab.icon size={22} />
-            <span className="mt-1 text-[10px] font-bold">{tab.label}</span>
+            {({ isActive }) => (
+              <>
+                <tab.icon size={22} />
+                <span className="mt-1 text-[10px] font-bold">{tab.label}</span>
+                {isActive && (
+                  <motion.div
+                    layoutId="bottom-nav-indicator"
+                    className="absolute -bottom-3 h-[3px] w-5 rounded-full bg-button-primary"
+                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                  />
+                )}
+              </>
+            )}
           </NavLink>
         ))}
       </div>

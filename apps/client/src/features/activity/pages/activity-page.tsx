@@ -19,14 +19,14 @@ function ActivityContent() {
         className="flex flex-col items-center justify-center px-6 py-20 text-center"
         data-test-id="activity-empty"
       >
-        <div className="mb-4 rounded-2xl bg-slate-100 p-4">
+        <div className="mb-4 rounded-2xl bg-muted p-4">
           <Clock
             size={32}
-            className="text-slate-400"
+            className="text-muted-foreground"
           />
         </div>
-        <p className="text-sm font-medium text-slate-600">아직 활동 내역이 없습니다</p>
-        <p className="mt-1 text-xs text-slate-400">에이전트에게 작업을 요청해보세요</p>
+        <p className="text-sm font-medium text-muted-foreground">아직 활동 내역이 없습니다</p>
+        <p className="mt-1 text-xs text-muted-foreground">에이전트에게 작업을 요청해보세요</p>
       </div>
     );
   }
@@ -36,10 +36,11 @@ function ActivityContent() {
       className="space-y-3"
       data-test-id="activity-list"
     >
-      {tasks.map((task) => (
+      {tasks.map((task, index) => (
         <TaskListItem
           key={task}
           task={task}
+          index={index}
         />
       ))}
     </div>
@@ -53,7 +54,7 @@ export function ActivityPage() {
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
       <h1
-        className="mb-6 text-2xl font-bold text-slate-900"
+        className="mb-6 text-2xl font-bold text-foreground"
         data-test-id="activity-title"
       >
         활동

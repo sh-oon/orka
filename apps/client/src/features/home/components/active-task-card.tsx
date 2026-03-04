@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ProgressBar } from '@/shared/ui/progress-bar';
 
@@ -12,37 +13,42 @@ export interface ActiveTask {
   color: string;
 }
 
-export function ActiveTaskCard({ task }: { task: ActiveTask }) {
+export function ActiveTaskCard({ task, index = 0 }: { task: ActiveTask; index?: number }) {
   return (
-    <Link
-      to={`/activity/${task.id}`}
-      className="block"
-      data-test-id={`active-task-${task.id}`}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 30, delay: index * 0.06 }}
+      whileHover={{ y: -2 }}
     >
-      <div className="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div
-              className={`${task.color} rounded-2xl p-2.5 text-white shadow-lg shadow-indigo-100`}
-            >
-              <task.icon size={20} />
+      <Link
+        to={`/activity/${task.id}`}
+        className="block"
+        data-test-id={`active-task-${task.id}`}
+      >
+        <div className="rounded-[2rem] border border-border bg-background p-5 shadow-sm transition-shadow hover:shadow-md">
+          <div className="mb-4 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className={`${task.color} rounded-2xl p-2.5 text-white shadow-soft-sm`}>
+                <task.icon size={20} />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-foreground">{task.title}</h4>
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  {task.agentName} &middot; {task.status}
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">{task.title}</h4>
-              <p className="text-[11px] font-medium text-slate-400">
-                {task.agentName} &middot; {task.status}
-              </p>
-            </div>
+            <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-primary">
+              {task.progress}%
+            </span>
           </div>
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-600">
-            {task.progress}%
-          </span>
+          <ProgressBar
+            value={task.progress}
+            className={task.color}
+          />
         </div>
-        <ProgressBar
-          value={task.progress}
-          className={task.color}
-        />
-      </div>
-    </Link>
+      </Link>
+    </motion.div>
   );
 }

@@ -1,3 +1,12 @@
+import { Text } from '@a2a/ui';
+import { Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
+import Markdown from 'react-markdown';
+import rehypeKatex from 'rehype-katex';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeHighlightLite from '@/shared/lib/rehype-highlight-lite';
+
 interface ChatMessage {
   id: string;
   role: 'user' | 'agent';
@@ -10,29 +19,170 @@ interface ChatMessage {
 
 export type { ChatMessage };
 
+function AgentMessageContent({ text }: { text: string }) {
+  return (
+    <div className="max-w-none">
+      <Markdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex, rehypeHighlightLite]}
+        components={{
+          h1: ({ children }) => (
+            <Text
+              as="h1"
+              typography="title-xl-bold"
+              className="mb-3 mt-6 first:mt-0"
+            >
+              {children}
+            </Text>
+          ),
+          h2: ({ children }) => (
+            <Text
+              as="h2"
+              typography="title-lg-semibold"
+              className="mb-2 mt-5 first:mt-0"
+            >
+              {children}
+            </Text>
+          ),
+          h3: ({ children }) => (
+            <Text
+              as="h3"
+              typography="title-md-semibold"
+              className="mb-2 mt-4 first:mt-0"
+            >
+              {children}
+            </Text>
+          ),
+          h4: ({ children }) => (
+            <Text
+              as="h4"
+              typography="title-sm-semibold"
+              className="mb-1.5 mt-3 first:mt-0"
+            >
+              {children}
+            </Text>
+          ),
+          p: ({ children }) => (
+            <Text
+              as="p"
+              typography="text-md-regular"
+              className="mb-3 leading-relaxed last:mb-0"
+            >
+              {children}
+            </Text>
+          ),
+          strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+          em: ({ children }) => <em className="italic">{children}</em>,
+          a: ({ href, children }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-blue-600 underline decoration-blue-200 underline-offset-2 transition-colors hover:text-blue-700 hover:decoration-blue-400"
+            >
+              {children}
+            </a>
+          ),
+          blockquote: ({ children }) => (
+            <blockquote className="my-3 border-l-[3px] border-border pl-4 text-muted-foreground [&>p]:mb-1.5">
+              {children}
+            </blockquote>
+          ),
+          ul: ({ children }) => (
+            <ul className="mb-3 ml-5 list-disc space-y-1 last:mb-0 marker:text-muted-foreground">
+              {children}
+            </ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="mb-3 ml-5 list-decimal space-y-1 last:mb-0 marker:text-muted-foreground">
+              {children}
+            </ol>
+          ),
+          li: ({ children }) => <li className="text-md-regular leading-relaxed">{children}</li>,
+          code: ({ className, children }) => {
+            if (className) {
+              return <code className={className}>{children}</code>;
+            }
+            return (
+              <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-foreground">
+                {children}
+              </code>
+            );
+          },
+          pre: ({ children }) => (
+            <pre className="my-3 overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-[0.85rem] leading-relaxed text-gray-100 last:mb-0">
+              {children}
+            </pre>
+          ),
+          hr: () => <hr className="my-5 border-border" />,
+          table: ({ children }) => (
+            <div className="my-3 overflow-x-auto rounded-lg border border-border">
+              <table className="w-full text-sm">{children}</table>
+            </div>
+          ),
+          thead: ({ children }) => (
+            <thead className="border-b border-border bg-background">{children}</thead>
+          ),
+          tbody: ({ children }) => <tbody>{children}</tbody>,
+          tr: ({ children }) => (
+            <tr className="border-b border-border last:border-0">{children}</tr>
+          ),
+          th: ({ children }) => (
+            <th className="px-3 py-2 text-left text-xs font-semibold text-muted-foreground">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => <td className="px-3 py-2 text-foreground">{children}</td>,
+        }}
+      >
+        {text}
+      </Markdown>
+    </div>
+  );
+}
+
 export function ChatMessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === 'user';
+  const timeLabel = new Date(message.timestamp).toLocaleTimeString('ko-KR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  if (isUser) {
+    return (
+      <motion.div
+        className="flex justify-end"
+        data-test-id={`chat-msg-${message.id}`}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+      >
+        <div className="max-w-[80%] rounded-2xl rounded-tr-md bg-button-primary px-4 py-3 text-white">
+          <p className="text-sm leading-relaxed">{message.text}</p>
+          <p className="mt-1 text-[10px] text-primary-foreground">{timeLabel}</p>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
-    <div
-      className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+    <motion.div
+      className="flex items-start gap-3"
       data-test-id={`chat-msg-${message.id}`}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
     >
-      <div
-        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-          isUser
-            ? 'rounded-tr-md bg-indigo-600 text-white'
-            : 'rounded-tl-md border border-slate-200 bg-white text-slate-900'
-        }`}
-      >
-        <p className="text-sm leading-relaxed">{message.text}</p>
-        <p className={`mt-1 text-[10px] ${isUser ? 'text-indigo-200' : 'text-slate-400'}`}>
-          {new Date(message.timestamp).toLocaleTimeString('ko-KR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </p>
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
+        <Sparkles
+          size={14}
+          className="text-primary"
+        />
       </div>
-    </div>
+      <div className="min-w-0 flex-1">
+        <AgentMessageContent text={message.text} />
+        <p className="mt-1.5 text-[10px] text-muted-foreground">{timeLabel}</p>
+      </div>
+    </motion.div>
   );
 }

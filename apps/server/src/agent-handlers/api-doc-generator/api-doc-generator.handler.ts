@@ -1,0 +1,31 @@
+import { TaskState } from '@a2a/prisma';
+import { Injectable, Logger } from '@nestjs/common';
+import type {
+  AgentHandler,
+  AgentHandlerContext,
+} from '../../agent-executor/agent-handler.interface';
+
+@Injectable()
+export class ApiDocGeneratorHandler implements AgentHandler {
+  readonly handlerId = 'api-doc-generator';
+  readonly name = 'API Doc Generator';
+  readonly description = 'API 스펙을 분석하여 문서를 자동 생성합니다';
+  private readonly logger = new Logger(ApiDocGeneratorHandler.name);
+
+  async handle(context: AgentHandlerContext): Promise<void> {
+    const { taskId, tasksService } = context;
+
+    this.logger.log(`API Doc Generator virtual handler invoked for task ${taskId}`);
+
+    await tasksService.transition(taskId, TaskState.WORKING);
+
+    await tasksService.addMessage(taskId, 'agent', [
+      {
+        type: 'text',
+        text: 'API Doc Generator는 파이프라인으로 실행됩니다. 오케스트레이터를 통해 호출해주세요.',
+      },
+    ]);
+
+    await tasksService.transition(taskId, TaskState.COMPLETED);
+  }
+}

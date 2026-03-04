@@ -9,6 +9,8 @@ import type {
   SDUISectionComponent,
   SDUIStackComponent,
   SDUIStatComponent,
+  SDUITableColumn,
+  SDUITableComponent,
   SDUITextComponent,
 } from '@a2a/types';
 
@@ -121,4 +123,12 @@ export function alert(
   title?: string
 ): SDUIAlertComponent {
   return { id: uid('alert'), type: 'alert', message, variant, title };
+}
+
+export function table(
+  columns: SDUITableColumn[],
+  rows: Record<string, string>[],
+  emptyMessage?: string
+): SDUITableComponent {
+  return { id: uid('table'), type: 'table', columns, rows, emptyMessage };
 }

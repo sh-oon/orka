@@ -9,6 +9,19 @@ type AgentWithSkills = Agent & { skills: AgentSkill[] };
 export class AgentsService {
   constructor(private db: DatabaseService) {}
 
+  async findAll(onlyPublic?: boolean) {
+    const where: Record<string, unknown> = {};
+    if (onlyPublic) {
+      where.isPublic = true;
+    }
+    const agents = await this.db.agent.findMany({
+      where,
+      include: { skills: true, _count: { select: { tasks: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return agents.map((a) => this.serialize(a));
+  }
+
   async findAllByUser(userId: string, onlyPublic?: boolean) {
     const where: Record<string, unknown> = {
       OR: [{ userId }, { userId: null }],
@@ -16,6 +29,41 @@ export class AgentsService {
     if (onlyPublic) {
       where.isPublic = true;
     }
+    const agents = await this.db.agent.findMany({
+      where,
+      include: { skills: true, _count: { select: { tasks: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return agents.map((a) => this.serialize(a));
+  }
+
+  async findAllByUserWithPlan(userId: string, onlyPublic?: boolean) {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      select: { planId: true },
+    });
+
+    if (!user?.planId) {
+      return this.findAllByUser(userId, onlyPublic);
+    }
+
+    const planAgents = await this.db.planAgent.findMany({
+      where: { planId: user.planId },
+      select: { agentId: true },
+    });
+    const planAgentIds = planAgents.map((pa) => pa.agentId);
+
+    if (planAgentIds.length === 0) {
+      return this.findAllByUser(userId, onlyPublic);
+    }
+
+    const where: Record<string, unknown> = {
+      id: { in: planAgentIds },
+    };
+    if (onlyPublic) {
+      where.isPublic = true;
+    }
+
     const agents = await this.db.agent.findMany({
       where,
       include: { skills: true, _count: { select: { tasks: true } } },

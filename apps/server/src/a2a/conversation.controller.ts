@@ -6,6 +6,7 @@ import {
   Logger,
   Param,
   Post,
+  Req,
   Res,
   UploadedFile,
   UseGuards,
@@ -24,8 +25,11 @@ import type { Response } from 'express';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../auth/types';
 import { FileParserService } from '../file-upload/file-parser.service';
 import { MinioService } from '../file-upload/minio.service';
+import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
+import { UsageService } from '../plans/usage.service';
 import { RedisService } from '../redis/redis.service';
 import { TasksService } from '../tasks/tasks.service';
 
@@ -42,10 +46,12 @@ export class ConversationController {
     private agentExecutor: AgentExecutorService,
     private redis: RedisService,
     private minioService: MinioService,
-    private fileParserService: FileParserService
+    private fileParserService: FileParserService,
+    private usageService: UsageService
   ) {}
 
   @Post(':agentId')
+  @UseGuards(UsageLimitGuard)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 20 * 1024 * 1024 } }))
   @ApiOperation({ summary: 'Send a message and stream agent response via SSE' })
   @ApiConsumes('multipart/form-data', 'application/json')
@@ -56,6 +62,7 @@ export class ConversationController {
     @Param('agentId') agentId: string,
     @Body() body: { message: string; taskId?: string },
     @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: AuthenticatedRequest,
     @Res() res: Response
   ) {
     await this.agentsService.findOne(agentId);
@@ -101,6 +108,9 @@ export class ConversationController {
       });
       taskId = created.id;
     }
+
+    // Record usage
+    await this.usageService.recordUsage(req.user.id);
 
     // 2. Set up SSE headers
     res.setHeader('Content-Type', 'text/event-stream');

@@ -21,9 +21,21 @@ export class AgentsController {
   @Get()
   @ApiOperation({ summary: 'List all agents (user + public)' })
   @ApiQuery({ name: 'public', required: false, description: 'Filter only public agents' })
+  @ApiQuery({
+    name: 'all',
+    required: false,
+    description: 'Return all agents without plan filtering',
+  })
   @ApiResponse({ status: 200, description: 'List of agents' })
-  findAll(@Req() req: AuthenticatedRequest, @Query('public') onlyPublic?: string) {
-    return this.agentsService.findAllByUser(req.user.id, onlyPublic === 'true');
+  findAll(
+    @Req() req: AuthenticatedRequest,
+    @Query('public') onlyPublic?: string,
+    @Query('all') all?: string
+  ) {
+    if (all === 'true') {
+      return this.agentsService.findAll(onlyPublic === 'true');
+    }
+    return this.agentsService.findAllByUserWithPlan(req.user.id, onlyPublic === 'true');
   }
 
   @Get(':id')

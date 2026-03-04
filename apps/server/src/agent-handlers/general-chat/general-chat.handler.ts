@@ -7,6 +7,7 @@ import type {
 import { LlmService } from '../../llm/llm.service';
 import { TavilySearchService } from '../web-search/services/tavily-search.service';
 import { buildChatMessages } from './prompts/chat.prompt';
+import { buildClassifyMessages, type ClassifyResult } from './prompts/classify.prompt';
 
 @Injectable()
 export class GeneralChatHandler implements AgentHandler {
@@ -22,14 +23,44 @@ export class GeneralChatHandler implements AgentHandler {
 
   async handle(context: AgentHandlerContext): Promise<void> {
     const { taskId, userMessage, tasksService } = context;
-    const shortQuery = userMessage.length > 40 ? `${userMessage.slice(0, 40)}…` : userMessage;
 
     this.logger.log(`Starting general-chat for task ${taskId}`);
 
     // 1. Transition to WORKING
     await tasksService.transition(taskId, TaskState.WORKING);
 
-    // 2. Web search (best-effort)
+    // 2. Classify: does this message need web search?
+    const config = this.llm.resolveStepConfig('general-chat');
+    const needsSearch = await this.classifyNeedsSearch(userMessage, config);
+
+    // 3. Early return — answer directly without web search
+    if (!needsSearch) {
+      this.logger.log(`Task ${taskId}: no search needed, answering directly`);
+
+      await tasksService.addMessage(
+        taskId,
+        'agent',
+        [{ type: 'text', text: '답변을 작성합니다' }],
+        { type: 'status', step: 'generate', phase: 'start' }
+      );
+
+      const messages = buildChatMessages(userMessage);
+      const result = await this.llm.chat(messages, {
+        provider: config.provider,
+        model: config.model,
+        temperature: 0.7,
+        maxTokens: 4096,
+      });
+
+      await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
+      await tasksService.transition(taskId, TaskState.COMPLETED);
+      this.logger.log(`Task ${taskId} completed (direct answer)`);
+      return;
+    }
+
+    // 4. Web search path
+    const shortQuery = userMessage.length > 40 ? `${userMessage.slice(0, 40)}…` : userMessage;
+
     await tasksService.addMessage(
       taskId,
       'agent',
@@ -54,7 +85,7 @@ export class GeneralChatHandler implements AgentHandler {
       { type: 'status', step: 'search', phase: 'end' }
     );
 
-    // 3. LLM chat
+    // 5. LLM chat with search context
     await tasksService.addMessage(
       taskId,
       'agent',
@@ -67,7 +98,6 @@ export class GeneralChatHandler implements AgentHandler {
       { type: 'status', step: 'generate', phase: 'start' }
     );
 
-    const config = this.llm.resolveStepConfig('general-chat');
     const messages = buildChatMessages(userMessage, hasResults ? searchResult.results : undefined);
 
     const result = await this.llm.chat(messages, {
@@ -77,11 +107,33 @@ export class GeneralChatHandler implements AgentHandler {
       maxTokens: 4096,
     });
 
-    // 4. Send response as text message
+    // 6. Send response & complete
     await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
-
-    // 5. Complete
     await tasksService.transition(taskId, TaskState.COMPLETED);
-    this.logger.log(`Task ${taskId} completed successfully`);
+    this.logger.log(`Task ${taskId} completed (with search)`);
+  }
+
+  private async classifyNeedsSearch(
+    userMessage: string,
+    config: { provider: string; model: string }
+  ): Promise<boolean> {
+    try {
+      const messages = buildClassifyMessages(userMessage);
+      const classification = await this.llm.chatJson<ClassifyResult>(messages, {
+        provider: config.provider as 'vllm',
+        model: config.model,
+        temperature: 0.2,
+        maxTokens: 128,
+      });
+
+      this.logger.debug(
+        `Classify result: needsSearch=${classification.needsSearch}, reason=${classification.reason}`
+      );
+
+      return classification.needsSearch;
+    } catch (error) {
+      this.logger.warn(`Classification failed, falling back to search: ${error}`);
+      return true;
+    }
   }
 }

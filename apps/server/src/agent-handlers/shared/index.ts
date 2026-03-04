@@ -12,6 +12,7 @@ export {
   resetIdCounter,
   section,
   stat,
+  table,
   uid,
   vstack,
 } from './sdui-helpers';

@@ -1,0 +1,31 @@
+import { TaskState } from '@a2a/prisma';
+import { Injectable, Logger } from '@nestjs/common';
+import type {
+  AgentHandler,
+  AgentHandlerContext,
+} from '../../agent-executor/agent-handler.interface';
+
+@Injectable()
+export class DiagramGeneratorHandler implements AgentHandler {
+  readonly handlerId = 'diagram-generator';
+  readonly name = 'Diagram Generator';
+  readonly description = '텍스트 설명으로부터 Mermaid 다이어그램을 생성합니다';
+  private readonly logger = new Logger(DiagramGeneratorHandler.name);
+
+  async handle(context: AgentHandlerContext): Promise<void> {
+    const { taskId, tasksService } = context;
+
+    this.logger.log(`Diagram Generator virtual handler invoked for task ${taskId}`);
+
+    await tasksService.transition(taskId, TaskState.WORKING);
+
+    await tasksService.addMessage(taskId, 'agent', [
+      {
+        type: 'text',
+        text: 'Diagram Generator는 파이프라인으로 실행됩니다. 오케스트레이터를 통해 호출해주세요.',
+      },
+    ]);
+
+    await tasksService.transition(taskId, TaskState.COMPLETED);
+  }
+}

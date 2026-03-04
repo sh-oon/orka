@@ -81,6 +81,26 @@ export class LlmService {
         'requirement-extractor': 'gemini-2.0-flash',
         'task-decomposer': 'gemini-2.0-flash',
         estimator: 'gemini-2.0-flash',
+        // test-case-generator
+        'requirement-parser': 'gemini-2.0-flash',
+        'scenario-designer': 'gemini-2.0-flash',
+        'test-case-writer': 'gemini-2.0-flash',
+        'coverage-analyzer': 'gemini-2.0-flash',
+        // sprint-planner
+        'backlog-parser': 'gemini-2.0-flash',
+        'dependency-analyzer': 'gemini-2.0-flash',
+        'sprint-allocator': 'gemini-2.0-flash',
+        'risk-assessor': 'gemini-2.0-flash',
+        // api-doc-generator
+        'spec-parser': 'gemini-2.0-flash',
+        'endpoint-documenter': 'gemini-2.0-flash',
+        'example-generator': 'gemini-2.0-flash',
+        'doc-reviewer': 'gemini-2.0-flash',
+        // diagram-generator
+        'intent-analyzer': 'gemini-2.0-flash',
+        'diagram-planner': 'gemini-2.0-flash',
+        'mermaid-generator': 'gemini-2.0-flash',
+        'diagram-reviewer': 'gemini-2.0-flash',
       };
       return geminiModels[step];
     }
@@ -97,6 +117,26 @@ export class LlmService {
         'requirement-extractor': 'qwen/qwen3-coder:free',
         'task-decomposer': 'qwen/qwen3-coder:free',
         estimator: 'mistralai/mistral-small-3.1-24b-instruct:free',
+        // test-case-generator
+        'requirement-parser': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'scenario-designer': 'qwen/qwen3-coder:free',
+        'test-case-writer': 'qwen/qwen3-coder:free',
+        'coverage-analyzer': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        // sprint-planner
+        'backlog-parser': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'dependency-analyzer': 'qwen/qwen3-coder:free',
+        'sprint-allocator': 'qwen/qwen3-coder:free',
+        'risk-assessor': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        // api-doc-generator
+        'spec-parser': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'endpoint-documenter': 'qwen/qwen3-coder:free',
+        'example-generator': 'qwen/qwen3-coder:free',
+        'doc-reviewer': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        // diagram-generator
+        'intent-analyzer': 'mistralai/mistral-small-3.1-24b-instruct:free',
+        'diagram-planner': 'qwen/qwen3-coder:free',
+        'mermaid-generator': 'qwen/qwen3-coder:free',
+        'diagram-reviewer': 'mistralai/mistral-small-3.1-24b-instruct:free',
       };
       return freeModels[step];
     }

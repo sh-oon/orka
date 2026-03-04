@@ -80,59 +80,227 @@ const COLOR_SCALES = {
   },
 } as const;
 
-const SEMANTIC_TOKENS = [
-  { token: '--background', label: 'Background', tailwind: 'bg-background' },
-  { token: '--foreground', label: 'Foreground', tailwind: 'text-foreground' },
-  { token: '--primary', label: 'Primary', tailwind: 'bg-primary' },
+const SEMANTIC_TOKEN_GROUPS = [
   {
-    token: '--primary-foreground',
-    label: 'Primary Foreground',
-    tailwind: 'text-primary-foreground',
-  },
-  { token: '--primary-hover', label: 'Primary Hover', tailwind: 'bg-primary-hover' },
-  { token: '--primary-pressed', label: 'Primary Pressed', tailwind: 'bg-primary-pressed' },
-  { token: '--primary-disabled', label: 'Primary Disabled', tailwind: 'bg-primary-disabled' },
-  { token: '--muted', label: 'Muted', tailwind: 'bg-muted' },
-  { token: '--muted-foreground', label: 'Muted Foreground', tailwind: 'text-muted-foreground' },
-  { token: '--border', label: 'Border', tailwind: 'border-border' },
-  { token: '--ring', label: 'Ring', tailwind: 'ring-ring' },
-  { token: '--button-primary', label: 'Button Primary', tailwind: 'bg-button-primary' },
-  {
-    token: '--button-primary-foreground',
-    label: 'Button Primary FG',
-    tailwind: 'text-button-primary-foreground',
+    group: 'Global',
+    tokens: [
+      { token: '--background', label: 'Background', tailwind: 'bg-background' },
+      { token: '--foreground', label: 'Foreground', tailwind: 'text-foreground' },
+      { token: '--primary', label: 'Primary', tailwind: 'bg-primary' },
+      { token: '--primary-foreground', label: 'Primary FG', tailwind: 'text-primary-foreground' },
+      { token: '--primary-hover', label: 'Primary Hover', tailwind: 'bg-primary-hover' },
+      { token: '--primary-pressed', label: 'Primary Pressed', tailwind: 'bg-primary-pressed' },
+      { token: '--primary-disabled', label: 'Primary Disabled', tailwind: 'bg-primary-disabled' },
+      { token: '--muted', label: 'Muted', tailwind: 'bg-muted' },
+      { token: '--muted-foreground', label: 'Muted FG', tailwind: 'text-muted-foreground' },
+      { token: '--border', label: 'Border', tailwind: 'border-border' },
+      { token: '--ring', label: 'Ring', tailwind: 'ring-ring' },
+      { token: '--destructive', label: 'Destructive', tailwind: 'text-destructive' },
+    ],
   },
   {
-    token: '--button-primary-hover',
-    label: 'Button Primary Hover',
-    tailwind: 'bg-button-primary-hover',
+    group: 'Button — Primary',
+    tokens: [
+      { token: '--button-primary', label: 'Primary', tailwind: 'bg-button-primary' },
+      {
+        token: '--button-primary-foreground',
+        label: 'Primary FG',
+        tailwind: 'text-button-primary-foreground',
+      },
+      {
+        token: '--button-primary-hover',
+        label: 'Primary Hover',
+        tailwind: 'bg-button-primary-hover',
+      },
+      {
+        token: '--button-primary-pressed',
+        label: 'Primary Pressed',
+        tailwind: 'bg-button-primary-pressed',
+      },
+      {
+        token: '--button-primary-disabled',
+        label: 'Primary Disabled',
+        tailwind: 'bg-button-primary-disabled',
+      },
+    ],
   },
   {
-    token: '--button-primary-pressed',
-    label: 'Button Primary Pressed',
-    tailwind: 'bg-button-primary-pressed',
+    group: 'Button — Secondary',
+    tokens: [
+      { token: '--button-secondary', label: 'Secondary', tailwind: 'bg-button-secondary' },
+      {
+        token: '--button-secondary-foreground',
+        label: 'Secondary FG',
+        tailwind: 'text-button-secondary-foreground',
+      },
+      {
+        token: '--button-secondary-hover',
+        label: 'Secondary Hover',
+        tailwind: 'bg-button-secondary-hover',
+      },
+      {
+        token: '--button-secondary-pressed',
+        label: 'Secondary Pressed',
+        tailwind: 'bg-button-secondary-pressed',
+      },
+    ],
   },
   {
-    token: '--button-primary-disabled',
-    label: 'Button Primary Disabled',
-    tailwind: 'bg-button-primary-disabled',
+    group: 'Button — Destructive',
+    tokens: [
+      { token: '--button-destructive', label: 'Destructive', tailwind: 'bg-button-destructive' },
+      {
+        token: '--button-destructive-foreground',
+        label: 'Destructive FG',
+        tailwind: 'text-button-destructive-foreground',
+      },
+      {
+        token: '--button-destructive-hover',
+        label: 'Destructive Hover',
+        tailwind: 'bg-button-destructive-hover',
+      },
+      {
+        token: '--button-destructive-pressed',
+        label: 'Destructive Pressed',
+        tailwind: 'bg-button-destructive-pressed',
+      },
+    ],
   },
-  { token: '--control-checked', label: 'Control Checked', tailwind: 'bg-control-checked' },
-  { token: '--input-filled-bg', label: 'Input Filled BG', tailwind: 'bg-input-filled-bg' },
   {
-    token: '--input-filled-bg-hover',
-    label: 'Input Filled BG Hover',
-    tailwind: 'bg-input-filled-bg-hover',
+    group: 'Button — Outline',
+    tokens: [
+      {
+        token: '--button-outline-border',
+        label: 'Outline Border',
+        tailwind: 'border-button-outline-border',
+      },
+      {
+        token: '--button-outline-foreground',
+        label: 'Outline FG',
+        tailwind: 'text-button-outline-foreground',
+      },
+      {
+        token: '--button-outline-hover',
+        label: 'Outline Hover',
+        tailwind: 'bg-button-outline-hover',
+      },
+      {
+        token: '--button-outline-pressed',
+        label: 'Outline Pressed',
+        tailwind: 'bg-button-outline-pressed',
+      },
+    ],
   },
   {
-    token: '--input-filled-bg-focus',
-    label: 'Input Filled BG Focus',
-    tailwind: 'bg-input-filled-bg-focus',
+    group: 'Button — Ghost',
+    tokens: [
+      {
+        token: '--button-ghost-foreground',
+        label: 'Ghost FG',
+        tailwind: 'text-button-ghost-foreground',
+      },
+      { token: '--button-ghost-hover', label: 'Ghost Hover', tailwind: 'bg-button-ghost-hover' },
+      {
+        token: '--button-ghost-pressed',
+        label: 'Ghost Pressed',
+        tailwind: 'bg-button-ghost-pressed',
+      },
+    ],
   },
   {
-    token: '--input-border-focus',
-    label: 'Input Border Focus',
-    tailwind: 'border-input-border-focus',
+    group: 'Form Controls',
+    tokens: [
+      { token: '--control-checked', label: 'Checked', tailwind: 'bg-control-checked' },
+      { token: '--control-border', label: 'Border', tailwind: 'border-control-border' },
+      {
+        token: '--control-border-hover',
+        label: 'Border Hover',
+        tailwind: 'border-control-border-hover',
+      },
+      { token: '--control-unchecked', label: 'Unchecked', tailwind: 'bg-control-unchecked' },
+    ],
+  },
+  {
+    group: 'Input',
+    tokens: [
+      { token: '--input-filled-bg', label: 'Filled BG', tailwind: 'bg-input-filled-bg' },
+      {
+        token: '--input-filled-bg-hover',
+        label: 'Filled BG Hover',
+        tailwind: 'bg-input-filled-bg-hover',
+      },
+      {
+        token: '--input-filled-bg-focus',
+        label: 'Filled BG Focus',
+        tailwind: 'bg-input-filled-bg-focus',
+      },
+      {
+        token: '--input-border-focus',
+        label: 'Border Focus',
+        tailwind: 'border-input-border-focus',
+      },
+      {
+        token: '--input-border-error',
+        label: 'Border Error',
+        tailwind: 'border-input-border-error',
+      },
+      {
+        token: '--input-border-success',
+        label: 'Border Success',
+        tailwind: 'border-input-border-success',
+      },
+      {
+        token: '--input-border-warning',
+        label: 'Border Warning',
+        tailwind: 'border-input-border-warning',
+      },
+    ],
+  },
+  {
+    group: 'Badge',
+    tokens: [
+      { token: '--badge-default', label: 'Default', tailwind: 'bg-badge-default' },
+      {
+        token: '--badge-default-foreground',
+        label: 'Default FG',
+        tailwind: 'text-badge-default-foreground',
+      },
+      { token: '--badge-destructive', label: 'Destructive', tailwind: 'bg-badge-destructive' },
+      {
+        token: '--badge-destructive-foreground',
+        label: 'Destructive FG',
+        tailwind: 'text-badge-destructive-foreground',
+      },
+      { token: '--badge-success', label: 'Success', tailwind: 'bg-badge-success' },
+      {
+        token: '--badge-success-foreground',
+        label: 'Success FG',
+        tailwind: 'text-badge-success-foreground',
+      },
+      { token: '--badge-warning', label: 'Warning', tailwind: 'bg-badge-warning' },
+      {
+        token: '--badge-warning-foreground',
+        label: 'Warning FG',
+        tailwind: 'text-badge-warning-foreground',
+      },
+      {
+        token: '--badge-outline-border',
+        label: 'Outline Border',
+        tailwind: 'border-badge-outline-border',
+      },
+      {
+        token: '--badge-outline-foreground',
+        label: 'Outline FG',
+        tailwind: 'text-badge-outline-foreground',
+      },
+    ],
+  },
+  {
+    group: 'Gradient',
+    tokens: [
+      { token: '--gradient-start', label: 'Start', tailwind: 'from-gradient-start' },
+      { token: '--gradient-end', label: 'End', tailwind: 'to-gradient-end' },
+    ],
   },
 ] as const;
 
@@ -199,6 +367,15 @@ const sectionTitle: React.CSSProperties = {
   fontWeight: 600,
   marginBottom: '0.75rem',
   letterSpacing: '-0.01em',
+};
+
+const groupTitle: React.CSSProperties = {
+  fontSize: '0.8125rem',
+  fontWeight: 600,
+  color: 'var(--color-gray-400)',
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+  marginBottom: '0.25rem',
 };
 
 const swatchLabel: React.CSSProperties = {
@@ -332,14 +509,21 @@ export const SemanticColors: Story = {
         }}
       >
         <h3 style={{ ...sectionTitle, marginBottom: '1rem' }}>Light Mode</h3>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {SEMANTIC_TOKENS.map(({ token, label, tailwind }) => (
-            <SemanticSwatch
-              key={token}
-              token={token}
-              label={label}
-              tailwind={tailwind}
-            />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          {SEMANTIC_TOKEN_GROUPS.map(({ group, tokens }) => (
+            <section key={group}>
+              <h4 style={groupTitle}>{group}</h4>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {tokens.map(({ token, label, tailwind }) => (
+                  <SemanticSwatch
+                    key={token}
+                    token={token}
+                    label={label}
+                    tailwind={tailwind}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </div>
@@ -357,14 +541,21 @@ export const SemanticColors: Story = {
         }}
       >
         <h3 style={{ ...sectionTitle, marginBottom: '1rem' }}>Dark Mode</h3>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {SEMANTIC_TOKENS.map(({ token, label, tailwind }) => (
-            <SemanticSwatch
-              key={token}
-              token={token}
-              label={label}
-              tailwind={tailwind}
-            />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          {SEMANTIC_TOKEN_GROUPS.map(({ group, tokens }) => (
+            <section key={group}>
+              <h4 style={groupTitle}>{group}</h4>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {tokens.map(({ token, label, tailwind }) => (
+                  <SemanticSwatch
+                    key={token}
+                    token={token}
+                    label={label}
+                    tailwind={tailwind}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       </div>
@@ -451,7 +642,7 @@ export const Typography: Story = {
       <section>
         <h3 style={sectionTitle}>Semantic Utilities</h3>
         <p style={{ fontSize: '0.875rem', color: 'var(--color-gray-500)', marginBottom: '1rem' }}>
-          Tailwind utilities: <code>title-[size]-[weight]</code> / <code>text-[size]-[weight]</code>{' '}
+          Tailwind utilities: <code>title-[size]-[weight]</code> / <code>body-[size]-[weight]</code>{' '}
           / <code>label-[size]-[weight]</code>
         </p>
         <div
@@ -480,7 +671,7 @@ export const Typography: Story = {
           {/* Rows */}
           {[
             { prefix: 'title', sizes: ['2xl', 'xl', 'lg', 'md', 'sm', 'xs'] },
-            { prefix: 'text', sizes: ['lg', 'md', 'sm', 'xs'] },
+            { prefix: 'body', sizes: ['lg', 'md', 'sm', 'xs'] },
             { prefix: 'label', sizes: ['lg', 'md', 'sm'] },
           ].map(({ prefix, sizes }) =>
             sizes.map((size) => (

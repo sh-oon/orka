@@ -23,6 +23,9 @@ Thumbs.db
 # Prisma
 packages/prisma/generated/
 
+# Storybook
+storybook-static/
+
 # Misc
 *.log
 coverage/

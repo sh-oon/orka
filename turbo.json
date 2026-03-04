@@ -28,7 +28,7 @@
         "PORT"
       ]
     },
-    "@a2a/web#build": {
+    "@a2a/admin#build": {
       "dependsOn": ["^build"],
       "inputs": [
         "src/**",

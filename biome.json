@@ -85,7 +85,7 @@
       }
     },
     {
-      "includes": ["apps/web/src/**/*.tsx", "apps/web/src/**/*.jsx", "packages/ui/**/*.tsx"],
+      "includes": ["apps/admin/src/**/*.tsx", "apps/admin/src/**/*.jsx", "packages/ui/**/*.tsx"],
       "linter": {
         "rules": {
           "a11y": {

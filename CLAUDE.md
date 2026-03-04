@@ -15,7 +15,7 @@ A2A-SaaS — A2A(Agent-to-Agent) 프로토콜 기반 SaaS 플랫폼. TypeScript 
 
 ```
 apps/server          # NestJS API (port 4000)
-apps/web             # React SPA (port 3000, proxy → 3001)
+apps/admin           # React SPA (port 3000, proxy → 3001)
 packages/prisma      # Prisma schema & generated client
 packages/a2a-types   # Shared TypeScript types
 packages/a2a-client  # A2A protocol client SDK

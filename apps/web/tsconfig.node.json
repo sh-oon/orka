@@ -1,7 +1,0 @@
-{
-  "extends": "@a2a/tsconfig/base.json",
-  "compilerOptions": {
-    "composite": true
-  },
-  "include": ["vite.config.ts"]
-}

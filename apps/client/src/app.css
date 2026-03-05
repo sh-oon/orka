@@ -5,6 +5,17 @@
 
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
 
+/* WebView normalization */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+input, textarea, select {
+  font-size: 16px;
+}
+
 /* Safe area insets for mobile webview */
 :root {
   --sat: env(safe-area-inset-top, 0px);

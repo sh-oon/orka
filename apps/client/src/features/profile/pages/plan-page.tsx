@@ -1,3 +1,4 @@
+import { Flex, Spinner, Text } from '@a2a/ui';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMyUsage } from '@/queries';
@@ -8,12 +9,24 @@ function UsageBar({ label, value, max }: { label: string; value: number; max: nu
 
   return (
     <div data-test-id={`usage-bar-${label}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className="text-sm tabular-nums text-muted-foreground">
+      <Flex
+        align="center"
+        justify="between"
+      >
+        <Text
+          as="span"
+          typography="body-sm-medium"
+        >
+          {label}
+        </Text>
+        <Text
+          as="span"
+          typography="body-sm-regular"
+          className="tabular-nums text-muted-foreground"
+        >
           {value.toLocaleString()} / {max.toLocaleString()}
-        </span>
-      </div>
+        </Text>
+      </Flex>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className={`h-full rounded-full transition-all duration-300 ${color}`}
@@ -33,7 +46,11 @@ export function PlanPage() {
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
       {/* Header */}
-      <div className="mb-6 flex items-center gap-3">
+      <Flex
+        align="center"
+        gap={3}
+        className="mb-6"
+      >
         <Link
           to="/profile"
           className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
@@ -41,16 +58,23 @@ export function PlanPage() {
         >
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="text-xl font-bold text-foreground">내 플랜</h1>
-      </div>
+        <Text
+          as="h1"
+          typography="title-md-bold"
+        >
+          내 플랜
+        </Text>
+      </Flex>
 
       {isLoading && (
-        <div
-          className="py-20 text-center text-muted-foreground"
+        <Flex
+          align="center"
+          justify="center"
+          className="py-20"
           data-test-id="plan-loading"
         >
-          Loading...
-        </div>
+          <Spinner size="lg" />
+        </Flex>
       )}
 
       {usage && (
@@ -60,13 +84,29 @@ export function PlanPage() {
             className="rounded-2xl bg-gradient-to-br from-gradient-start to-gradient-end p-6 text-white shadow-lg"
             data-test-id="plan-card"
           >
-            <p className="text-sm font-medium text-primary-foreground">현재 플랜</p>
-            <h2 className="mt-1 text-2xl font-bold">{usage.plan?.name ?? 'No Plan'}</h2>
+            <Text
+              as="p"
+              typography="body-sm-medium"
+              className="text-primary-foreground"
+            >
+              현재 플랜
+            </Text>
+            <Text
+              as="h2"
+              typography="title-lg-bold"
+              className="mt-1"
+            >
+              {usage.plan?.name ?? 'No Plan'}
+            </Text>
             {usage.plan && (
-              <p className="mt-2 text-sm text-primary-foreground">
+              <Text
+                as="p"
+                typography="body-sm-regular"
+                className="mt-2 text-primary-foreground"
+              >
                 일일 {usage.plan.dailyLimit.toLocaleString()}회 · 월간{' '}
                 {usage.plan.monthlyLimit.toLocaleString()}회
-              </p>
+              </Text>
             )}
           </div>
 
@@ -76,9 +116,13 @@ export function PlanPage() {
               className="space-y-4 rounded-2xl bg-background p-6"
               data-test-id="usage-section"
             >
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+              <Text
+                as="h3"
+                typography="body-sm-bold"
+                className="uppercase tracking-wider text-muted-foreground"
+              >
                 사용량
-              </h3>
+              </Text>
               <UsageBar
                 label="오늘"
                 value={usage.dailyCount}

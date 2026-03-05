@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { EmptyState, Text } from '@a2a/ui';
 import { Clock } from 'lucide-react';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLoading } from '@/shared/ui/page-loading';
@@ -15,19 +16,19 @@ function ActivityContent() {
 
   if (tasks.length === 0) {
     return (
-      <div
-        className="flex flex-col items-center justify-center px-6 py-20 text-center"
-        data-test-id="activity-empty"
-      >
-        <div className="mb-4 rounded-2xl bg-muted p-4">
-          <Clock
-            size={32}
-            className="text-muted-foreground"
-          />
-        </div>
-        <p className="text-sm font-medium text-muted-foreground">아직 활동 내역이 없습니다</p>
-        <p className="mt-1 text-xs text-muted-foreground">에이전트에게 작업을 요청해보세요</p>
-      </div>
+      <EmptyState
+        icon={
+          <div className="rounded-2xl bg-muted p-4">
+            <Clock
+              size={32}
+              className="text-muted-foreground"
+            />
+          </div>
+        }
+        title="아직 활동 내역이 없습니다"
+        description="에이전트에게 작업을 요청해보세요"
+        className="py-20"
+      />
     );
   }
 
@@ -53,12 +54,14 @@ export function ActivityPage() {
       className="px-6"
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
-      <h1
-        className="mb-6 text-2xl font-bold text-foreground"
+      <Text
+        as="h1"
+        typography="title-lg-bold"
+        className="mb-6"
         data-test-id="activity-title"
       >
         활동
-      </h1>
+      </Text>
 
       <ErrorBoundary>
         <Suspense fallback={<PageLoading />}>

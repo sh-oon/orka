@@ -1,4 +1,5 @@
 import type { Task } from '@a2a/types';
+import { Badge, Text } from '@a2a/ui';
 import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -48,24 +49,40 @@ export function TaskListItem({ task, index = 0 }: { task: Task; index?: number }
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <Text
+            as="p"
+            typography="body-sm-semibold"
+            lineLimit={1}
+          >
             {preview.slice(0, 60)}
             {preview.length > 60 ? '...' : ''}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          </Text>
+          <Text
+            as="p"
+            typography="body-xs-regular"
+            className="mt-0.5 text-muted-foreground"
+          >
             {new Date(task.status.timestamp).toLocaleDateString('ko-KR', {
               month: 'short',
               day: 'numeric',
               hour: '2-digit',
               minute: '2-digit',
             })}
-          </p>
+          </Text>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${config.bg} ${config.color}`}
+        <Badge
+          variant={
+            task.status.state === 'completed'
+              ? 'success'
+              : task.status.state === 'failed'
+                ? 'destructive'
+                : task.status.state === 'input-required'
+                  ? 'warning'
+                  : 'default'
+          }
         >
           {config.label}
-        </span>
+        </Badge>
       </Link>
     </motion.div>
   );

@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { Flex, Input, Text } from '@a2a/ui';
 import { Search, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -84,21 +85,33 @@ export function HomePage() {
       {/* Header */}
       <motion.header
         variants={fadeUp}
-        className="shrink-0 bg-white px-6 pb-6"
+        className="shrink-0 bg-white px-6 pb-6 dark:bg-gray-950"
         style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
       >
-        <div className="mb-4 flex items-start justify-between">
+        <Flex
+          align="start"
+          justify="between"
+          className="mb-4"
+        >
           <div>
-            <h2 className="text-sm font-medium text-muted-foreground">
+            <Text
+              as="h2"
+              typography="body-sm-medium"
+              className="text-muted-foreground"
+            >
               안녕하세요, {displayName}님!
-            </h2>
-            <h1 className="flex items-center text-2xl font-bold text-foreground">
+            </Text>
+            <Text
+              as="h1"
+              typography="title-lg-bold"
+              className="flex items-center"
+            >
               무엇을 도와드릴까요?
               <Sparkles
                 className="ml-2 text-primary"
                 size={20}
               />
-            </h1>
+            </Text>
           </div>
           <Link
             to="/profile"
@@ -107,24 +120,28 @@ export function HomePage() {
           >
             {displayName.slice(0, 2).toUpperCase()}
           </Link>
-        </div>
+        </Flex>
 
         {/* Search bar */}
         <form
           onSubmit={handleSearchSubmit}
           className="group relative"
         >
-          <input
+          <Input
+            variant="filled"
+            size="lg"
             type="text"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="비서에게 명령을 내려보세요..."
-            className="w-full rounded-2xl border-none bg-muted py-4 pl-12 pr-4 text-foreground transition-all placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
+            startAdornment={
+              <Search
+                size={20}
+                className="text-muted-foreground group-focus-within:text-primary"
+              />
+            }
+            className="rounded-2xl"
             data-test-id="home-search"
-          />
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary"
-            size={20}
           />
         </form>
       </motion.header>
@@ -134,16 +151,31 @@ export function HomePage() {
         {/* Active tasks */}
         {mockActiveTasks.length > 0 && (
           <motion.section variants={fadeUp}>
-            <div className="mb-4 flex items-center justify-between pt-4">
-              <h3 className="font-bold text-foreground">진행 중인 작업</h3>
+            <Flex
+              align="center"
+              justify="between"
+              className="mb-4 pt-4"
+            >
+              <Text
+                as="h3"
+                typography="body-md-bold"
+              >
+                진행 중인 작업
+              </Text>
               <Link
                 to="/activity"
-                className="flex items-center text-xs font-bold text-primary"
+                className="flex items-center"
                 data-test-id="home-view-all-tasks"
               >
-                전체보기
+                <Text
+                  as="span"
+                  typography="body-xs-bold"
+                  className="text-primary"
+                >
+                  전체보기
+                </Text>
               </Link>
-            </div>
+            </Flex>
             <div className="space-y-4">
               {mockActiveTasks.map((task, index) => (
                 <ActiveTaskCard
@@ -158,15 +190,24 @@ export function HomePage() {
 
         {/* Suggested tasks */}
         <motion.section variants={fadeUp}>
-          <h3 className="mb-4 font-bold text-foreground">추천 작업</h3>
-          <div className="scrollbar-hide flex space-x-4 overflow-x-auto pb-4">
+          <Text
+            as="h3"
+            typography="body-md-bold"
+            className="mb-4"
+          >
+            추천 작업
+          </Text>
+          <Flex
+            gap={4}
+            className="scrollbar-hide overflow-x-auto pb-4"
+          >
             {mockSuggestedTasks.map((task) => (
               <SuggestedTaskCard
                 key={task.title}
                 task={task}
               />
             ))}
-          </div>
+          </Flex>
         </motion.section>
 
         {/* Agent squad */}

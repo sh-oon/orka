@@ -13,7 +13,7 @@ export function FloatingChatButton() {
       <motion.div whileTap={{ scale: 0.9 }}>
         <Link
           to="/chat"
-          className="flex rounded-full bg-button-primary p-4 text-white shadow-soft-sm"
+          className="flex rounded-full bg-button-primary p-4 text-button-primary-foreground shadow-soft-sm"
           aria-label="채팅 열기"
           data-test-id="floating-chat-button"
         >

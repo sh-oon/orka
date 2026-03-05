@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { cn } from '@a2a/shared';
 import type { InputVariants } from './input.variants';
-import { inputSizeConfig, inputVariants } from './input.variants';
+import { inputVariants, sizeConfig } from './input.variants';
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,
@@ -20,7 +20,7 @@ export interface InputProps
 export function Input({
   className,
   variant,
-  inputSize,
+  size,
   state,
   ref,
   startAdornment,
@@ -35,7 +35,7 @@ export function Input({
   placeholder,
   ...props
 }: InputProps) {
-  const config = inputSizeConfig[inputSize ?? 'md'];
+  const config = sizeConfig[size ?? 'md'];
   const isFilled = variant === 'filled';
   const padding = isFilled ? config.filledPadding : config.padding;
   const offset = isFilled ? config.filledOffset : config.offset;
@@ -102,7 +102,7 @@ export function Input({
       ref={mergedRef}
       id={isFloating ? floatingLabelId : undefined}
       className={cn(
-        inputVariants({ variant, inputSize, state }),
+        inputVariants({ variant, size, state }),
         startAdornment && padding.start,
         endAdornment && padding.end,
         isFloating && config.floating.inputPadding,

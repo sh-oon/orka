@@ -1,4 +1,4 @@
-import { Badge } from '@a2a/ui';
+import { Badge, Divider, Flex, Text } from '@a2a/ui';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAgent } from '@/queries';
@@ -9,11 +9,16 @@ export function AgentDetailPage() {
 
   return (
     <div
-      className="min-h-screen bg-white"
+      className="min-h-screen bg-white dark:bg-gray-950"
       style={{ paddingTop: 'var(--sat)' }}
     >
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3">
+      <Flex
+        as="header"
+        align="center"
+        gap={3}
+        className="px-4 py-3"
+      >
         <Link
           to="/store"
           className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
@@ -21,32 +26,67 @@ export function AgentDetailPage() {
         >
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="text-sm font-bold text-foreground">에이전트 상세</h1>
-      </header>
+        <Text
+          as="h1"
+          typography="body-sm-bold"
+        >
+          에이전트 상세
+        </Text>
+      </Flex>
 
       {/* Agent hero */}
       <div className="px-6 pb-6">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-gradient-start to-gradient-end text-2xl font-bold text-white shadow-xl">
+        <Flex
+          align="center"
+          gap={4}
+        >
+          <Flex
+            align="center"
+            justify="center"
+            className="h-16 w-16 rounded-3xl bg-gradient-to-br from-gradient-start to-gradient-end text-2xl font-bold text-white shadow-xl"
+          >
             {agent.name.slice(0, 1)}
-          </div>
+          </Flex>
           <div>
-            <h2
-              className="text-xl font-bold text-foreground"
+            <Text
+              as="h2"
+              typography="title-md-bold"
               data-test-id="agent-detail-name"
             >
               {agent.name}
-            </h2>
-            <p className="text-sm text-muted-foreground">v{agent.version}</p>
+            </Text>
+            <Text
+              as="p"
+              typography="body-sm-regular"
+              className="text-muted-foreground"
+            >
+              v{agent.version}
+            </Text>
           </div>
-        </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{agent.description}</p>
+        </Flex>
+        <Text
+          as="p"
+          typography="body-sm-regular"
+          className="mt-4 leading-relaxed text-muted-foreground"
+        >
+          {agent.description}
+        </Text>
       </div>
 
       {/* Capabilities */}
-      <section className="border-t border-border px-6 py-5">
-        <h3 className="mb-3 text-sm font-bold text-foreground">기능</h3>
-        <div className="flex flex-wrap gap-2">
+      <Divider />
+      <section className="px-6 py-5">
+        <Text
+          as="h3"
+          typography="body-sm-bold"
+          className="mb-3"
+        >
+          기능
+        </Text>
+        <Flex
+          wrap="wrap"
+          gap={2}
+        >
           {agent.capabilities.streaming && (
             <Badge variant="secondary">
               <CheckCircle2
@@ -74,14 +114,27 @@ export function AgentDetailPage() {
               상태 히스토리
             </Badge>
           )}
-        </div>
+        </Flex>
       </section>
 
       {/* Skills */}
-      <section className="border-t border-border px-6 py-5">
-        <h3 className="mb-3 text-sm font-bold text-foreground">스킬 ({agent.skills.length})</h3>
+      <Divider />
+      <section className="px-6 py-5">
+        <Text
+          as="h3"
+          typography="body-sm-bold"
+          className="mb-3"
+        >
+          스킬 ({agent.skills.length})
+        </Text>
         {agent.skills.length === 0 ? (
-          <p className="text-xs text-muted-foreground">등록된 스킬이 없습니다</p>
+          <Text
+            as="p"
+            typography="body-xs-regular"
+            className="text-muted-foreground"
+          >
+            등록된 스킬이 없습니다
+          </Text>
         ) : (
           <ul
             className="space-y-3"
@@ -92,10 +145,25 @@ export function AgentDetailPage() {
                 key={skill.id}
                 className="rounded-2xl border border-border p-4"
               >
-                <p className="text-sm font-semibold text-foreground">{skill.name}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{skill.description}</p>
+                <Text
+                  as="p"
+                  typography="body-sm-semibold"
+                >
+                  {skill.name}
+                </Text>
+                <Text
+                  as="p"
+                  typography="body-xs-regular"
+                  className="mt-1 text-muted-foreground"
+                >
+                  {skill.description}
+                </Text>
                 {skill.tags.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
+                  <Flex
+                    wrap="wrap"
+                    gap={1}
+                    className="mt-2"
+                  >
                     {skill.tags.map((tag) => (
                       <Badge
                         key={tag}
@@ -104,7 +172,7 @@ export function AgentDetailPage() {
                         {tag}
                       </Badge>
                     ))}
-                  </div>
+                  </Flex>
                 )}
               </li>
             ))}

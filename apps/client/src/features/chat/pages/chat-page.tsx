@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Part } from '@a2a/types';
-import { Flex } from '@a2a/ui';
+import { Flex, Text } from '@a2a/ui';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -129,7 +129,10 @@ function ThinkingBlock({
         className="w-full max-w-[85%] text-left"
       >
         <div className="rounded-2xl rounded-tl-md border border-border bg-background px-4 py-2.5">
-          <div className="flex items-center gap-2">
+          <Flex
+            align="center"
+            gap={2}
+          >
             {isThinking ? (
               <div className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-border border-t-foreground" />
             ) : (
@@ -138,7 +141,13 @@ function ThinkingBlock({
                 className="text-muted-foreground"
               />
             )}
-            <span className="flex-1 truncate text-xs text-muted-foreground">{summary}</span>
+            <Text
+              as="span"
+              typography="body-xs-regular"
+              className="flex-1 truncate text-muted-foreground"
+            >
+              {summary}
+            </Text>
             {expanded ? (
               <ChevronUp
                 size={12}
@@ -150,7 +159,7 @@ function ThinkingBlock({
                 className="text-muted-foreground"
               />
             )}
-          </div>
+          </Flex>
           <AnimatePresence initial={false}>
             {expanded && (
               <motion.div
@@ -164,7 +173,8 @@ function ThinkingBlock({
                   {steps.map((step) => (
                     <Flex
                       key={step.step}
-                      className="flex items-start gap-2"
+                      align="start"
+                      gap={2}
                     >
                       {step.completed ? (
                         <Check
@@ -174,11 +184,13 @@ function ThinkingBlock({
                       ) : (
                         <div className="mt-1 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-primary" />
                       )}
-                      <span
-                        className={`text-[11px] leading-relaxed ${step.completed ? 'text-muted-foreground' : 'text-primary'}`}
+                      <Text
+                        as="span"
+                        typography="body-xs-regular"
+                        className={`leading-relaxed ${step.completed ? 'text-muted-foreground' : 'text-primary'}`}
                       >
                         {step.endText ?? step.startText}
-                      </span>
+                      </Text>
                     </Flex>
                   ))}
                 </div>
@@ -368,12 +380,18 @@ export function ChatPage() {
   }, []);
 
   return (
-    <div
-      className="flex h-screen flex-col bg-background"
+    <Flex
+      direction="column"
+      className="h-screen bg-background"
       style={{ paddingTop: 'var(--sat)' }}
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 bg-background px-4 py-3 shadow-sm">
+      <Flex
+        as="header"
+        align="center"
+        gap={3}
+        className="shrink-0 bg-background px-4 py-3 shadow-sm"
+      >
         <Link
           to="/"
           className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
@@ -381,21 +399,37 @@ export function ChatPage() {
         >
           <ArrowLeft size={20} />
         </Link>
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-muted">
+        <Flex
+          align="center"
+          gap={2}
+        >
+          <Flex
+            align="center"
+            justify="center"
+            className="h-8 w-8 rounded-xl bg-muted"
+          >
             <Sparkles
               size={16}
               className="text-primary"
             />
-          </div>
+          </Flex>
           <div>
-            <h1 className="text-sm font-bold text-foreground">A2A 비서</h1>
-            <p className={`text-[10px] ${isSending ? 'text-amber-500' : 'text-emerald-500'}`}>
+            <Text
+              as="h1"
+              typography="body-sm-bold"
+            >
+              A2A 비서
+            </Text>
+            <Text
+              as="p"
+              typography="body-xs-regular"
+              className={isSending ? 'text-amber-500' : 'text-emerald-500'}
+            >
               {isSending ? '응답 중...' : '온라인'}
-            </p>
+            </Text>
           </div>
-        </div>
-      </header>
+        </Flex>
+      </Flex>
 
       {/* Messages */}
       <div
@@ -424,14 +458,24 @@ export function ChatPage() {
           });
         })()}
         {isSending && !messages[messages.length - 1]?.isStatus && (
-          <div className="flex items-start gap-3">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
+          <Flex
+            align="start"
+            gap={3}
+          >
+            <Flex
+              align="center"
+              justify="center"
+              className="h-7 w-7 shrink-0 rounded-full bg-muted"
+            >
               <Sparkles
                 size={14}
                 className="text-primary"
               />
-            </div>
-            <div className="flex items-center gap-1.5 pt-2">
+            </Flex>
+            <Flex
+              align="center"
+              className="gap-1.5 pt-2"
+            >
               <div
                 className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
                 style={{ animationDelay: '0ms' }}
@@ -444,8 +488,8 @@ export function ChatPage() {
                 className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
                 style={{ animationDelay: '300ms' }}
               />
-            </div>
-          </div>
+            </Flex>
+          </Flex>
         )}
         <div ref={messagesEndRef} />
       </div>
@@ -455,6 +499,6 @@ export function ChatPage() {
         onSend={handleSend}
         disabled={isSending || !agentId}
       />
-    </div>
+    </Flex>
   );
 }

@@ -11,7 +11,7 @@ const meta = {
       control: 'select',
       options: ['default', 'filled', 'error'],
     },
-    inputSize: {
+    size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
     },
@@ -112,17 +112,17 @@ export const Sizes: Story = {
     <div className="flex flex-col gap-4">
       <TextField
         label="Small"
-        inputSize="sm"
+        size="sm"
         placeholder="Small input"
       />
       <TextField
         label="Medium"
-        inputSize="md"
+        size="md"
         placeholder="Medium input"
       />
       <TextField
         label="Large"
-        inputSize="lg"
+        size="lg"
         placeholder="Large input"
       />
     </div>

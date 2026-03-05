@@ -1,6 +1,24 @@
 import { type FormEvent, useState } from 'react';
+import { Button, Flex, Text, Textarea } from '@a2a/ui';
 import { ArrowLeft, Send } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Link, useNavigate } from 'react-router-dom';
+
+const staggerContainer = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.1 },
+  },
+} as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring' as const, stiffness: 300, damping: 30 },
+  },
+};
 
 export function NewTaskPage() {
   const navigate = useNavigate();
@@ -13,12 +31,18 @@ export function NewTaskPage() {
   }
 
   return (
-    <div
-      className="flex min-h-screen flex-col bg-white"
+    <motion.div
+      className="flex min-h-screen flex-col bg-white dark:bg-gray-950"
       style={{ paddingTop: 'var(--sat)' }}
+      variants={staggerContainer}
+      initial="hidden"
+      animate="show"
     >
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3">
+      <motion.header
+        variants={fadeUp}
+        className="flex items-center gap-3 px-4 py-3"
+      >
         <Link
           to="/"
           className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
@@ -26,41 +50,67 @@ export function NewTaskPage() {
         >
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="text-sm font-bold text-foreground">새 작업 요청</h1>
-      </header>
+        <Text
+          as="h1"
+          typography="body-sm-bold"
+        >
+          새 작업 요청
+        </Text>
+      </motion.header>
 
-      <div className="flex flex-1 flex-col justify-center px-6">
-        <h2 className="mb-2 text-center text-2xl font-bold text-foreground">
-          무엇을 도와드릴까요?
-        </h2>
-        <p className="mb-8 text-center text-sm text-muted-foreground">
-          에이전트에게 요청할 작업을 입력하세요
-        </p>
+      <Flex
+        direction="column"
+        justify="center"
+        className="flex-1 px-6"
+      >
+        <motion.div variants={fadeUp}>
+          <Text
+            as="h2"
+            typography="title-lg-bold"
+            align="center"
+            className="mb-2"
+          >
+            무엇을 도와드릴까요?
+          </Text>
+          <Text
+            as="p"
+            typography="body-sm-regular"
+            align="center"
+            className="mb-8 text-muted-foreground"
+          >
+            에이전트에게 요청할 작업을 입력하세요
+          </Text>
+        </motion.div>
 
-        <form
+        <motion.form
+          variants={fadeUp}
           onSubmit={handleSubmit}
           className="space-y-4"
           data-test-id="new-task-form"
         >
-          <textarea
+          <Textarea
+            variant="filled"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="예: 제주도 3박 4일 가족 여행 일정 짜줘"
             rows={4}
-            className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-input-border-focus focus:outline-none focus:ring-2 focus:ring-ring/40"
+            className="rounded-2xl"
             data-test-id="new-task-prompt"
           />
-          <button
+          <Button
             type="submit"
             disabled={!prompt.trim()}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-button-primary py-3.5 text-sm font-bold text-white transition-colors hover:bg-button-primary-hover disabled:opacity-40"
+            variant="primary"
+            size="lg"
+            rounded="full"
+            className="w-full"
             data-test-id="new-task-submit"
           >
             <Send size={16} />
             작업 요청하기
-          </button>
-        </form>
-      </div>
-    </div>
+          </Button>
+        </motion.form>
+      </Flex>
+    </motion.div>
   );
 }

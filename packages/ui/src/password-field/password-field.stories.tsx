@@ -8,11 +8,14 @@ const meta = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'filled', 'error'],
+      options: ['default', 'filled'],
     },
-    inputSize: {
+    size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
+    },
+    clearable: {
+      control: 'boolean',
     },
   },
 } satisfies Meta<typeof PasswordField>;
@@ -71,17 +74,17 @@ export const Sizes: Story = {
     <div className="flex flex-col gap-4">
       <PasswordField
         label="Small"
-        inputSize="sm"
+        size="sm"
         placeholder="Enter password"
       />
       <PasswordField
         label="Medium"
-        inputSize="md"
+        size="md"
         placeholder="Enter password"
       />
       <PasswordField
         label="Large"
-        inputSize="lg"
+        size="lg"
         placeholder="Enter password"
       />
     </div>

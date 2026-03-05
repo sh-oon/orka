@@ -15,7 +15,7 @@ const meta = {
       control: 'select',
       options: ['default', 'error', 'success', 'warning'],
     },
-    inputSize: {
+    size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
     },
@@ -41,14 +41,14 @@ export const ErrorState: Story = {
 export const Small: Story = {
   args: {
     placeholder: 'Small input',
-    inputSize: 'sm',
+    size: 'sm',
   },
 };
 
 export const Large: Story = {
   args: {
     placeholder: 'Large input',
-    inputSize: 'lg',
+    size: 'lg',
   },
 };
 
@@ -84,17 +84,17 @@ export const FloatingLabelSizes: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       <Input
-        inputSize="sm"
+        size="sm"
         floatingLabel="Small"
         floatingLabelId="floating-sm"
       />
       <Input
-        inputSize="md"
+        size="md"
         floatingLabel="Medium"
         floatingLabelId="floating-md"
       />
       <Input
-        inputSize="lg"
+        size="lg"
         floatingLabel="Large"
         floatingLabelId="floating-lg"
       />

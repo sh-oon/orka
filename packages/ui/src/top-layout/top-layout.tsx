@@ -47,12 +47,7 @@ export function TopLayout({
       className={cn('flex min-h-screen flex-col', className)}
       {...props}
     >
-      <header
-        className={cn(
-          'border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950',
-          headerClassName
-        )}
-      >
+      <header className={cn('border-b border-border bg-background', headerClassName)}>
         <nav
           className={cn(
             'mx-auto flex items-center justify-between px-6 py-3',

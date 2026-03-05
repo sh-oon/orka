@@ -26,7 +26,7 @@ export const inputVariants = cva(
         success: '',
         warning: '',
       },
-      inputSize: {
+      size: {
         sm: 'h-10 text-sm',
         md: 'h-12 text-sm',
         lg: 'h-14 text-base',
@@ -67,7 +67,7 @@ export const inputVariants = cva(
     defaultVariants: {
       variant: 'default',
       state: 'default',
-      inputSize: 'md',
+      size: 'md',
     },
   }
 );
@@ -75,7 +75,7 @@ export const inputVariants = cva(
 export type InputVariants = VariantProps<typeof inputVariants>;
 
 /**
- * Size tokens for adornment layout, mapped per `inputSize` variant.
+ * Size tokens for adornment layout, mapped per `size` variant.
  *
  * - `iconSize`  — default px size for internally-owned icons (clear, toggle)
  * - `typography` — typography utility class matching the input font-size
@@ -85,7 +85,7 @@ export type InputVariants = VariantProps<typeof inputVariants>;
  * - `filledOffset`   — adornment container inset from the edge (filled style)
  * - `floating`  — tokens for floating-label mode
  */
-export const inputSizeConfig = {
+export const sizeConfig = {
   sm: {
     iconSize: 16,
     typography: 'body-sm-regular',

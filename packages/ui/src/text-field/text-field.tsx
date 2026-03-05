@@ -4,7 +4,7 @@ import { Field } from '../field';
 import { useControllableInput, useMergedRef } from '../hooks';
 import { XIcon } from '../icons';
 import { Input } from '../input';
-import { type InputVariants, inputSizeConfig } from '../input/input.variants';
+import { type InputVariants, sizeConfig } from '../input/input.variants';
 
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,
@@ -32,7 +32,7 @@ export function TextField({
   startIcon,
   endIcon,
   variant,
-  inputSize,
+  size,
   className,
   ref,
   value,
@@ -52,7 +52,7 @@ export function TextField({
     onChange,
   });
   const mergedRef = useMergedRef(ref, inputRef);
-  const config = inputSizeConfig[inputSize ?? 'md'];
+  const config = sizeConfig[size ?? 'md'];
 
   const showClear = clearable && currentValue !== '' && currentValue !== undefined;
 
@@ -104,7 +104,7 @@ export function TextField({
           value={currentValue}
           variant={variant}
           state={errorMessage ? 'error' : undefined}
-          inputSize={inputSize}
+          size={size}
           required={required}
           disabled={disabled}
           onChange={handleChange}

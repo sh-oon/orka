@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
+import { Flex, Text } from '@a2a/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -23,11 +24,24 @@ function isTaskActive(state: TaskState): boolean {
 function PartRenderer({ part }: { part: Part }) {
   switch (part.type) {
     case 'text':
-      return <p className="whitespace-pre-wrap text-sm text-foreground">{part.text}</p>;
+      return (
+        <Text
+          as="p"
+          typography="body-sm-regular"
+          className="whitespace-pre-wrap"
+        >
+          {part.text}
+        </Text>
+      );
     case 'file':
       return (
-        <div className="rounded-xl border border-border bg-background p-3 text-sm">
-          <span className="font-medium">{part.file.name ?? 'File'}</span>
+        <div className="rounded-xl border border-border bg-background p-3">
+          <Text
+            as="span"
+            typography="body-sm-medium"
+          >
+            {part.file.name ?? 'File'}
+          </Text>
           {part.file.uri && (
             <a
               href={part.file.uri}
@@ -42,7 +56,7 @@ function PartRenderer({ part }: { part: Part }) {
       );
     case 'data':
       return (
-        <pre className="overflow-auto rounded-xl bg-gray-900 p-3 text-xs text-green-400">
+        <pre className="overflow-auto rounded-xl bg-gray-900 p-3 text-xs text-green-400 dark:bg-gray-800">
           {JSON.stringify(part.data, null, 2)}
         </pre>
       );
@@ -70,9 +84,13 @@ function MessageBubble({ message, index }: { message: Message; index: number }) 
             : 'rounded-tl-md border border-border bg-background text-foreground'
         }`}
       >
-        <span className="mb-1 block text-[10px] font-bold opacity-60">
+        <Text
+          as="span"
+          typography="body-xs-bold"
+          className="mb-1 block opacity-60"
+        >
           {isUser ? '나' : '에이전트'}
-        </span>
+        </Text>
         {message.parts.map((part) => (
           <PartRenderer
             key={`${index}-${part.type}-${part.type === 'text' ? part.text?.slice(0, 20) : part.type}`}
@@ -157,12 +175,18 @@ export function TaskDetailPage() {
   const messages = task.history ?? [];
 
   return (
-    <div
-      className="flex h-screen flex-col bg-background"
+    <Flex
+      direction="column"
+      className="h-screen bg-background"
       style={{ paddingTop: 'var(--sat)' }}
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center gap-3 bg-background px-4 py-3 shadow-sm">
+      <Flex
+        as="header"
+        align="center"
+        gap={3}
+        className="shrink-0 bg-background px-4 py-3 shadow-sm"
+      >
         <Link
           to="/activity"
           className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
@@ -171,19 +195,32 @@ export function TaskDetailPage() {
           <ArrowLeft size={20} />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-bold text-foreground">작업 상세</h1>
-          <p className="text-[10px] text-muted-foreground">
+          <Text
+            as="h1"
+            typography="body-sm-bold"
+          >
+            작업 상세
+          </Text>
+          <Text
+            as="p"
+            typography="body-xs-regular"
+            className="text-muted-foreground"
+          >
             {task.status.state}
             {isTaskActive(task.status.state) && ' · 실시간'}
-          </p>
+          </Text>
         </div>
         {isTaskActive(task.status.state) && (
-          <span className="flex items-center gap-1 text-xs text-primary">
+          <Text
+            as="span"
+            typography="body-xs-regular"
+            className="flex items-center gap-1 text-primary"
+          >
             <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
             Live
-          </span>
+          </Text>
         )}
-      </header>
+      </Flex>
 
       {/* Messages */}
       <div
@@ -191,7 +228,14 @@ export function TaskDetailPage() {
         data-test-id="task-detail-messages"
       >
         {messages.length === 0 ? (
-          <p className="py-12 text-center text-sm text-muted-foreground">아직 메시지가 없습니다</p>
+          <Text
+            as="p"
+            typography="body-sm-regular"
+            align="center"
+            className="py-12 text-muted-foreground"
+          >
+            아직 메시지가 없습니다
+          </Text>
         ) : (
           messages.map((msg, i) => (
             <MessageBubble
@@ -202,6 +246,6 @@ export function TaskDetailPage() {
           ))
         )}
       </div>
-    </div>
+    </Flex>
   );
 }

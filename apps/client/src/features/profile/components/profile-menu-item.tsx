@@ -1,3 +1,4 @@
+import { Text } from '@a2a/ui';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -33,10 +34,22 @@ export function ProfileMenuItem({
         />
       </div>
       <div className="min-w-0 flex-1">
-        <p className={`text-sm font-medium ${destructive ? 'text-red-600' : 'text-foreground'}`}>
+        <Text
+          as="p"
+          typography="body-sm-medium"
+          className={destructive ? 'text-red-600' : undefined}
+        >
           {label}
-        </p>
-        {description && <p className="text-[11px] text-muted-foreground">{description}</p>}
+        </Text>
+        {description && (
+          <Text
+            as="p"
+            typography="body-xs-regular"
+            className="text-muted-foreground"
+          >
+            {description}
+          </Text>
+        )}
       </div>
       <ChevronRight
         size={16}

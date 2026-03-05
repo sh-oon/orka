@@ -1,10 +1,14 @@
+import { Flex, Spinner } from '@a2a/ui';
+
 export function PageLoading() {
   return (
-    <div
-      className="flex items-center justify-center py-20 text-muted-foreground"
+    <Flex
+      align="center"
+      justify="center"
+      className="py-20"
       data-test-id="page-loading"
     >
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
-    </div>
+      <Spinner size="lg" />
+    </Flex>
   );
 }

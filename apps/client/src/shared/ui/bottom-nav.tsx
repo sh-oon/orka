@@ -1,6 +1,6 @@
 import { Clock, Grid, Home, Plus, User } from 'lucide-react';
 import { motion } from 'motion/react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 const tabs = [
   { to: '/', label: '홈', icon: Home, end: true },
@@ -10,15 +10,9 @@ const tabs = [
 ] as const;
 
 export function BottomNav() {
-  const location = useLocation();
-
-  const activeIndex = tabs.findIndex((tab) =>
-    tab.end ? location.pathname === tab.to : location.pathname.startsWith(tab.to)
-  );
-
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white/80 backdrop-blur-xl"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-white/80 backdrop-blur-xl dark:bg-gray-950/80"
       style={{ paddingBottom: 'var(--sab)' }}
       aria-label="Main navigation"
       data-test-id="bottom-nav"
@@ -54,7 +48,7 @@ export function BottomNav() {
         <div className="relative -top-8">
           <NavLink
             to="/new-task"
-            className="flex items-center justify-center rounded-[2rem] border-4 border-white bg-foreground p-4 text-white shadow-soft-sm transition-transform active:scale-90"
+            className="flex items-center justify-center rounded-[2rem] border-4 border-white bg-button-primary p-4 text-button-primary-foreground shadow-soft-sm transition-transform active:scale-90 dark:border-gray-950"
             data-test-id="nav-new-task"
           >
             <Plus size={24} />

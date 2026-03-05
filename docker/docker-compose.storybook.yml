@@ -1,0 +1,14 @@
+services:
+  storybook:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.storybook
+    container_name: a2a-storybook
+    ports:
+      - '6006:6006'
+    volumes:
+      - ../packages/ui/src:/app/packages/ui/src
+      - ../packages/ui/.storybook:/app/packages/ui/.storybook
+      - ../packages/lib/src:/app/packages/lib/src
+    environment:
+      - CHOKIDAR_USEPOLLING=true

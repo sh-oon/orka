@@ -1,4 +1,4 @@
-import { Badge } from '@a2a/ui';
+import { Badge, Flex, Text } from '@a2a/ui';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import type { AgentRecord } from '@/queries';
@@ -17,19 +17,47 @@ export function AgentStoreCard({ agent, index = 0 }: { agent: AgentRecord; index
         className="block rounded-3xl border border-border bg-background p-5 transition-shadow hover:shadow-md"
         data-test-id={`store-agent-${agent.id}`}
       >
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gradient-start to-gradient-end text-lg font-bold text-white shadow-lg">
+        <Flex
+          align="center"
+          gap={3}
+          className="mb-3"
+        >
+          <Flex
+            align="center"
+            justify="center"
+            className="h-12 w-12 rounded-2xl bg-gradient-to-br from-gradient-start to-gradient-end text-lg font-bold text-white shadow-lg"
+          >
             {agent.name.slice(0, 1)}
-          </div>
+          </Flex>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-bold text-foreground">{agent.name}</h3>
-            <p className="text-[11px] text-muted-foreground">v{agent.version}</p>
+            <Text
+              as="h3"
+              typography="body-sm-bold"
+              lineLimit={1}
+            >
+              {agent.name}
+            </Text>
+            <Text
+              as="p"
+              typography="body-xs-regular"
+              className="text-muted-foreground"
+            >
+              v{agent.version}
+            </Text>
           </div>
-        </div>
-        <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+        </Flex>
+        <Text
+          as="p"
+          typography="body-xs-regular"
+          lineLimit={2}
+          className="mb-3 leading-relaxed text-muted-foreground"
+        >
           {agent.description}
-        </p>
-        <div className="flex flex-wrap gap-1">
+        </Text>
+        <Flex
+          wrap="wrap"
+          gap={1}
+        >
           {agent.skills.slice(0, 3).map((skill) => (
             <Badge
               key={skill.id}
@@ -39,7 +67,7 @@ export function AgentStoreCard({ agent, index = 0 }: { agent: AgentRecord; index
             </Badge>
           ))}
           {agent.skills.length > 3 && <Badge variant="default">+{agent.skills.length - 3}</Badge>}
-        </div>
+        </Flex>
       </Link>
     </motion.div>
   );

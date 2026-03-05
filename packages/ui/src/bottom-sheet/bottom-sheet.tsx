@@ -31,7 +31,7 @@ export function BottomSheetHandle({ className }: BottomSheetHandleProps) {
   return (
     <div
       className={cn(
-        'sticky top-0 z-10 flex justify-center rounded-t-2xl bg-background pb-2 pt-3',
+        'sticky top-0 z-10 flex justify-center rounded-t-2xl bg-surface pb-2 pt-3',
         className
       )}
       data-draggable
@@ -428,7 +428,7 @@ export function BottomSheet({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative z-50 w-full rounded-t-2xl bg-background shadow-soft-lg',
+          'relative z-50 w-full rounded-t-2xl bg-surface shadow-soft-lg',
           snapPointClassMap[snapPoint],
           'flex flex-col',
           className

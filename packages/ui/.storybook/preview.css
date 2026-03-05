@@ -3,3 +3,11 @@
 @import "@a2a/lib/tokens.css";
 @import "@a2a/lib/semantic.css";
 @import "@a2a/lib/typography.css";
+
+html,
+body,
+.sb-show-main {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}

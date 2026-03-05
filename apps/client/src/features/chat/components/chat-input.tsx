@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { Button, Input } from '@a2a/ui';
 import { Send } from 'lucide-react';
 
 interface ChatInputProps {
@@ -20,27 +21,32 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-2 border-t border-border bg-white px-4 py-3"
+      className="flex items-center gap-2 border-t border-border bg-white px-4 py-3 dark:bg-gray-950"
       style={{ paddingBottom: 'max(var(--sab), 0.75rem)' }}
       data-test-id="chat-input-form"
     >
-      <input
+      <Input
+        variant="filled"
+        size="sm"
         type="text"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="메시지를 입력하세요..."
         disabled={disabled}
-        className="flex-1 rounded-2xl border-none bg-muted px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40 disabled:opacity-50"
+        className="flex-1 rounded-2xl"
         data-test-id="chat-input"
       />
-      <button
+      <Button
         type="submit"
         disabled={disabled || !text.trim()}
-        className="rounded-2xl bg-button-primary p-3 text-white transition-colors hover:bg-button-primary-hover disabled:opacity-40"
+        variant="primary"
+        size="sm"
+        rounded="full"
+        className="shrink-0 px-3"
         data-test-id="chat-send"
       >
         <Send size={18} />
-      </button>
+      </Button>
     </form>
   );
 }

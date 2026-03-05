@@ -124,7 +124,7 @@ export function DialogClose({ onClose, className }: DialogCloseProps) {
       className={cn(
         'absolute right-4 top-4 rounded-lg p-1.5',
         'text-muted-foreground transition-all duration-200',
-        'hover:text-foreground hover:bg-gray-100',
+        'hover:text-foreground hover:bg-muted',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
         className
       )}
@@ -300,8 +300,7 @@ export function Dialog({ isOpen, onClose, size = 'md', children, className }: Di
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative z-50 w-full rounded-2xl bg-white p-6 shadow-soft-lg',
-          'dark:bg-gray-900',
+          'relative z-50 w-full rounded-2xl bg-surface p-6 shadow-soft-lg',
           sizeClassMap[size],
           className
         )}

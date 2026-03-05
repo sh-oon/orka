@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EmptyState, Grid, Input, Text } from '@a2a/ui';
 import { Search } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { usePublicAgents } from '@/queries';
@@ -19,43 +20,52 @@ export function StorePage() {
       className="px-6"
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
-      <h1
-        className="mb-2 text-2xl font-bold text-foreground"
+      <Text
+        as="h1"
+        typography="title-lg-bold"
+        className="mb-2"
         data-test-id="store-title"
       >
         에이전트 스토어
-      </h1>
-      <p className="mb-6 text-sm text-muted-foreground">원하는 에이전트를 찾아 팀에 추가하세요</p>
+      </Text>
+      <Text
+        as="p"
+        typography="body-sm-regular"
+        className="mb-6 text-muted-foreground"
+      >
+        원하는 에이전트를 찾아 팀에 추가하세요
+      </Text>
 
       {/* Search */}
       <div className="group relative mb-6">
-        <input
+        <Input
+          variant="filled"
           type="text"
           placeholder="에이전트 검색..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-2xl border-none bg-muted py-3.5 pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
+          startAdornment={
+            <Search
+              size={18}
+              className="text-muted-foreground group-focus-within:text-primary"
+            />
+          }
+          className="rounded-2xl"
           data-test-id="store-search"
-        />
-        <Search
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary"
-          size={18}
         />
       </div>
 
       {/* Agent grid */}
       {filtered.length === 0 ? (
-        <div
-          className="flex flex-col items-center py-20 text-center"
-          data-test-id="store-empty"
-        >
-          <p className="text-sm text-muted-foreground">
-            {search ? '검색 결과가 없습니다' : '등록된 에이전트가 없습니다'}
-          </p>
-        </div>
+        <EmptyState
+          title={search ? '검색 결과가 없습니다' : '등록된 에이전트가 없습니다'}
+          className="py-20"
+        />
       ) : (
-        <div
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        <Grid
+          columns={1}
+          gap={4}
+          className="sm:grid-cols-2"
           data-test-id="store-grid"
         >
           <AnimatePresence mode="popLayout">
@@ -67,7 +77,7 @@ export function StorePage() {
               />
             ))}
           </AnimatePresence>
-        </div>
+        </Grid>
       )}
     </div>
   );

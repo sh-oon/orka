@@ -1,3 +1,4 @@
+import { Flex, Text } from '@a2a/ui';
 import { Bell, CreditCard, HelpCircle, LogOut, Settings, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth';
@@ -22,24 +23,45 @@ export function ProfilePage() {
       style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
     >
       {/* Profile header */}
-      <div
-        className="mb-8 flex items-center gap-4"
+      <Flex
+        align="center"
+        gap={4}
+        className="mb-8"
         data-test-id="profile-header"
       >
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-gradient-start to-gradient-end text-xl font-bold text-white shadow-lg">
+        <Flex
+          align="center"
+          justify="center"
+          className="h-16 w-16 rounded-full bg-gradient-to-tr from-gradient-start to-gradient-end text-xl font-bold text-white shadow-lg"
+        >
           {initials}
-        </div>
+        </Flex>
         <div>
-          <h1 className="text-xl font-bold text-foreground">{displayName}</h1>
-          <p className="text-sm text-muted-foreground">{user?.email}</p>
+          <Text
+            as="h1"
+            typography="title-md-bold"
+          >
+            {displayName}
+          </Text>
+          <Text
+            as="p"
+            typography="body-sm-regular"
+            className="text-muted-foreground"
+          >
+            {user?.email}
+          </Text>
         </div>
-      </div>
+      </Flex>
 
       {/* Menu sections */}
       <section className="space-y-2">
-        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <Text
+          as="h2"
+          typography="body-xs-bold"
+          className="mb-2 px-1 uppercase tracking-wider text-muted-foreground"
+        >
           설정
-        </h2>
+        </Text>
         <ProfileMenuItem
           to="/profile/plan"
           icon={CreditCard}
@@ -67,9 +89,13 @@ export function ProfilePage() {
       </section>
 
       <section className="mt-6 space-y-2">
-        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <Text
+          as="h2"
+          typography="body-xs-bold"
+          className="mb-2 px-1 uppercase tracking-wider text-muted-foreground"
+        >
           지원
-        </h2>
+        </Text>
         <ProfileMenuItem
           to="/profile/help"
           icon={HelpCircle}
@@ -87,7 +113,14 @@ export function ProfilePage() {
         />
       </section>
 
-      <p className="mt-8 pb-4 text-center text-[10px] text-muted-foreground">A2A Platform v0.0.1</p>
+      <Text
+        as="p"
+        typography="body-xs-regular"
+        align="center"
+        className="mt-8 pb-4 text-muted-foreground"
+      >
+        A2A Platform v0.0.1
+      </Text>
     </div>
   );
 }

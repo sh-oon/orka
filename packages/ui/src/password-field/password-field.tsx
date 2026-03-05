@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { Field } from '../field';
-import { EyeIcon, EyeOffIcon } from '../icons';
+import { Flex } from '../flex';
+import { useControllableInput, useMergedRef } from '../hooks';
+import { EyeIcon, EyeOffIcon, XIcon } from '../icons';
 import { Input } from '../input';
-import { type InputVariants, inputSizeConfig } from '../input/input.variants';
+import { type InputVariants, sizeConfig } from '../input/input.variants';
 
 export interface PasswordFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'>,
@@ -12,6 +14,8 @@ export interface PasswordFieldProps
   label?: string;
   helperText?: string;
   errorMessage?: string;
+  clearable?: boolean;
+  onClear?: () => void;
   ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -21,14 +25,33 @@ export function PasswordField({
   errorMessage,
   required,
   disabled,
+  clearable,
+  onClear,
   variant,
-  inputSize,
+  size,
   className,
   ref,
+  value,
+  defaultValue,
+  onChange,
   ...rest
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
-  const config = inputSizeConfig[inputSize ?? 'md'];
+  const {
+    value: currentValue,
+    inputRef,
+    handleChange,
+    clear,
+  } = useControllableInput({ value, defaultValue, onChange });
+  const mergedRef = useMergedRef(ref, inputRef);
+  const config = sizeConfig[size ?? 'md'];
+
+  const showClear = clearable && currentValue !== '' && currentValue !== undefined;
+
+  const handleClear = () => {
+    clear();
+    onClear?.();
+  };
 
   const floatingLabel = label || undefined;
 
@@ -44,25 +67,46 @@ export function PasswordField({
           {...fieldProps}
           {...rest}
           type={visible ? 'text' : 'password'}
+          value={currentValue}
           variant={variant}
           state={errorMessage ? 'error' : undefined}
-          inputSize={inputSize}
+          size={size}
           disabled={disabled}
-          ref={ref}
+          ref={mergedRef}
+          onChange={handleChange}
           floatingLabel={floatingLabel}
           floatingLabelId={fieldProps.id}
           endAdornment={
-            <button
-              type="button"
-              className="text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-              onClick={() => setVisible(!visible)}
-              disabled={disabled}
-              aria-label={visible ? 'Hide password' : 'Show password'}
-              tabIndex={-1}
-              data-test-id="password-field-toggle"
-            >
-              {visible ? <EyeOffIcon size={config.iconSize} /> : <EyeIcon size={config.iconSize} />}
-            </button>
+            <Flex gap={2}>
+              {showClear && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  disabled={disabled}
+                  className="text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                  aria-label="Clear"
+                  tabIndex={-1}
+                  data-test-id="password-field-clear-button"
+                >
+                  <XIcon size={config.iconSize} />
+                </button>
+              )}
+              <button
+                type="button"
+                className="text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                onClick={() => setVisible(!visible)}
+                disabled={disabled}
+                aria-label={visible ? 'Hide password' : 'Show password'}
+                tabIndex={-1}
+                data-test-id="password-field-toggle"
+              >
+                {visible ? (
+                  <EyeOffIcon size={config.iconSize} />
+                ) : (
+                  <EyeIcon size={config.iconSize} />
+                )}
+              </button>
+            </Flex>
           }
           className={className}
           data-test-id="password-field-input"

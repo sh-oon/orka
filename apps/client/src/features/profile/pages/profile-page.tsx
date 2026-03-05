@@ -1,6 +1,7 @@
 import { Flex, Text } from '@a2a/ui';
 import { Bell, CreditCard, HelpCircle, LogOut, Settings, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { PageLayout } from '@/shared/ui/page-layout';
 import { useAuthStore } from '@/stores/auth';
 import { ProfileMenuItem } from '../components/profile-menu-item';
 
@@ -18,10 +19,7 @@ export function ProfilePage() {
   };
 
   return (
-    <div
-      className="px-6"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
-    >
+    <PageLayout>
       {/* Profile header */}
       <Flex
         align="center"
@@ -121,6 +119,6 @@ export function ProfilePage() {
       >
         A2A Platform v0.0.1
       </Text>
-    </div>
+    </PageLayout>
   );
 }

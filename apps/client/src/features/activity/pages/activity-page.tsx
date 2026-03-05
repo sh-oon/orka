@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { EmptyState, Text } from '@a2a/ui';
 import { Clock } from 'lucide-react';
 import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageLayout } from '@/shared/ui/page-layout';
 import { PageLoading } from '@/shared/ui/page-loading';
 import { TaskListItem } from '../components/task-list-item';
 
@@ -50,10 +51,7 @@ function ActivityContent() {
 
 export function ActivityPage() {
   return (
-    <div
-      className="px-6"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
-    >
+    <PageLayout>
       <Text
         as="h1"
         typography="title-lg-bold"
@@ -68,6 +66,6 @@ export function ActivityPage() {
           <ActivityContent />
         </Suspense>
       </ErrorBoundary>
-    </div>
+    </PageLayout>
   );
 }

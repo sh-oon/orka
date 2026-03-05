@@ -3,6 +3,7 @@ import { EmptyState, Grid, Input, Text } from '@a2a/ui';
 import { Search } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { usePublicAgents } from '@/queries';
+import { PageLayout } from '@/shared/ui/page-layout';
 import { AgentStoreCard } from '../components/agent-store-card';
 
 export function StorePage() {
@@ -16,10 +17,7 @@ export function StorePage() {
   );
 
   return (
-    <div
-      className="px-6"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
-    >
+    <PageLayout>
       <Text
         as="h1"
         typography="title-lg-bold"
@@ -79,6 +77,6 @@ export function StorePage() {
           </AnimatePresence>
         </Grid>
       )}
-    </div>
+    </PageLayout>
   );
 }

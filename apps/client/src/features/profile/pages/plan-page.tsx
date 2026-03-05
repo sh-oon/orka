@@ -2,6 +2,7 @@ import { Flex, Spinner, Text } from '@a2a/ui';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMyUsage } from '@/queries';
+import { PageLayout } from '@/shared/ui/page-layout';
 
 function UsageBar({ label, value, max }: { label: string; value: number; max: number }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
@@ -41,10 +42,7 @@ export function PlanPage() {
   const { data: usage, isLoading } = useMyUsage();
 
   return (
-    <div
-      className="px-6"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
-    >
+    <PageLayout>
       {/* Header */}
       <Flex
         align="center"
@@ -137,6 +135,6 @@ export function PlanPage() {
           )}
         </div>
       )}
-    </div>
+    </PageLayout>
   );
 }

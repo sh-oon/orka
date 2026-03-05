@@ -1,13 +1,11 @@
 import { Text } from '@a2a/ui';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PageLayout } from '@/shared/ui/page-layout';
 
 export function SettingsPage() {
   return (
-    <div
-      className="px-6"
-      style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
-    >
+    <PageLayout>
       <div className="mb-6 flex items-center gap-3">
         <Link
           to="/profile"
@@ -32,6 +30,6 @@ export function SettingsPage() {
           설정 화면은 준비 중입니다.
         </Text>
       </div>
-    </div>
+    </PageLayout>
   );
 }

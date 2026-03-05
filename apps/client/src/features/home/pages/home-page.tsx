@@ -86,7 +86,7 @@ export function HomePage() {
       <motion.header
         variants={fadeUp}
         className="shrink-0 bg-white px-6 pb-6 dark:bg-gray-950"
-        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 3rem)' }}
+        style={{ paddingTop: 'max(var(--sat), 3rem)' }}
       >
         <Flex
           align="start"

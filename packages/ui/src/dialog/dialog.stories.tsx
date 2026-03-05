@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { OverlayProvider } from 'overlay-kit';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../button';
 import { Input } from '../input';
 import { Text } from '../text';
@@ -71,6 +71,20 @@ export const Default: Story = {
         </Dialog>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const openButton = canvas.getByRole('button', { name: 'Open Dialog' });
+    await userEvent.click(openButton);
+    const body = document.body;
+    await waitFor(() => {
+      expect(within(body).getByText('Default Dialog')).toBeInTheDocument();
+    });
+    const closeButton = within(body).getByRole('button', { name: 'Close' });
+    await userEvent.click(closeButton);
+    await waitFor(() => {
+      expect(within(body).queryByText('Default Dialog')).not.toBeInTheDocument();
+    });
   },
 };
 

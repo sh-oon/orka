@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { AutoComplete } from './auto-complete';
 
 const fruitOptions = [
@@ -34,6 +35,16 @@ export const Default: Story = {
   args: {
     options: fruitOptions,
     placeholder: 'Search fruits...',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox');
+    await userEvent.type(input, 'ap');
+    await waitFor(() => {
+      expect(canvas.getByRole('listbox')).toBeInTheDocument();
+    });
+    const options = canvas.getAllByRole('option');
+    await expect(options.length).toBeGreaterThan(0);
   },
 };
 

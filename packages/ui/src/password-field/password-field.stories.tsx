@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { PasswordField } from './password-field';
 
 const meta = {
@@ -27,6 +28,16 @@ export const Default: Story = {
   args: {
     label: 'Password',
     placeholder: 'Enter password',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector('input') as HTMLInputElement;
+    await userEvent.type(input, 'secret123');
+    await expect(input).toHaveValue('secret123');
+    await expect(input).toHaveAttribute('type', 'password');
+    const toggleButton = canvas.getByRole('button', { name: 'Show password' });
+    await userEvent.click(toggleButton);
+    await expect(input).toHaveAttribute('type', 'text');
   },
 };
 

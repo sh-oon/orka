@@ -1,0 +1,320 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Components" />
+
+# Components
+
+컴포넌트 API 레퍼런스입니다. 각 컴포넌트의 상세 예시는 사이드바에서 해당 컴포넌트 스토리를 참고하세요.
+
+## Action
+
+### Button
+
+범용 버튼 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'destructive' | 'outline' | 'ghost'</code></td><td><code>'primary'</code></td><td>버튼 스타일</td></tr>
+    <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>버튼 크기</td></tr>
+    <tr><td><code>rounded</code></td><td><code>'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full'</code></td><td><code>'xl'</code></td><td>모서리 둥글기</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`<Button variant="primary" size="md">확인</Button>
+<Button variant="outline" size="sm">취소</Button>
+<Button variant="destructive">삭제</Button>
+<Button variant="ghost" size="sm">더보기</Button>`}
+/>
+
+### Chip
+
+선택 가능한 칩 컴포넌트입니다. 필터나 카테고리 선택에 사용합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>size</code></td><td><code>'sm' | 'md'</code></td><td><code>'md'</code></td><td>칩 크기</td></tr>
+    <tr><td><code>selected</code></td><td><code>boolean</code></td><td><code>false</code></td><td>선택 상태</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`<Chip selected={true}>전체</Chip>
+<Chip>카테고리 A</Chip>
+<Chip>카테고리 B</Chip>`}
+/>
+
+---
+
+## Layout
+
+### Flex
+
+Flexbox 레이아웃을 선언적으로 구성합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>as</code></td><td><code>React.ElementType</code></td><td><code>'div'</code></td><td>렌더링할 HTML 태그</td></tr>
+    <tr><td><code>direction</code></td><td><code>'row' | 'column' | 'row-reverse' | 'column-reverse'</code></td><td><code>'row'</code></td><td>방향</td></tr>
+    <tr><td><code>align</code></td><td><code>'start' | 'center' | 'end' | 'stretch' | 'baseline'</code></td><td>—</td><td>align-items</td></tr>
+    <tr><td><code>justify</code></td><td><code>'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'</code></td><td>—</td><td>justify-content</td></tr>
+    <tr><td><code>wrap</code></td><td><code>'nowrap' | 'wrap' | 'wrap-reverse'</code></td><td>—</td><td>flex-wrap</td></tr>
+    <tr><td><code>gap</code></td><td><code>0 | 1 | 2 | 3 | 4 | 6 | 8</code></td><td>—</td><td>아이템 간격</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`<Flex direction="column" gap={4}>
+  <Flex align="center" justify="between">
+    <Text typography="title-md-bold">Title</Text>
+    <Badge variant="success">Active</Badge>
+  </Flex>
+  <Text typography="body-sm-regular" className="text-muted-foreground">
+    Description text
+  </Text>
+</Flex>`}
+/>
+
+---
+
+## Form
+
+### Input
+
+텍스트 입력 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'default' | 'filled'</code></td><td><code>'default'</code></td><td>입력 스타일</td></tr>
+    <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>크기</td></tr>
+    <tr><td><code>state</code></td><td><code>'default' | 'error' | 'success' | 'warning'</code></td><td><code>'default'</code></td><td>상태</td></tr>
+    <tr><td><code>startAdornment</code></td><td><code>ReactNode</code></td><td>—</td><td>왼쪽 장식 요소</td></tr>
+    <tr><td><code>endAdornment</code></td><td><code>ReactNode</code></td><td>—</td><td>오른쪽 장식 요소</td></tr>
+    <tr><td><code>floatingLabel</code></td><td><code>string</code></td><td>—</td><td>플로팅 라벨 텍스트</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`// 기본 입력
+<Input placeholder="이메일을 입력하세요" />
+
+// Filled 스타일
+<Input variant="filled" placeholder="검색어 입력..." />
+
+// 에러 상태
+<Input variant="filled" state="error" placeholder="필수 입력" />
+
+// 플로팅 라벨
+<Input
+  variant="filled"
+  floatingLabel="이메일"
+  floatingLabelId="email-input"
+/>
+
+// Adornment
+<Input
+  startAdornment={<SearchIcon size={16} />}
+  placeholder="검색..."
+/>`}
+/>
+
+### Select
+
+드롭다운 선택 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'default' | 'filled'</code></td><td><code>'default'</code></td><td>스타일</td></tr>
+    <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>크기</td></tr>
+    <tr><td><code>state</code></td><td><code>'default' | 'error' | 'success' | 'warning'</code></td><td><code>'default'</code></td><td>상태</td></tr>
+  </tbody>
+</table>
+
+---
+
+## Data Display
+
+### Badge
+
+상태를 나타내는 뱃지 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'outline'</code></td><td><code>'default'</code></td><td>스타일</td></tr>
+    <tr><td><code>rounded</code></td><td><code>'none' | 'sm' | 'md' | 'lg' | 'full'</code></td><td><code>'full'</code></td><td>모서리 둥글기</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`<Badge variant="success">완료</Badge>
+<Badge variant="warning">진행중</Badge>
+<Badge variant="destructive">실패</Badge>
+<Badge variant="outline">Draft</Badge>`}
+/>
+
+---
+
+## Feedback
+
+### Dialog
+
+모달 다이얼로그 컴포넌트입니다. 선언적 사용과 overlay-kit을 통한 명령형 호출을 모두 지원합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>isOpen</code></td><td><code>boolean</code></td><td>—</td><td>열림 상태</td></tr>
+    <tr><td><code>onClose</code></td><td><code>() =&gt; void</code></td><td>—</td><td>닫기 콜백</td></tr>
+    <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td>다이얼로그 크기</td></tr>
+  </tbody>
+</table>
+
+**Compound Components:** `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`
+
+<Source
+  language="tsx"
+  code={`// 선언적 사용
+<Dialog isOpen={isOpen} onClose={() => setIsOpen(false)} size="md">
+  <DialogHeader>
+    <DialogTitle>제목</DialogTitle>
+    <DialogDescription>설명 텍스트</DialogDescription>
+  </DialogHeader>
+  <div className="py-4">본문 내용</div>
+  <DialogFooter>
+    <Button variant="outline" size="sm" onClick={close}>취소</Button>
+    <Button size="sm" onClick={confirm}>확인</Button>
+  </DialogFooter>
+</Dialog>
+
+// overlay-kit 명령형 호출
+openDialog({
+  title: '삭제 확인',
+  description: '정말 삭제하시겠습니까?',
+  size: 'sm',
+  content: (close) => (
+    <DialogFooter>
+      <Button variant="outline" size="sm" onClick={close}>취소</Button>
+      <Button variant="destructive" size="sm" onClick={close}>삭제</Button>
+    </DialogFooter>
+  ),
+});`}
+/>
+
+### Alert
+
+인라인 알림 배너 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'default' | 'success' | 'warning' | 'error' | 'info'</code></td><td><code>'default'</code></td><td>알림 유형</td></tr>
+  </tbody>
+</table>
+
+### Toast
+
+토스트 알림입니다. `sonner` 기반으로 구현되어 있으며 `toast()` 함수로 호출합니다.
+
+<Source
+  language="tsx"
+  code={`import { toast } from '@a2a/ui';
+
+toast.success('저장되었습니다');
+toast.error('오류가 발생했습니다');`}
+/>
+
+### EmptyState
+
+데이터가 없을 때 표시하는 빈 상태 컴포넌트입니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>—</td><td>아이콘 영역</td></tr>
+    <tr><td><code>title</code></td><td><code>string</code></td><td>—</td><td>제목</td></tr>
+    <tr><td><code>description</code></td><td><code>string</code></td><td>—</td><td>설명</td></tr>
+  </tbody>
+</table>
+
+<Source
+  language="tsx"
+  code={`<EmptyState
+  icon={<Clock size={32} className="text-muted-foreground" />}
+  title="활동 내역이 없습니다"
+  description="에이전트에게 작업을 요청해보세요"
+/>`}
+/>

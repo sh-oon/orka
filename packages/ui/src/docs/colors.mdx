@@ -1,0 +1,123 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundation/Colors" />
+
+# Colors
+
+A2A 디자인 시스템의 색상 체계는 **Primitive Colors**와 **Semantic Colors** 두 단계로 구성됩니다.
+
+## Primitive Colors
+
+기본 색상 스케일입니다. 50~950까지 11단계로 정의됩니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Scale</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Gray</strong></td><td>텍스트, 배경, 보더 등 범용</td></tr>
+    <tr><td><strong>Blue</strong></td><td>정보, 링크</td></tr>
+    <tr><td><strong>Destructive</strong></td><td>오류, 삭제</td></tr>
+    <tr><td><strong>Success</strong></td><td>성공, 완료</td></tr>
+    <tr><td><strong>Warning</strong></td><td>경고, 주의</td></tr>
+  </tbody>
+</table>
+
+> 시각적 색상 스케일은 **Foundation > Design Tokens > Color Scales** 스토리에서 확인할 수 있습니다.
+
+## Semantic Colors
+
+용도에 따라 명명된 토큰입니다. 라이트/다크 모드에서 자동으로 값이 전환됩니다.
+
+### Global
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Tailwind Class</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--background</code></td><td><code>bg-background</code></td><td>페이지 배경</td></tr>
+    <tr><td><code>--foreground</code></td><td><code>text-foreground</code></td><td>기본 텍스트</td></tr>
+    <tr><td><code>--surface</code></td><td><code>bg-surface</code></td><td>카드, 다이얼로그 배경</td></tr>
+    <tr><td><code>--primary</code></td><td><code>bg-primary</code></td><td>주요 강조색</td></tr>
+    <tr><td><code>--primary-foreground</code></td><td><code>text-primary-foreground</code></td><td>주요 강조색 위 텍스트</td></tr>
+    <tr><td><code>--muted</code></td><td><code>bg-muted</code></td><td>비활성 배경</td></tr>
+    <tr><td><code>--muted-foreground</code></td><td><code>text-muted-foreground</code></td><td>보조 텍스트</td></tr>
+    <tr><td><code>--border</code></td><td><code>border-border</code></td><td>기본 보더</td></tr>
+    <tr><td><code>--ring</code></td><td><code>ring-ring</code></td><td>포커스 링</td></tr>
+    <tr><td><code>--destructive</code></td><td><code>text-destructive</code></td><td>오류/삭제 텍스트</td></tr>
+  </tbody>
+</table>
+
+### Component Tokens
+
+각 컴포넌트는 전용 시맨틱 토큰을 가집니다.
+
+**Button**
+<Source
+  language="css"
+  dark
+  code={`/* primary, secondary, destructive, outline, ghost 각각 전용 토큰 */
+--button-primary
+--button-primary-foreground
+--button-primary-hover
+--button-primary-pressed
+--button-primary-disabled`}
+/>
+
+**Input**
+<Source
+  language="css"
+  dark
+  code={`--input-filled-bg
+--input-filled-bg-hover
+--input-filled-bg-focus
+--input-border-focus
+--input-border-error
+--input-border-success
+--input-border-warning`}
+/>
+
+**Badge**
+<Source
+  language="css"
+  dark
+  code={`--badge-default / --badge-default-foreground
+--badge-destructive / --badge-destructive-foreground
+--badge-success / --badge-success-foreground
+--badge-warning / --badge-warning-foreground
+--badge-outline-border / --badge-outline-foreground`}
+/>
+
+**Form Controls**
+<Source
+  language="css"
+  dark
+  code={`--control-checked
+--control-border
+--control-border-hover
+--control-unchecked`}
+/>
+
+## Usage
+
+Tailwind CSS 클래스로 시맨틱 색상을 사용합니다. 하드코딩된 색상값 대신 항상 시맨틱 토큰을 사용하세요.
+
+<Source
+  language="tsx"
+  code={`// Good
+<div className="bg-background text-foreground border-border" />
+<div className="bg-surface" /> {/* 카드, 다이얼로그 */}
+<p className="text-muted-foreground" />
+
+// Bad - 하드코딩 금지
+<div className="bg-white text-gray-900 border-gray-200" />
+<div className="bg-gray-100 dark:bg-gray-800" />`}
+/>

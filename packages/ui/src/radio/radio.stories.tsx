@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { RadioGroup, RadioItem } from './radio';
 
 const meta = {
@@ -29,6 +30,13 @@ export const Default: Story = {
       </>
     ),
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const radios = canvas.getAllByRole('radio');
+    await userEvent.click(radios[1]);
+    await expect(radios[1]).toBeChecked();
+    await expect(radios[0]).not.toBeChecked();
+  },
 };
 
 export const WithDefaultValue: Story = {
@@ -50,6 +58,11 @@ export const WithDefaultValue: Story = {
         />
       </>
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const radios = canvas.getAllByRole('radio');
+    await expect(radios[1]).toBeChecked();
   },
 };
 

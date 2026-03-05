@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { TabContent, TabList, Tabs, TabTrigger } from './tabs';
 
 const meta = {
@@ -38,6 +39,17 @@ export const Default: Story = {
         </TabContent>
       </>
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText('Manage your account settings and preferences.')
+    ).toBeInTheDocument();
+    const passwordTab = canvas.getByRole('tab', { name: 'Password' });
+    await userEvent.click(passwordTab);
+    await expect(
+      canvas.getByText('Change your password and security settings.')
+    ).toBeInTheDocument();
   },
 };
 
@@ -101,5 +113,12 @@ export const DisabledTab: Story = {
         </TabContent>
       </>
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('General settings content.')).toBeInTheDocument();
+    const billingTab = canvas.getByRole('tab', { name: 'Billing' });
+    await userEvent.click(billingTab);
+    await expect(canvas.getByText('General settings content.')).toBeInTheDocument();
   },
 };

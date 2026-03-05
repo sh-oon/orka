@@ -1,0 +1,106 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Introduction" />
+
+# A2A Design System
+
+A2A 플랫폼을 위한 공용 디자인 시스템입니다. `@a2a/ui` 패키지로 제공되며, 모든 앱에서 일관된 UI를 구현할 수 있도록 지원합니다.
+
+## Architecture
+
+디자인 시스템은 세 개의 패키지로 구성됩니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>패키지</th>
+      <th>역할</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>@a2a/lib</code></td>
+      <td>디자인 토큰 (색상, 타이포그래피, 스페이싱)</td>
+    </tr>
+    <tr>
+      <td><code>@a2a/shared</code></td>
+      <td>유틸리티 (<code>cn</code>, <code>cva</code>)</td>
+    </tr>
+    <tr>
+      <td><code>@a2a/ui</code></td>
+      <td>React 컴포넌트 라이브러리</td>
+    </tr>
+  </tbody>
+</table>
+
+## Component Categories
+
+### Foundation
+디자인 토큰 — 색상 스케일, 시맨틱 컬러, 타이포그래피, 스페이싱, 라운딩, 그림자를 정의합니다.
+
+### Typography
+`Text` 컴포넌트를 통해 일관된 타이포그래피를 적용합니다.
+`title`, `body`, `label` 세 가지 스케일과 `bold`, `semibold`, `medium`, `regular` 네 가지 웨이트를 조합합니다.
+
+### Layout
+레이아웃을 구성하는 유틸리티 컴포넌트입니다.
+
+- **Flex** — Flexbox 레이아웃
+- **Grid** — CSS Grid 레이아웃
+- **Space** — 간격 유틸리티
+- **Divider** — 구분선
+
+### Action
+사용자 인터랙션을 처리하는 컴포넌트입니다.
+
+- **Button** — 버튼 (primary, secondary, destructive, outline, ghost)
+- **Chip** — 필터/태그 선택
+- **Tabs** — 탭 네비게이션
+
+### Form
+폼 입력 컴포넌트입니다.
+
+- **Input** — 텍스트 입력 (default, filled 스타일, floating label 지원)
+- **TextField** — 레이블 포함 텍스트 필드
+- **PasswordField** — 비밀번호 입력
+- **Textarea** — 여러 줄 텍스트 입력
+- **Select** — 드롭다운 선택
+- **Checkbox** — 체크박스
+- **Radio** — 라디오 버튼
+- **Switch** — 토글 스위치
+- **DatePicker** — 날짜 선택
+- **AutoComplete** — 자동 완성 입력
+
+### Data Display
+정보를 표시하는 컴포넌트입니다.
+
+- **Badge** — 상태 뱃지
+- **Tag** — 태그/라벨
+- **Accordion** — 접기/펼치기
+- **Breadcrumb** — 경로 네비게이션
+
+### Feedback
+사용자에게 피드백을 제공하는 컴포넌트입니다.
+
+- **Dialog** — 모달 다이얼로그
+- **BottomSheet** — 바텀 시트
+- **Toast** — 토스트 알림
+- **Alert** — 알림 배너
+- **Tooltip** — 툴팁
+- **Spinner** — 로딩 스피너
+- **Progress** — 진행률 바
+- **Skeleton** — 스켈레톤 로딩
+- **EmptyState** — 빈 상태 표시
+
+### Navigation
+내비게이션 컴포넌트입니다.
+
+- **DropdownMenu** — 드롭다운 메뉴
+- **Pagination** — 페이지네이션
+
+## Tech Stack
+
+- **React 19** — 함수형 컴포넌트, hooks
+- **Tailwind CSS 4** — 유틸리티 기반 스타일링, 다크 모드 지원
+- **CVA (Class Variance Authority)** — 컴포넌트 variant 관리
+- **overlay-kit** — Dialog, BottomSheet 명령형 호출

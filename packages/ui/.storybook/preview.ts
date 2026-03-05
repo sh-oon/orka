@@ -1,5 +1,6 @@
 import { withThemeByClassName } from '@storybook/addon-themes';
 import type { Preview } from '@storybook/react';
+import { INITIAL_VIEWPORTS } from 'storybook/viewport';
 import './preview.css';
 
 const preview: Preview = {
@@ -14,6 +15,9 @@ const preview: Preview = {
   ],
   parameters: {
     backgrounds: { disable: true },
+    viewport: {
+      options: INITIAL_VIEWPORTS,
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

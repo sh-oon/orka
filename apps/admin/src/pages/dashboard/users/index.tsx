@@ -2,7 +2,6 @@ import { Suspense, useState } from 'react';
 import {
   Badge,
   Button,
-  Progress,
   SelectContent,
   SelectGroup,
   SelectItem,
@@ -25,7 +24,7 @@ function PlanSelector({ userId, currentPlanId }: { userId: string; currentPlanId
     <SelectGroup
       value={currentPlanId ?? ''}
       onValueChange={handleChange}
-      selectSize="sm"
+      size="sm"
       disabled={changeUserPlan.isPending}
     >
       <SelectTrigger

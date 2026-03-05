@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import {
   SelectContent,
   SelectGroup,
@@ -13,7 +14,7 @@ const meta = {
   component: SelectGroup,
   tags: ['autodocs'],
   argTypes: {
-    selectSize: {
+    size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],
     },
@@ -50,6 +51,16 @@ export const WithPlaceholder: Story = {
         </SelectContent>
       </>
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('combobox');
+    await userEvent.click(trigger);
+    const listbox = canvas.getByRole('listbox');
+    await expect(listbox).toBeInTheDocument();
+    const options = within(listbox).getAllByRole('option');
+    await userEvent.click(options[1]);
+    await expect(trigger).toHaveTextContent('Banana');
   },
 };
 
@@ -129,7 +140,7 @@ export const Sizes: Story = {
       <div>
         <p className="label-sm-medium text-foreground mb-2">Small</p>
         <SelectGroup defaultValue="apple">
-          <SelectTrigger selectSize="sm" />
+          <SelectTrigger size="sm" />
           <SelectContent>
             <SelectItem value="apple">Apple</SelectItem>
             <SelectItem value="banana">Banana</SelectItem>
@@ -140,7 +151,7 @@ export const Sizes: Story = {
       <div>
         <p className="label-sm-medium text-foreground mb-2">Medium (default)</p>
         <SelectGroup defaultValue="banana">
-          <SelectTrigger selectSize="md" />
+          <SelectTrigger size="md" />
           <SelectContent>
             <SelectItem value="apple">Apple</SelectItem>
             <SelectItem value="banana">Banana</SelectItem>
@@ -151,7 +162,7 @@ export const Sizes: Story = {
       <div>
         <p className="label-sm-medium text-foreground mb-2">Large</p>
         <SelectGroup defaultValue="cherry">
-          <SelectTrigger selectSize="lg" />
+          <SelectTrigger size="lg" />
           <SelectContent>
             <SelectItem value="apple">Apple</SelectItem>
             <SelectItem value="banana">Banana</SelectItem>

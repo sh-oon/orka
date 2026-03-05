@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import { Switch } from './switch';
 
 const meta = {
@@ -14,7 +14,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const switchEl = canvas.getByRole('switch');
+    await expect(switchEl).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(switchEl);
+    await expect(switchEl).toHaveAttribute('aria-checked', 'true');
+    await expect(args.onCheckedChange).toHaveBeenCalledWith(true);
+  },
+};
 
 export const Checked: Story = {
   args: {
@@ -39,6 +48,13 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     label: 'Disabled',
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const switchEl = canvas.getByRole('switch');
+    await expect(switchEl).toBeDisabled();
+    await userEvent.click(switchEl);
+    await expect(args.onCheckedChange).not.toHaveBeenCalled();
   },
 };
 

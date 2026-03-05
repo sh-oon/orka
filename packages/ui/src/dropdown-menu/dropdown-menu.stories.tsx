@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../button';
 import {
   DropdownMenu,
@@ -43,6 +44,17 @@ export const Default: Story = {
       </DropdownMenu>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Open Menu' });
+    await userEvent.click(trigger);
+    const body = within(document.body);
+    await waitFor(() => {
+      expect(body.getByRole('menu')).toBeInTheDocument();
+    });
+    const items = body.getAllByRole('menuitem');
+    await expect(items).toHaveLength(3);
+  },
 };
 
 // ---------------------------------------------------------------------------

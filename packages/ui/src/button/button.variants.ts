@@ -2,7 +2,7 @@ import { cva, type VariantProps } from '@a2a/shared';
 
 export const buttonVariants = cva(
   [
-    'inline-flex items-center justify-center gap-2',
+    'inline-flex items-center justify-center gap-2 cursor-pointer',
     'whitespace-nowrap',
     'transition-all duration-200',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { SearchIcon } from '../icons';
 import { TextField } from './text-field';
 
@@ -25,6 +26,13 @@ export const Default: Story = {
   args: {
     label: 'Email',
     placeholder: 'Enter your email',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox');
+    await userEvent.click(input);
+    await userEvent.type(input, 'test@example.com');
+    await expect(input).toHaveValue('test@example.com');
   },
 };
 
@@ -65,6 +73,11 @@ export const WithError: Story = {
     placeholder: 'Enter email',
     defaultValue: 'invalid',
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const errorText = canvas.getByText('Invalid email address');
+    await expect(errorText).toBeInTheDocument();
+  },
 };
 
 export const WithStartIcon: Story = {
@@ -80,6 +93,14 @@ export const Clearable: Story = {
     label: 'Name',
     clearable: true,
     defaultValue: 'John Doe',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox');
+    await expect(input).toHaveValue('John Doe');
+    const clearButton = canvas.getByRole('button', { name: 'Clear' });
+    await userEvent.click(clearButton);
+    await expect(input).toHaveValue('');
   },
 };
 

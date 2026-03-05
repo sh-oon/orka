@@ -1,0 +1,117 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+<Meta title="Overview/Getting Started" />
+
+# Getting Started
+
+## Installation
+
+`@a2a/ui`는 모노레포 내부 패키지입니다. `package.json`에 워크스페이스 의존성을 추가합니다.
+
+<Source
+  language="json"
+  code={`{
+    "dependencies": {
+      "@a2a/ui": "workspace:*",
+      "@a2a/lib": "workspace:*"
+    }
+}`}
+/>
+
+## CSS Setup
+
+루트 CSS 파일에서 디자인 토큰과 타이포그래피를 임포트합니다.
+
+<Source
+  language="css"
+  code={`@import 'tailwindcss';
+@import '@a2a/lib/tokens.css';
+@import '@a2a/lib/semantic.css';
+@import '@a2a/lib/typography.css';`}
+/>
+
+## Usage
+
+컴포넌트를 `@a2a/ui`에서 직접 임포트하여 사용합니다.
+
+<Source
+  language="tsx"
+  code={`import { Button, Text, Flex, Badge } from '@a2a/ui';
+
+function Example() {
+    return (
+      <Flex direction="column" gap={4}>
+        <Text as="h1" typography="title-lg-bold">
+          Hello, A2A
+        </Text>
+        <Flex align="center" gap={2}>
+          <Badge variant="success">Active</Badge>
+          <Text typography="body-sm-regular" className="text-muted-foreground">
+            Agent is running
+          </Text>
+        </Flex>
+        <Button variant="primary" size="md">
+          Get Started
+        </Button>
+      </Flex>
+    );
+}`}
+/>
+
+## Dark Mode
+
+`dark` 클래스를 루트 요소에 추가하면 모든 시맨틱 토큰이 자동으로 다크 모드 값으로 전환됩니다.
+
+<Source
+  language="html"
+  code={`<html class="dark">
+  <!-- 모든 시맨틱 토큰이 다크 모드 값으로 전환 -->
+</html>`}
+/>
+
+## Conventions
+
+### Import Pattern
+
+타입만 필요한 경우 `import type`을 사용합니다.
+
+<Source
+  language="tsx"
+  code={`import { Button } from '@a2a/ui';
+import type { ButtonProps } from '@a2a/ui';`}
+/>
+
+### Semantic HTML
+
+시맨틱 HTML과 접근성을 위해 `as` prop과 `data-test-id` 속성을 활용합니다.
+
+<Source
+  language="tsx"
+  code={`<Text as="h2" typography="title-md-bold">
+  Section Title
+</Text>
+
+<Flex as="nav" align="center" gap={2}>
+  <Button data-test-id="nav-submit">Submit</Button>
+</Flex>`}
+/>
+
+### Variant Pattern
+
+컴포넌트 variant는 CVA(Class Variance Authority)로 관리됩니다.
+`variant`, `size`, `state` 등의 prop으로 스타일을 제어합니다.
+
+<Source
+  language="tsx"
+  code={`// Button variants
+<Button variant="primary" size="md" rounded="xl">Primary</Button>
+<Button variant="secondary" size="sm">Secondary</Button>
+<Button variant="destructive" size="lg">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">More</Button>
+
+// Input states
+<Input variant="filled" size="md" state="default" />
+<Input variant="filled" size="md" state="error" />
+<Input variant="filled" size="md" state="success" />`}
+/>

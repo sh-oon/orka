@@ -1,0 +1,175 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundation/Typography" />
+
+# Typography
+
+A2A 디자인 시스템의 타이포그래피는 `Text` 컴포넌트와 Tailwind 유틸리티 클래스로 관리됩니다.
+
+## Font Families
+
+<table>
+  <thead>
+    <tr>
+      <th>Token</th>
+      <th>Font</th>
+      <th>용도</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--font-sans</code></td><td>Pretendard Variable</td><td>본문, UI 전반</td></tr>
+    <tr><td><code>--font-mono</code></td><td>JetBrains Mono</td><td>코드, 기술적 수치</td></tr>
+  </tbody>
+</table>
+
+## Typography Scale
+
+`category-size-weight` 형식의 유틸리티 클래스를 사용합니다. (예: `title-lg-bold`, `body-sm-regular`)
+
+### Title
+
+큰 제목과 헤딩에 사용합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>Font Size</th>
+      <th>Line Height</th>
+      <th>Letter Spacing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>title-2xl-[weight]</code></td><td>2.25rem (36px)</td><td>2.75rem (44px)</td><td>-0.025em</td></tr>
+    <tr><td><code>title-xl-[weight]</code></td><td>1.875rem (30px)</td><td>2.25rem (36px)</td><td>-0.025em</td></tr>
+    <tr><td><code>title-lg-[weight]</code></td><td>1.5rem (24px)</td><td>2rem (32px)</td><td>-0.02em</td></tr>
+    <tr><td><code>title-md-[weight]</code></td><td>1.25rem (20px)</td><td>1.75rem (28px)</td><td>-0.01em</td></tr>
+    <tr><td><code>title-sm-[weight]</code></td><td>1.125rem (18px)</td><td>1.5rem (24px)</td><td>—</td></tr>
+    <tr><td><code>title-xs-[weight]</code></td><td>1rem (16px)</td><td>1.5rem (24px)</td><td>—</td></tr>
+  </tbody>
+</table>
+
+### Body
+
+본문 텍스트에 사용합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>Font Size</th>
+      <th>Line Height</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>body-lg-[weight]</code></td><td>1.125rem (18px)</td><td>1.75rem (28px)</td></tr>
+    <tr><td><code>body-md-[weight]</code></td><td>1rem (16px)</td><td>1.5rem (24px)</td></tr>
+    <tr><td><code>body-sm-[weight]</code></td><td>0.875rem (14px)</td><td>1.25rem (20px)</td></tr>
+    <tr><td><code>body-xs-[weight]</code></td><td>0.75rem (12px)</td><td>1rem (16px)</td></tr>
+  </tbody>
+</table>
+
+### Label
+
+폼 라벨, 버튼 텍스트 등 짧은 UI 텍스트에 사용합니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>Font Size</th>
+      <th>Line Height</th>
+      <th>Letter Spacing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>label-lg-[weight]</code></td><td>1rem (16px)</td><td>1.25rem (20px)</td><td>—</td></tr>
+    <tr><td><code>label-md-[weight]</code></td><td>0.875rem (14px)</td><td>1rem (16px)</td><td>—</td></tr>
+    <tr><td><code>label-sm-[weight]</code></td><td>0.75rem (12px)</td><td>1rem (16px)</td><td>0.01em</td></tr>
+  </tbody>
+</table>
+
+### Weights
+
+각 카테고리-사이즈 조합에 네 가지 웨이트를 적용할 수 있습니다.
+
+<table>
+  <thead>
+    <tr>
+      <th>Suffix</th>
+      <th>Font Weight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>-bold</code></td><td>700</td></tr>
+    <tr><td><code>-semibold</code></td><td>600</td></tr>
+    <tr><td><code>-medium</code></td><td>500</td></tr>
+    <tr><td><code>-regular</code></td><td>400</td></tr>
+  </tbody>
+</table>
+
+## Text Component
+
+`Text` 컴포넌트는 타이포그래피를 선언적으로 적용하는 래퍼입니다.
+
+### Props
+
+<table>
+  <thead>
+    <tr>
+      <th>Prop</th>
+      <th>Type</th>
+      <th>Default</th>
+      <th>설명</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>as</code></td><td><code>React.ElementType</code></td><td><code>'p'</code></td><td>렌더링할 HTML 태그</td></tr>
+    <tr><td><code>typography</code></td><td><code>Typography</code></td><td><code>'body-md-regular'</code></td><td>타이포그래피 스타일</td></tr>
+    <tr><td><code>lineLimit</code></td><td><code>number</code></td><td>—</td><td>최대 줄 수 (초과 시 말줄임)</td></tr>
+    <tr><td><code>align</code></td><td><code>'left' | 'center' | 'right'</code></td><td>—</td><td>텍스트 정렬</td></tr>
+  </tbody>
+</table>
+
+### Examples
+
+<Source
+  language="tsx"
+  code={`// 페이지 타이틀
+<Text as="h1" typography="title-lg-bold">
+  에이전트 스토어
+</Text>
+
+// 본문
+<Text typography="body-md-regular">
+  다양한 AI 에이전트를 탐색하고 활용해보세요.
+</Text>
+
+// 보조 텍스트
+<Text typography="body-sm-regular" className="text-muted-foreground">
+  최근 업데이트: 2024.03.01
+</Text>
+
+// 라벨
+<Text as="label" typography="label-md-medium">
+  이메일 주소
+</Text>
+
+// 줄 제한
+<Text typography="body-sm-regular" lineLimit={2}>
+  이 텍스트는 최대 2줄까지만 표시되며, 초과되는 내용은 말줄임 처리됩니다.
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+</Text>
+
+// 정렬
+<Text typography="body-md-regular" align="center">
+  중앙 정렬 텍스트
+</Text>`}
+/>
+
+## Guidelines
+
+- 원시 HTML 태그(`<p>`, `<h1>`, `<span>`) 대신 `Text` 컴포넌트를 사용하세요.
+- `as` prop으로 시맨틱 HTML 태그를 지정하세요.
+- 하드코딩된 `font-size`, `font-weight` 대신 `typography` prop을 사용하세요.
+- 색상은 `className`을 통해 시맨틱 토큰으로 적용하세요 (예: `text-muted-foreground`).

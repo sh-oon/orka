@@ -5,7 +5,7 @@ import { cn } from '@a2a/shared';
 import gsap from 'gsap';
 import { Text } from '../text';
 import type { SelectTriggerVariants } from './select.variants';
-import { selectSizeConfig, selectTriggerVariants } from './select.variants';
+import { selectTriggerVariants, sizeConfig } from './select.variants';
 
 /* ---------------------------------- Types --------------------------------- */
 
@@ -14,7 +14,7 @@ export interface SelectGroupProps {
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   disabled?: boolean;
-  selectSize?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   children: React.ReactNode;
   className?: string;
 }
@@ -55,7 +55,7 @@ interface SelectContextValue {
   disabled: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
-  selectSize: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg';
   triggerId: string;
   contentId: string;
   highlightedIndex: number;
@@ -83,7 +83,7 @@ export function SelectGroup({
   defaultValue,
   onValueChange,
   disabled = false,
-  selectSize = 'md',
+  size = 'md',
   children,
   className,
 }: SelectGroupProps) {
@@ -159,7 +159,7 @@ export function SelectGroup({
           disabled,
           open,
           setOpen,
-          selectSize,
+          size,
           triggerId,
           contentId,
           highlightedIndex,
@@ -181,15 +181,15 @@ export function SelectGroup({
 export function SelectTrigger({
   placeholder = 'Select an option',
   variant,
-  selectSize: selectSizeProp,
+  size: sizeProp,
   state,
   className,
   ref,
   floatingLabel,
 }: SelectTriggerProps) {
   const ctx = useSelectContext();
-  const selectSize = selectSizeProp ?? ctx.selectSize;
-  const config = selectSizeConfig[selectSize];
+  const size = sizeProp ?? ctx.size;
+  const config = sizeConfig[size];
   const isFilled = variant === 'filled';
   const labelLeft = isFilled ? 'left-4' : 'left-1';
   const internalRef = useRef<HTMLButtonElement>(null);
@@ -352,7 +352,7 @@ export function SelectTrigger({
       onFocus={handleFocus}
       onBlur={handleBlur}
       className={cn(
-        selectTriggerVariants({ variant, selectSize, state }),
+        selectTriggerVariants({ variant, size, state }),
         'relative cursor-pointer',
         floatingLabel && config.floating.inputPadding,
         ctx.disabled && 'cursor-not-allowed',
@@ -463,7 +463,7 @@ export function SelectItem({ value, disabled = false, children, className }: Sel
   const ctx = useSelectContext();
   const itemRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef(-1);
-  const config = selectSizeConfig[ctx.selectSize];
+  const config = sizeConfig[ctx.size];
 
   // Register item value
   useEffect(() => {

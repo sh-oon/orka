@@ -9,8 +9,14 @@ const getAbsolutePath = (packageName: string): string =>
   path.dirname(require.resolve(path.join(packageName, 'package.json')));
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
-  addons: [getAbsolutePath('@storybook/addon-themes')],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
+  addons: [
+    getAbsolutePath('@storybook/addon-docs'),
+    getAbsolutePath('@storybook/addon-themes'),
+    getAbsolutePath('@storybook/addon-vitest'),
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@chromatic-com/storybook'),
+  ],
   framework: {
     name: getAbsolutePath('@storybook/react-vite') as '@storybook/react-vite',
     options: {},

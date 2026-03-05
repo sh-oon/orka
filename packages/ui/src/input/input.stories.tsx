@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from 'storybook/test';
 import { SearchIcon, XIcon } from '../icons';
 import { Input } from './input';
 
@@ -29,6 +30,13 @@ export const Default: Story = {
   args: {
     placeholder: 'Enter text...',
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByPlaceholderText('Enter text...');
+    await userEvent.click(input);
+    await userEvent.type(input, 'Hello World');
+    await expect(input).toHaveValue('Hello World');
+  },
 };
 
 export const ErrorState: Story = {
@@ -57,6 +65,11 @@ export const Disabled: Story = {
     placeholder: 'Disabled',
     disabled: true,
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByPlaceholderText('Disabled');
+    await expect(input).toBeDisabled();
+  },
 };
 
 export const WithValue: Story = {
@@ -69,6 +82,15 @@ export const FloatingLabel: Story = {
   args: {
     floatingLabel: 'Email',
     floatingLabelId: 'floating-email',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = canvas.getByText('Email');
+    await expect(label).toBeInTheDocument();
+    const input = canvas.getByRole('textbox');
+    await userEvent.click(input);
+    await userEvent.type(input, 'test@example.com');
+    await expect(input).toHaveValue('test@example.com');
   },
 };
 

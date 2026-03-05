@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../button';
 import { ToastProvider, toast } from './toast';
 
@@ -37,6 +38,15 @@ export const Default: Story = {
       Show Toast
     </Button>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Show Toast' });
+    await userEvent.click(button);
+    const body = document.body;
+    await waitFor(() => {
+      expect(within(body).getByText('Event has been created')).toBeInTheDocument();
+    });
+  },
 };
 
 export const Success: Story = {

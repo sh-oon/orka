@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Text } from '../text';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion';
 
@@ -62,6 +63,18 @@ export const Default: Story = {
       </AccordionItem>
     </Accordion>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByText('What is your return policy?');
+    await userEvent.click(trigger);
+    await waitFor(() => {
+      expect(canvas.getByText(/You can return any item/)).toBeInTheDocument();
+    });
+    await userEvent.click(trigger);
+    await waitFor(() => {
+      expect(canvas.queryByText(/You can return any item/)).not.toBeInTheDocument();
+    });
+  },
 };
 
 export const Multiple: Story = {

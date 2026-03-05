@@ -25,7 +25,7 @@ export const selectTriggerVariants = cva(
         success: '',
         warning: '',
       },
-      selectSize: {
+      size: {
         sm: 'h-10 text-sm',
         md: 'h-12 text-sm',
         lg: 'h-14 text-base',
@@ -66,7 +66,7 @@ export const selectTriggerVariants = cva(
     defaultVariants: {
       variant: 'default',
       state: 'default',
-      selectSize: 'md',
+      size: 'md',
     },
   }
 );
@@ -74,14 +74,14 @@ export const selectTriggerVariants = cva(
 export type SelectTriggerVariants = VariantProps<typeof selectTriggerVariants>;
 
 /**
- * Size tokens for select layout, mapped per `selectSize` variant.
+ * Size tokens for select layout, mapped per `size` variant.
  *
  * - `iconSize`    — default px size for chevron / check icons
  * - `typography`  — typography variant for trigger and item text
  * - `itemHeight`  — height class for dropdown items
  * - `floating`    — padding and label position tokens for floating-label mode
  */
-export const selectSizeConfig = {
+export const sizeConfig = {
   sm: {
     iconSize: 14,
     typography: 'body-sm-regular',

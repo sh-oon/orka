@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { OverlayProvider } from 'overlay-kit';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../button';
 import { Text } from '../text';
 import {
@@ -70,6 +70,20 @@ export const Default: Story = {
         </BottomSheet>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const openButton = canvas.getByRole('button', { name: 'Open Bottom Sheet' });
+    await userEvent.click(openButton);
+    const body = document.body;
+    await waitFor(() => {
+      expect(within(body).getByText('Default Bottom Sheet')).toBeInTheDocument();
+    });
+    const closeButton = within(body).getByRole('button', { name: 'Close' });
+    await userEvent.click(closeButton);
+    await waitFor(() => {
+      expect(within(body).queryByText('Default Bottom Sheet')).not.toBeInTheDocument();
+    });
   },
 };
 
@@ -219,9 +233,9 @@ export const LongContent: Story = {
             </BottomSheetDescription>
           </BottomSheetHeader>
           <div className="flex flex-col gap-3 py-4">
-            {Array.from({ length: 20 }, (_, i) => (
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
               <div
-                key={`item-${i + 1}`}
+                key={`item-${n}`}
                 className="rounded-lg border border-border p-4"
               >
                 <Text
@@ -229,7 +243,7 @@ export const LongContent: Story = {
                   typography="body-sm-regular"
                   color="foreground"
                 >
-                  Item {i + 1} — Scroll through this content. Drag the handle to dismiss.
+                  Item {n} — Scroll through this content. Drag the handle to dismiss.
                 </Text>
               </div>
             ))}

@@ -48,7 +48,13 @@ export class AuthController {
   @ApiOperation({ summary: 'Log out and clear session cookie' })
   @ApiResponse({ status: 201, description: 'Logged out successfully' })
   logout(@Res({ passthrough: true }) res: Response) {
-    res.clearCookie('a2a_session', { path: '/' });
+    const isProduction = this.configService.get('NODE_ENV') === 'production';
+    res.clearCookie('a2a_session', {
+      path: '/',
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? 'none' : 'lax',
+    });
     return { ok: true };
   }
 
@@ -103,7 +109,7 @@ export class AuthController {
     res.cookie('a2a_session', token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'lax',
+      sameSite: isProduction ? 'none' : 'lax',
       path: '/',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });

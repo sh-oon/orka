@@ -9,8 +9,22 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
+  const isProduction = configService.get('NODE_ENV') === 'production';
+
   app.enableCors({
-    origin: configService.get('CORS_ORIGIN', process.env.SERVER_URL),
+    origin: isProduction
+      ? (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+          const allowedOrigins = configService
+            .get('CORS_ORIGIN', '')
+            .split(',')
+            .map((o: string) => o.trim())
+            .filter(Boolean);
+          if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+          }
+          callback(new Error(`Origin ${origin} not allowed by CORS`));
+        }
+      : true,
     credentials: true,
   });
 

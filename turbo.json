@@ -60,6 +60,11 @@
       "cache": false,
       "persistent": true
     },
+    "@a2a/mobile#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
     "lint": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "biome.json"]

@@ -27,9 +27,6 @@
   },
   "devDependencies": {
     "@a2a/tsconfig": "workspace:*",
-    "@biomejs/biome": "^2.2.5",
-    "tsup": "^8",
-    "typescript": "^5",
-    "vitest": "^3"
+    "vitest": "catalog:"
   }
 }

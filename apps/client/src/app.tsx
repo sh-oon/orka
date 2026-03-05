@@ -14,6 +14,7 @@ import { SettingsPage } from '@/features/profile/pages/settings-page';
 import { AgentDetailPage } from '@/features/store/pages/agent-detail-page';
 import { StorePage } from '@/features/store/pages/store-page';
 import { AppLayout } from '@/layouts/app-layout';
+import { useWebViewBridge } from '@/lib/use-webview-bridge';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLoading } from '@/shared/ui/page-loading';
 import { useAuthStore } from '@/stores/auth';
@@ -78,6 +79,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 // ---------------------------------------------------------------------------
 
 export function App() {
+  useWebViewBridge();
+
   return (
     <Routes>
       {/* Guest-only routes (no bottom nav) */}

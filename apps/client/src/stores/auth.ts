@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { apiClient } from '@/lib/api-client';
+import { isWebView, postToNative } from '@/lib/webview-bridge';
 import { type User, userSchema } from '@/schemas/auth';
 
 interface AuthState {
@@ -25,10 +26,16 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email, password) => {
     const data = await apiClient.post('auth/login', { json: { email, password } }).json();
     set({ user: userSchema.parse(data) });
+    if (isWebView()) {
+      postToNative({ type: 'AUTH_STATE', payload: { isAuthenticated: true } });
+    }
   },
   register: async (email, password, name?) => {
     const data = await apiClient.post('auth/register', { json: { email, password, name } }).json();
     set({ user: userSchema.parse(data) });
+    if (isWebView()) {
+      postToNative({ type: 'AUTH_STATE', payload: { isAuthenticated: true } });
+    }
   },
   logout: async () => {
     await apiClient
@@ -36,5 +43,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       .json()
       .catch(() => {});
     set({ user: null });
+    if (isWebView()) {
+      postToNative({ type: 'AUTH_STATE', payload: { isAuthenticated: false } });
+    }
   },
 }));

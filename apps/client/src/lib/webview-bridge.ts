@@ -22,6 +22,7 @@ export interface SafeAreaInsets {
 export type NativeToWebMessage =
   | { type: 'SAFE_AREA_INSETS'; payload: SafeAreaInsets }
   | { type: 'BACK_PRESSED' }
+  | { type: 'NAVIGATE'; payload: { url: string } }
   | { type: 'APP_STATE_CHANGE'; payload: { state: string } };
 
 export type WebToNativeMessage =

@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   addBridgeListener,
   isWebView,
@@ -8,8 +10,9 @@ import {
 } from './webview-bridge';
 
 export const useWebViewBridge = (): void => {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   // Send READY signal & listen for native messages
   useEffect(() => {
@@ -30,8 +33,12 @@ export const useWebViewBridge = (): void => {
         }
         case 'BACK_PRESSED': {
           if (window.history.length > 1) {
-            navigate(-1);
+            router.back();
           }
+          break;
+        }
+        case 'NAVIGATE': {
+          router.push(message.payload.url);
           break;
         }
         case 'APP_STATE_CHANGE':
@@ -40,18 +47,21 @@ export const useWebViewBridge = (): void => {
     });
 
     return unsubscribe;
-  }, [navigate]);
+  }, [router]);
 
   // Sync navigation state to native
   useEffect(() => {
     if (!isWebView()) return;
 
+    const search = searchParams.toString();
+    const url = search ? `${pathname}?${search}` : pathname;
+
     postToNative({
       type: 'NAVIGATION_STATE',
       payload: {
-        url: location.pathname + location.search,
+        url,
         canGoBack: window.history.length > 1,
       },
     });
-  }, [location]);
+  }, [pathname, searchParams]);
 };

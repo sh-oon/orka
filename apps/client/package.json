@@ -4,26 +4,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --port 3100 --host",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "next dev --port 3100 --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --port 3100",
     "lint": "biome check src/",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf .next"
   },
   "dependencies": {
-    "@a2a/lib": "workspace:*",
+    "@a2a/tokens": "workspace:*",
     "@a2a/types": "workspace:*",
     "@a2a/ui": "workspace:*",
+    "@a2a/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "highlight.js": "catalog:",
     "katex": "catalog:",
     "ky": "catalog:",
     "lucide-react": "catalog:",
-    "motion": "^12.34.4",
+    "motion": "catalog:",
+    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-markdown": "catalog:",
-    "react-router-dom": "catalog:",
     "rehype-highlight": "catalog:",
     "rehype-katex": "catalog:",
     "remark-gfm": "catalog:",
@@ -33,11 +34,9 @@
   },
   "devDependencies": {
     "@a2a/tsconfig": "workspace:*",
-    "@tailwindcss/vite": "catalog:",
+    "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
-    "tailwindcss": "catalog:",
-    "vite": "catalog:"
+    "tailwindcss": "catalog:"
   }
 }

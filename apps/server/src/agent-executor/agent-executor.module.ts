@@ -1,5 +1,6 @@
 import type { DynamicModule, Type } from '@nestjs/common';
 import { Module } from '@nestjs/common';
+import { OutputAgentModule } from '../output-agent/output-agent.module';
 import { TasksModule } from '../tasks/tasks.module';
 import { AgentExecutorController } from './agent-executor.controller';
 import { AgentExecutorService } from './agent-executor.service';
@@ -11,7 +12,7 @@ export class AgentExecutorModule {
   static forRoot(handlerModules: Type[], handlerClasses: Type<AgentHandler>[]): DynamicModule {
     return {
       module: AgentExecutorModule,
-      imports: [TasksModule, ...handlerModules],
+      imports: [TasksModule, OutputAgentModule, ...handlerModules],
       controllers: [AgentExecutorController],
       providers: [
         {

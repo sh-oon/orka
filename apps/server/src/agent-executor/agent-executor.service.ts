@@ -2,6 +2,7 @@ import type { Agent, Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { OutputAgentService } from '../output-agent/output-agent.service';
 import { TasksService } from '../tasks/tasks.service';
 import { AGENT_HANDLERS, type AgentHandler } from './agent-handler.interface';
 
@@ -18,6 +19,7 @@ export class AgentExecutorService implements OnModuleInit {
   constructor(
     private tasksService: TasksService,
     private db: DatabaseService,
+    private outputAgent: OutputAgentService,
     @Optional() @Inject(AGENT_HANDLERS) handlers: AgentHandler[] = []
   ) {
     for (const handler of handlers) {
@@ -125,13 +127,17 @@ export class AgentExecutorService implements OnModuleInit {
     const { handler, agent } = resolved;
 
     try {
-      await handler.handle({
+      const result = await handler.handle({
         agentId,
         taskId,
         userMessage,
         messageParts,
         systemPrompt: agent.systemPrompt,
       });
+
+      if (result) {
+        await this.outputAgent.process(taskId, result);
+      }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       this.logger.error(

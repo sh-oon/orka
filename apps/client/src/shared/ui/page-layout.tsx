@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { cn } from '@a2a/utils';
 
 interface PageLayoutProps {
   children: ReactNode;
@@ -8,8 +9,8 @@ interface PageLayoutProps {
 export function PageLayout({ children, className }: PageLayoutProps) {
   return (
     <div
-      className={`px-6${className ? ` ${className}` : ''}`}
-      style={{ paddingTop: 'max(var(--sat), 3rem)' }}
+      className={cn('px-6', className)}
+      style={{ paddingTop: '1.5rem' }}
     >
       {children}
     </div>

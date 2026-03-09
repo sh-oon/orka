@@ -5,6 +5,8 @@ import type { TaskStatus } from './task';
  * An SSE event indicating a task status update during streaming.
  */
 export interface TaskStatusUpdateEvent {
+  /** Discriminant field for narrowing the SSEEvent union. */
+  type: 'status';
   /** The ID of the task this event pertains to. */
   id: string;
   /** The updated task status. */
@@ -19,6 +21,8 @@ export interface TaskStatusUpdateEvent {
  * An SSE event indicating a task artifact update during streaming.
  */
 export interface TaskArtifactUpdateEvent {
+  /** Discriminant field for narrowing the SSEEvent union. */
+  type: 'artifact';
   /** The ID of the task this event pertains to. */
   id: string;
   /** The artifact being created or updated. */

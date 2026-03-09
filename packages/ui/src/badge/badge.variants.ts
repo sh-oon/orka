@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from '@a2a/shared';
+import { cva, type VariantProps } from '@a2a/utils';
 
 export const badgeVariants = cva(
   'inline-flex items-center px-3 py-1 text-xs font-medium transition-all duration-200',
@@ -6,6 +6,7 @@ export const badgeVariants = cva(
     variants: {
       variant: {
         default: 'bg-badge-default text-badge-default-foreground',
+        /** @deprecated Alias for `default`. Use `default` instead. */
         secondary: 'bg-badge-default text-badge-default-foreground',
         destructive: 'bg-badge-destructive text-badge-destructive-foreground',
         success: 'bg-badge-success text-badge-success-foreground',

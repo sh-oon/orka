@@ -1,4 +1,5 @@
 import { Text } from '@a2a/ui';
+import { getDomain, getFaviconUrl } from '@/shared/lib/url-utils';
 
 // ---------------------------------------------------------------------------
 // Source parsing
@@ -29,23 +30,6 @@ function parseSourceLinks(text: string): { body: string; sources: SourceLink[] }
 
   if (sources.length === 0) return null;
   return { body, sources };
-}
-
-function getDomain(url: string): string {
-  try {
-    return new URL(url).hostname.replace('www.', '');
-  } catch {
-    return url;
-  }
-}
-
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).origin;
-    return `${domain}/favicon.ico`;
-  } catch {
-    return '';
-  }
 }
 
 // ---------------------------------------------------------------------------

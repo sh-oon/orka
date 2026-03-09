@@ -1,4 +1,4 @@
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 
 export interface TopLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Content rendered in the left side of the header (e.g. logo, brand) */

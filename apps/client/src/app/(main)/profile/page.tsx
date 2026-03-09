@@ -1,7 +1,8 @@
 'use client';
 
 import { Flex, Text } from '@a2a/ui';
-import { Bell, CreditCard, HelpCircle, LogOut, Settings, Shield } from 'lucide-react';
+import { Bell, CreditCard, HelpCircle, LogIn, LogOut, Settings, Shield } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageLayout } from '@/shared/ui/page-layout';
 import { useAuthStore } from '@/stores/auth';
@@ -12,13 +13,60 @@ export default function ProfileRoute() {
   const logout = useAuthStore((s) => s.logout);
   const router = useRouter();
 
-  const displayName = user?.name || user?.email?.split('@')[0] || '사용자';
-  const initials = displayName.slice(0, 2).toUpperCase();
-
   const handleLogout = async () => {
     await logout();
     router.push('/login');
   };
+
+  if (!user) {
+    return (
+      <PageLayout>
+        <Flex
+          direction="column"
+          align="center"
+          justify="center"
+          className="min-h-[60vh]"
+        >
+          <Flex
+            align="center"
+            justify="center"
+            className="mb-4 h-16 w-16 rounded-full bg-muted"
+          >
+            <LogIn
+              size={28}
+              className="text-muted-foreground"
+            />
+          </Flex>
+          <Text
+            as="h1"
+            typography="title-md-bold"
+            className="mb-2"
+          >
+            로그인이 필요해요
+          </Text>
+          <Text
+            as="p"
+            typography="body-sm-regular"
+            className="mb-6 text-center text-muted-foreground"
+          >
+            프로필, 플랜 관리 등 모든 기능을
+            <br />
+            이용하려면 로그인해주세요.
+          </Text>
+          <Link
+            href="/login?redirect=/profile"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-button-primary px-8 text-sm font-medium text-white shadow-md"
+            data-test-id="profile-login-cta"
+          >
+            로그인하기
+          </Link>
+        </Flex>
+      </PageLayout>
+    );
+  }
+
+  const displayName = user.name || user.email?.split('@')[0] || '사용자';
+  const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
     <PageLayout>
@@ -54,7 +102,10 @@ export default function ProfileRoute() {
       </Flex>
 
       {/* Menu sections */}
-      <section className="space-y-2">
+      <Flex
+        direction="column"
+        gap={2}
+      >
         <Text
           as="h2"
           typography="body-xs-bold"
@@ -86,7 +137,7 @@ export default function ProfileRoute() {
           label="보안 및 개인정보"
           description="비밀번호, 데이터"
         />
-      </section>
+      </Flex>
 
       <section className="mt-6 space-y-2">
         <Text

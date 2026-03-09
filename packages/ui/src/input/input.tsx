@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 import type { InputVariants } from './input.variants';
 import { inputVariants, sizeConfig } from './input.variants';
 

@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { TaskTreeSduiService } from '../task-decomposer/task-tree-sdui.service';
 import type { TaskTree } from '../types/prd.types';
 import { EstimatorService } from './estimator.service';
@@ -17,18 +18,19 @@ export class EstimatorHandler implements AgentHandler {
   private readonly logger = new Logger(EstimatorHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private estimatorService: EstimatorService,
     private sduiService: TaskTreeSduiService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting estimator for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '태스크에 스토리 포인트와 우선순위를 추정하고 있습니다' }],
@@ -39,7 +41,7 @@ export class EstimatorHandler implements AgentHandler {
     const estimated = await this.estimatorService.estimate(taskTree);
     const screen = this.sduiService.buildTaskTreeScreen(estimated);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -51,7 +53,7 @@ export class EstimatorHandler implements AgentHandler {
       { type: 'status', step: 'estimator', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${estimated.projectName} — 추정 결과`,
       description: `${estimated.summary.totalStoryPoints} SP, ~${estimated.summary.estimatedTotalDays}일`,
       parts: [
@@ -68,7 +70,7 @@ export class EstimatorHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

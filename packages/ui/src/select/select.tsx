@@ -1,8 +1,18 @@
 'use client';
 
-import { createContext, use, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { cn } from '@a2a/shared';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { cn } from '@a2a/utils';
 import gsap from 'gsap';
+import { ChevronDownIcon } from '../icons';
 import { Text } from '../text';
 import type { SelectTriggerVariants } from './select.variants';
 import { selectTriggerVariants, sizeConfig } from './select.variants';
@@ -146,32 +156,44 @@ export function SelectGroup({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open, setOpen]);
 
+  const contextValue = useMemo<SelectContextValue>(
+    () => ({
+      value: currentValue,
+      onValueChange: handleValueChange,
+      disabled,
+      open,
+      setOpen,
+      size,
+      triggerId,
+      contentId,
+      highlightedIndex,
+      setHighlightedIndex,
+      itemValues,
+      disabledItems,
+      selectedLabel,
+      setSelectedLabel,
+    }),
+    [
+      currentValue,
+      handleValueChange,
+      disabled,
+      open,
+      setOpen,
+      size,
+      triggerId,
+      contentId,
+      highlightedIndex,
+      selectedLabel,
+    ]
+  );
+
   return (
     <div
       ref={containerRef}
       className={cn('relative', className)}
       data-test-id="select-group"
     >
-      <SelectContext
-        value={{
-          value: currentValue,
-          onValueChange: handleValueChange,
-          disabled,
-          open,
-          setOpen,
-          size,
-          triggerId,
-          contentId,
-          highlightedIndex,
-          setHighlightedIndex,
-          itemValues,
-          disabledItems,
-          selectedLabel,
-          setSelectedLabel,
-        }}
-      >
-        {children}
-      </SelectContext>
+      <SelectContext value={contextValue}>{children}</SelectContext>
     </div>
   );
 }
@@ -468,16 +490,29 @@ export function SelectItem({ value, disabled = false, children, className }: Sel
   // Register item value
   useEffect(() => {
     const items = ctx.itemValues.current;
+    const disabledSet = ctx.disabledItems.current;
+
     if (!items.includes(value)) {
       indexRef.current = items.length;
       items.push(value);
-      if (disabled) {
-        ctx.disabledItems.current.add(value);
-      }
     } else {
       indexRef.current = items.indexOf(value);
     }
-  });
+
+    if (disabled) {
+      disabledSet.add(value);
+    } else {
+      disabledSet.delete(value);
+    }
+
+    return () => {
+      const idx = items.indexOf(value);
+      if (idx !== -1) {
+        items.splice(idx, 1);
+      }
+      disabledSet.delete(value);
+    };
+  }, [value, disabled, ctx.itemValues, ctx.disabledItems]);
 
   // Sync selected label
   useEffect(() => {
@@ -582,25 +617,6 @@ export function SelectSeparator({ className }: SelectSeparatorProps) {
 }
 
 /* --------------------------------- Icons ---------------------------------- */
-
-function ChevronDownIcon({ size = 16, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
 
 function CheckIcon({ size = 16 }: { size?: number }) {
   return (

@@ -22,7 +22,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
     <form
       onSubmit={handleSubmit}
       className="flex items-center gap-2 border-t border-border bg-white px-4 py-3 dark:bg-gray-950"
-      style={{ paddingBottom: 'max(var(--sab), 0.75rem)' }}
+      style={{ paddingBottom: '0.75rem' }}
       data-test-id="chat-input-form"
     >
       <Input

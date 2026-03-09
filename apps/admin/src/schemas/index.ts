@@ -1,4 +1,4 @@
-export { type AgentRecord, agentRecordSchema } from './agent';
+export { type AgentPage, type AgentRecord, agentPageSchema, agentRecordSchema } from './agent';
 export {
   type ApiKeyRecord,
   apiKeyRecordSchema,

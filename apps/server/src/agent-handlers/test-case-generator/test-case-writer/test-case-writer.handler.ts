@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { RequirementParserService } from '../requirement-parser/requirement-parser.service';
 import { ScenarioDesignerService } from '../scenario-designer/scenario-designer.service';
 import type { TestScenarioTree } from '../types/test-case.types';
@@ -18,17 +19,18 @@ export class TestCaseWriterHandler implements AgentHandler {
   private readonly logger = new Logger(TestCaseWriterHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private writerService: TestCaseWriterService,
     private designerService: ScenarioDesignerService,
     private parserService: RequirementParserService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting test-case-writer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let scenarioTree: TestScenarioTree;
 
@@ -40,7 +42,7 @@ export class TestCaseWriterHandler implements AgentHandler {
         'User message is plain text, parsing requirements and designing scenarios first'
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '요구사항을 먼저 분석하고 있습니다' }],
@@ -49,14 +51,14 @@ export class TestCaseWriterHandler implements AgentHandler {
 
       const requirements = await this.parserService.parse(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${requirements.projectName}" 요구사항 분석 완료` }],
         { type: 'status', step: 'requirement-parser', phase: 'end' }
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '테스트 시나리오를 설계하고 있습니다' }],
@@ -65,7 +67,7 @@ export class TestCaseWriterHandler implements AgentHandler {
 
       scenarioTree = await this.designerService.design(requirements);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '테스트 시나리오 설계 완료' }],
@@ -73,7 +75,7 @@ export class TestCaseWriterHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '상세 테스트 케이스를 작성하고 있습니다' }],
@@ -84,7 +86,7 @@ export class TestCaseWriterHandler implements AgentHandler {
 
     const totalTestCases = testSuite.suites.reduce((sum, suite) => sum + suite.testCases.length, 0);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -96,7 +98,7 @@ export class TestCaseWriterHandler implements AgentHandler {
       { type: 'status', step: 'test-case-writer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${testSuite.projectName} — 테스트 케이스`,
       description: testSuite.summary,
       parts: [
@@ -112,7 +114,7 @@ export class TestCaseWriterHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

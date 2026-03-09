@@ -81,8 +81,9 @@ export { Field, type FieldProps } from './field';
 export { Flex, type FlexProps } from './flex';
 export { Grid, type GridProps } from './grid';
 export { Icon, type IconComponentProps, type IconName } from './icon';
-export { EyeIcon, EyeOffIcon, type IconProps, SearchIcon, XIcon } from './icons';
+export { ChevronDownIcon, EyeIcon, EyeOffIcon, type IconProps, SearchIcon, XIcon } from './icons';
 export { Input, type InputProps } from './input';
+export { MarkdownRenderer, type MarkdownRendererProps } from './markdown-renderer';
 export { Pagination, type PaginationProps } from './pagination';
 export { PasswordField, type PasswordFieldProps } from './password-field';
 export { Progress, type ProgressProps } from './progress';
@@ -116,6 +117,7 @@ export { Tag, type TagProps } from './tag';
 export {
   Text,
   type TextAlign,
+  type TextColor,
   type TextProps,
   type Typography,
 } from './text';

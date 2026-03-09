@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, use, useCallback, useId, useRef, useState } from 'react';
-import { cn } from '@a2a/shared';
+import { createContext, use, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { cn } from '@a2a/utils';
 import { Text } from '../text';
 
 /* ---------------------------------- Types --------------------------------- */
@@ -70,6 +70,12 @@ export function Tabs({ defaultValue, value, onValueChange, children, className }
     [isControlled, onValueChange]
   );
 
+  const registerTab = useCallback((val: string) => {
+    if (!tabValues.current.includes(val)) {
+      tabValues.current.push(val);
+    }
+  }, []);
+
   return (
     <div
       className={cn('flex flex-col', className)}
@@ -80,11 +86,7 @@ export function Tabs({ defaultValue, value, onValueChange, children, className }
           value: currentValue,
           onValueChange: handleValueChange,
           baseId,
-          registerTab: (val: string) => {
-            if (!tabValues.current.includes(val)) {
-              tabValues.current.push(val);
-            }
-          },
+          registerTab,
           tabValues,
         }}
       >
@@ -164,8 +166,16 @@ export function TabTrigger({ value, children, disabled = false, className }: Tab
   const ctx = useTabsContext();
   const isActive = ctx.value === value;
 
-  // Register this tab value on mount
-  ctx.registerTab(value);
+  // Register this tab value on mount (in effect, not during render)
+  useEffect(() => {
+    ctx.registerTab(value);
+    return () => {
+      const idx = ctx.tabValues.current.indexOf(value);
+      if (idx !== -1) {
+        ctx.tabValues.current.splice(idx, 1);
+      }
+    };
+  }, [value, ctx.registerTab, ctx.tabValues]);
 
   const handleClick = () => {
     if (!disabled) {

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -18,12 +19,15 @@ export class RequirementParserStep implements PipelineStep {
   };
   private readonly logger = new Logger(RequirementParserStep.name);
 
-  constructor(private parserService: RequirementParserService) {}
+  constructor(
+    private tasksService: TasksService,
+    private parserService: RequirementParserService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 요구사항을 분석하고 구조화하고 있습니다' }],
@@ -42,7 +46,7 @@ export class RequirementParserStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

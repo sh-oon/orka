@@ -81,6 +81,14 @@ export class AnthropicProvider extends BaseLlmProvider {
       }
     }
 
-    return { content };
+    const finalMessage = await stream.finalMessage();
+    return {
+      content,
+      usage: {
+        promptTokens: finalMessage.usage.input_tokens,
+        completionTokens: finalMessage.usage.output_tokens,
+        totalTokens: finalMessage.usage.input_tokens + finalMessage.usage.output_tokens,
+      },
+    };
   }
 }

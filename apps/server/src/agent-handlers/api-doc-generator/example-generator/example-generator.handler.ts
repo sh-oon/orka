@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { EndpointDocumenterService } from '../endpoint-documenter/endpoint-documenter.service';
 import { SpecParserService } from '../spec-parser/spec-parser.service';
 import { ExampleGeneratorService } from './example-generator.service';
@@ -17,19 +18,20 @@ export class ExampleGeneratorHandler implements AgentHandler {
   private readonly logger = new Logger(ExampleGeneratorHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private generatorService: ExampleGeneratorService,
     private parserService: SpecParserService,
     private documenterService: EndpointDocumenterService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting example-generator for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'API 스펙을 파싱하고 있습니다' }],
@@ -38,14 +40,14 @@ export class ExampleGeneratorHandler implements AgentHandler {
 
     const spec = await this.parserService.parse(userMessage);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `"${spec.title}" 파싱 완료` }],
       { type: 'status', step: 'spec-parser', phase: 'end' }
     );
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '엔드포인트 문서를 생성하고 있습니다' }],
@@ -54,14 +56,14 @@ export class ExampleGeneratorHandler implements AgentHandler {
 
     const docs = await this.documenterService.document(spec);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `${docs.endpointDocs.length}개 엔드포인트 문서 생성 완료` }],
       { type: 'status', step: 'endpoint-documenter', phase: 'end' }
     );
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '코드 예제를 생성하고 있습니다' }],
@@ -70,7 +72,7 @@ export class ExampleGeneratorHandler implements AgentHandler {
 
     const examples = await this.generatorService.generate(spec, docs);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -82,7 +84,7 @@ export class ExampleGeneratorHandler implements AgentHandler {
       { type: 'status', step: 'example-generator', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${spec.title} — 코드 예제`,
       description: examples.summary,
       parts: [
@@ -98,7 +100,7 @@ export class ExampleGeneratorHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

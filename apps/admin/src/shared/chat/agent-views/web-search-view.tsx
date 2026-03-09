@@ -1,25 +1,10 @@
+import { useState } from 'react';
 import { Text } from '@a2a/ui';
+import { getDomain, getFaviconUrl } from '@/shared/lib/url-utils';
 
 // ---------------------------------------------------------------------------
 // EnhancedSourceCard
 // ---------------------------------------------------------------------------
-
-function getDomain(url: string): string {
-  try {
-    return new URL(url).hostname.replace('www.', '');
-  } catch {
-    return url;
-  }
-}
-
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).origin;
-    return `${domain}/favicon.ico`;
-  } catch {
-    return '';
-  }
-}
 
 interface SourceInfo {
   index: number;
@@ -30,6 +15,7 @@ interface SourceInfo {
 export function EnhancedSourceCard({ source }: { source: SourceInfo }) {
   const domain = getDomain(source.url);
   const favicon = getFaviconUrl(source.url);
+  const [imgError, setImgError] = useState(false);
 
   return (
     <a
@@ -40,16 +26,21 @@ export function EnhancedSourceCard({ source }: { source: SourceInfo }) {
       data-test-id={`enhanced-source-card-${source.index}`}
     >
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-100 group-hover:bg-blue-100">
-        <img
-          src={favicon}
-          alt=""
-          className="h-4 w-4 rounded-sm"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.style.display = 'none';
-            target.parentElement!.innerHTML = '<span class="text-xs text-gray-400">🌐</span>';
-          }}
-        />
+        {imgError ? (
+          <span
+            className="text-xs text-gray-400"
+            aria-hidden="true"
+          >
+            {'\uD83C\uDF10'}
+          </span>
+        ) : (
+          <img
+            src={favicon}
+            alt=""
+            className="h-4 w-4 rounded-sm"
+            onError={() => setImgError(true)}
+          />
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <Text

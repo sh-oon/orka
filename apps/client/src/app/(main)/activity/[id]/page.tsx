@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
 import { Flex, Text } from '@a2a/ui';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,6 +8,8 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { taskKeys, useTask } from '@/queries';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageLoading } from '@/shared/ui/page-loading';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -109,9 +111,7 @@ function MessageBubble({ message, index }: { message: Message; index: number }) 
 // Main component
 // ---------------------------------------------------------------------------
 
-export default function TaskDetailRoute() {
-  const params = useParams<{ id: string }>();
-  const id = params.id;
+function TaskDetailContent({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const { data: task } = useTask(id);
   const eventSourceRef = useRef<EventSource | null>(null);
@@ -168,7 +168,11 @@ export default function TaskDetailRoute() {
     });
 
     eventSource.addEventListener('done', () => eventSource.close());
-    eventSource.onerror = () => eventSource.close();
+    eventSource.onerror = () => {
+      if (eventSource.readyState === EventSource.CLOSED) {
+        eventSource.close();
+      }
+    };
 
     return () => {
       eventSource.close();
@@ -181,8 +185,7 @@ export default function TaskDetailRoute() {
   return (
     <Flex
       direction="column"
-      className="h-screen bg-background"
-      style={{ paddingTop: 'var(--sat)' }}
+      className="h-full bg-background"
     >
       {/* Header */}
       <Flex
@@ -251,5 +254,17 @@ export default function TaskDetailRoute() {
         )}
       </div>
     </Flex>
+  );
+}
+
+export default function TaskDetailRoute() {
+  const params = useParams<{ id: string }>();
+
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoading />}>
+        <TaskDetailContent id={params.id} />
+      </Suspense>
+    </ErrorBoundary>
   );
 }

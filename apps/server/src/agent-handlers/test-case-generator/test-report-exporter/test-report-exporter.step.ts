@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -23,14 +24,15 @@ export class TestReportExporterStep implements PipelineStep {
   private readonly logger = new Logger(TestReportExporterStep.name);
 
   constructor(
+    private tasksService: TasksService,
     private csvService: TestReportExporterService,
     private sduiService: TestReportSduiService
   ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 리포트를 생성하고 있습니다' }],
@@ -64,7 +66,7 @@ export class TestReportExporterStep implements PipelineStep {
     });
 
     // 1. SDUI screen artifact for interactive preview
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${testSuite.projectName} — 테스트 리포트`,
       description: `${totalTestCases}개 테스트 케이스, 커버리지 ${coverageReport.overallCoverage}%`,
       parts: [
@@ -83,7 +85,7 @@ export class TestReportExporterStep implements PipelineStep {
     });
 
     // 2. CSV file artifact for download
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${testSuite.projectName}-test-cases.csv`,
       description: `테스트 케이스 CSV — ${totalTestCases} cases`,
       parts: [
@@ -100,7 +102,7 @@ export class TestReportExporterStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

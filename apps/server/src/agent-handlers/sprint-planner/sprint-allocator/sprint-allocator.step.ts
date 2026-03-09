@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class SprintAllocatorStep implements PipelineStep {
   };
   private readonly logger = new Logger(SprintAllocatorStep.name);
 
-  constructor(private allocatorService: SprintAllocatorService) {}
+  constructor(
+    private tasksService: TasksService,
+    private allocatorService: SprintAllocatorService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '스프린트 배분 계획을 생성하고 있습니다' }],
@@ -55,7 +59,7 @@ export class SprintAllocatorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

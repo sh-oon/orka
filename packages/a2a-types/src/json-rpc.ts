@@ -34,14 +34,15 @@ export interface JSONRPCError {
 
 /**
  * A JSON-RPC 2.0 response object.
+ * @typeParam T - The type of the `result` field. Defaults to `unknown`.
  */
-export interface JSONRPCResponse {
+export interface JSONRPCResponse<T = unknown> {
   /** JSON-RPC protocol version. Always "2.0". */
   jsonrpc: '2.0';
   /** The ID of the request this response corresponds to. */
   id: string | number;
   /** The result of the method invocation, present on success. */
-  result?: unknown;
+  result?: T;
   /** The error object, present on failure. */
   error?: JSONRPCError;
 }
@@ -117,23 +118,14 @@ export interface ResubscribeRequest extends JSONRPCRequest {
 /**
  * A2A JSON-RPC response for a send message request.
  */
-export interface SendMessageResponse extends JSONRPCResponse {
-  result?: Task;
-  error?: JSONRPCError;
-}
+export interface SendMessageResponse extends JSONRPCResponse<Task> {}
 
 /**
  * A2A JSON-RPC response for a get task request.
  */
-export interface GetTaskResponse extends JSONRPCResponse {
-  result?: Task;
-  error?: JSONRPCError;
-}
+export interface GetTaskResponse extends JSONRPCResponse<Task> {}
 
 /**
  * A2A JSON-RPC response for a cancel task request.
  */
-export interface CancelTaskResponse extends JSONRPCResponse {
-  result?: Task;
-  error?: JSONRPCError;
-}
+export interface CancelTaskResponse extends JSONRPCResponse<Task> {}

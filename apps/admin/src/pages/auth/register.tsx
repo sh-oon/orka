@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
+import { Button, PasswordField, TextField } from '@a2a/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/stores/auth';
+import { AuthFormLayout } from './auth-form-layout';
 
 export function RegisterPage() {
   const register = useAuthStore((s) => s.register);
@@ -36,69 +37,13 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-        <header className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Create Account</h1>
-          <p className="mt-2 text-sm text-gray-600">Get started with the A2A Platform</p>
-        </header>
-
-        {error && (
-          <Alert
-            variant="error"
-            className="mb-6"
-            data-test-id="register-error"
-          >
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-5"
-          data-test-id="register-form"
-        >
-          <TextField
-            label="Name"
-            type="text"
-            placeholder="Your name (optional)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            data-test-id="register-name"
-          />
-          <TextField
-            label="Email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            data-test-id="register-email"
-          />
-          <PasswordField
-            label="Password"
-            placeholder="Choose a password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            helperText="Min 8 chars, uppercase, lowercase, number, special char (@$!%*?&)"
-            data-test-id="register-password"
-          />
-          <Button
-            type="submit"
-            loading={isSubmitting}
-            disabled={isSubmitting}
-            data-test-id="register-submit"
-          >
-            Create Account
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
+    <AuthFormLayout
+      title="Create Account"
+      subtitle="Get started with the A2A Platform"
+      error={error}
+      errorTestId="register-error"
+      footer={
+        <>
           Already have an account?{' '}
           <Link
             to="/login"
@@ -107,8 +52,52 @@ export function RegisterPage() {
           >
             Sign in
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-5"
+        data-test-id="register-form"
+      >
+        <TextField
+          label="Name"
+          type="text"
+          placeholder="Your name (optional)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="name"
+          data-test-id="register-name"
+        />
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+          data-test-id="register-email"
+        />
+        <PasswordField
+          label="Password"
+          placeholder="Choose a password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          minLength={8}
+          autoComplete="new-password"
+          helperText="Min 8 chars, uppercase, lowercase, number, special char (@$!%*?&)"
+          data-test-id="register-password"
+        />
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          data-test-id="register-submit"
+        >
+          {isSubmitting ? 'Creating...' : 'Create Account'}
+        </Button>
+      </form>
+    </AuthFormLayout>
   );
 }

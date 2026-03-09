@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -21,12 +22,15 @@ export class SprintReportRendererStep implements PipelineStep {
   };
   private readonly logger = new Logger(SprintReportRendererStep.name);
 
-  constructor(private sduiService: SprintReportSduiService) {}
+  constructor(
+    private tasksService: TasksService,
+    private sduiService: SprintReportSduiService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '스프린트 리포트를 생성하고 있습니다' }],
@@ -55,7 +59,7 @@ export class SprintReportRendererStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${plan.projectName} -- 스프린트 플랜`,
       description: plan.summary,
       parts: [
@@ -73,7 +77,7 @@ export class SprintReportRendererStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

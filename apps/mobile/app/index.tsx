@@ -1,10 +1,5 @@
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { WebAppView } from '../src/components/web-app-view';
+import { Redirect } from 'expo-router';
 
 export default function IndexScreen() {
-  return (
-    <SafeAreaProvider>
-      <WebAppView />
-    </SafeAreaProvider>
-  );
+  return <Redirect href="/(tabs)/home" />;
 }

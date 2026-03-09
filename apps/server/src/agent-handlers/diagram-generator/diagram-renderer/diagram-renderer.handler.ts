@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { DiagramIntent, DiagramReview, MermaidOutput } from '../types/diagram.types';
 import { DiagramSduiService } from './diagram-sdui.service';
 
@@ -15,16 +16,19 @@ export class DiagramRendererHandler implements AgentHandler {
   readonly description = '다이어그램을 SDUI 화면과 .mmd 파일로 렌더링합니다';
   private readonly logger = new Logger(DiagramRendererHandler.name);
 
-  constructor(private sduiService: DiagramSduiService) {}
+  constructor(
+    private tasksService: TasksService,
+    private sduiService: DiagramSduiService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting diagram-renderer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램을 최종 렌더링하고 있습니다' }],
@@ -41,7 +45,7 @@ export class DiagramRendererHandler implements AgentHandler {
     const finalMermaidCode = input.review.refinedMermaidCode || input.mermaid.mermaidCode;
 
     // 1. SDUI screen artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${input.intent.title} — 다이어그램`,
       description: `${input.intent.diagramType} 다이어그램 (품질: ${input.review.overallScore}/10)`,
       parts: [
@@ -60,7 +64,7 @@ export class DiagramRendererHandler implements AgentHandler {
 
     // 2. .mmd file artifact for download
     const mmdBase64 = Buffer.from(finalMermaidCode, 'utf-8').toString('base64');
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${input.intent.title}.mmd`,
       description: 'Mermaid diagram file',
       parts: [
@@ -77,7 +81,7 @@ export class DiagramRendererHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -89,7 +93,7 @@ export class DiagramRendererHandler implements AgentHandler {
       { type: 'status', step: 'diagram-renderer', phase: 'end' }
     );
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

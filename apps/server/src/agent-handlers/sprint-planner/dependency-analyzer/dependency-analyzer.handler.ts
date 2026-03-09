@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { BacklogParserService } from '../backlog-parser/backlog-parser.service';
 import type { ParsedBacklog } from '../types/sprint.types';
 import { DependencyAnalyzerService } from './dependency-analyzer.service';
@@ -17,16 +18,17 @@ export class DependencyAnalyzerHandler implements AgentHandler {
   private readonly logger = new Logger(DependencyAnalyzerHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private analyzerService: DependencyAnalyzerService,
     private parserService: BacklogParserService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting dependency-analyzer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let backlog: ParsedBacklog;
 
@@ -36,7 +38,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, parsing backlog first');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '백로그를 먼저 파싱하고 있습니다' }],
@@ -45,7 +47,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
 
       backlog = await this.parserService.parse(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${backlog.projectName}" 파싱 완료` }],
@@ -53,7 +55,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '백로그 항목 간 의존성을 분석하고 있습니다' }],
@@ -62,7 +64,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
 
     const graph = await this.analyzerService.analyze(backlog);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -74,7 +76,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
       { type: 'status', step: 'dependency-analyzer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${backlog.projectName} -- 의존성 그래프`,
       description: `${graph.edges.length}개 의존성 관계, 크리티컬 패스: ${graph.criticalPath.length}개 항목`,
       parts: [
@@ -90,7 +92,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

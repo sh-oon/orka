@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { IntentAnalyzerService } from './intent-analyzer.service';
 
 @Injectable()
@@ -14,16 +15,19 @@ export class IntentAnalyzerHandler implements AgentHandler {
   readonly description = '텍스트 설명에서 다이어그램 의도와 엔티티를 분석합니다';
   private readonly logger = new Logger(IntentAnalyzerHandler.name);
 
-  constructor(private analyzerService: IntentAnalyzerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private analyzerService: IntentAnalyzerService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting intent-analyzer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램 의도와 엔티티를 분석하고 있습니다' }],
@@ -32,7 +36,7 @@ export class IntentAnalyzerHandler implements AgentHandler {
 
     const intent = await this.analyzerService.analyze(userMessage);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -46,7 +50,7 @@ export class IntentAnalyzerHandler implements AgentHandler {
       { type: 'status', step: 'intent-analyzer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${intent.title} — 의도 분석`,
       description: intent.summary,
       parts: [
@@ -62,7 +66,7 @@ export class IntentAnalyzerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

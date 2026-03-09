@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class ExampleGeneratorStep implements PipelineStep {
   };
   private readonly logger = new Logger(ExampleGeneratorStep.name);
 
-  constructor(private generatorService: ExampleGeneratorService) {}
+  constructor(
+    private tasksService: TasksService,
+    private generatorService: ExampleGeneratorService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '엔드포인트별 코드 예제를 생성하고 있습니다' }],
@@ -54,7 +58,7 @@ export class ExampleGeneratorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

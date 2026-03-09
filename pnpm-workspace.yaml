@@ -14,6 +14,9 @@ catalog:
   "@biomejs/biome": ^2.2.5
   tailwindcss: ^4.0.6
   "@tailwindcss/vite": ^4.0.6
+  "@tailwindcss/postcss": ^4.0.6
+  next: ^15.3.0
+  motion: ^12.34.4
   vitest: ^4.0.18
   lucide-react: ^0.575.0
   "@tanstack/react-query": ^5.90.21

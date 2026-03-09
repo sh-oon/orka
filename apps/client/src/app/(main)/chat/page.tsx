@@ -1,13 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { Part } from '@a2a/types';
 import { Flex, Text } from '@a2a/ui';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 import { useAgents } from '@/queries';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageLoading } from '@/shared/ui/page-loading';
 import { ChatInput } from './_components/chat-input';
 import { type ChatMessage, ChatMessageBubble } from './_components/chat-message-bubble';
 
@@ -210,8 +213,9 @@ function ThinkingBlock({
 // ChatPage
 // ---------------------------------------------------------------------------
 
-export default function ChatRoute() {
+function ChatContent() {
   const { data: agents } = useAgents();
+  const { requireAuth } = useRequireAuth();
   const searchParams = useSearchParams();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -226,15 +230,27 @@ export default function ChatRoute() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const autoSentRef = useRef(false);
+  const isSendingRef = useRef(false);
+  const taskIdRef = useRef<string | null>(null);
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    isSendingRef.current = isSending;
+  }, [isSending]);
+
+  useEffect(() => {
+    taskIdRef.current = taskId;
+  }, [taskId]);
 
   // Find orchestrator agent
   const orchestrator = agents?.find((a) => a.skills.some((s) => s.tags.includes('orchestrator')));
   const agentId = orchestrator?.id;
 
   // Auto-scroll
+  // biome-ignore lint/correctness/useExhaustiveDependencies: messages.length triggers scroll on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  });
+  }, [messages.length]);
 
   // SSE event handler
   const handleSSEEvent = useCallback((event: SSEEvent) => {
@@ -285,7 +301,8 @@ export default function ChatRoute() {
   // Send message
   const handleSend = useCallback(
     async (text: string) => {
-      if (!text.trim() || isSending || !agentId) return;
+      if (!text.trim() || isSendingRef.current || !agentId) return;
+      if (!requireAuth()) return;
 
       setMessages((prev) => [
         ...prev,
@@ -306,7 +323,7 @@ export default function ChatRoute() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ message: text, taskId: taskId ?? undefined }),
+          body: JSON.stringify({ message: text, taskId: taskIdRef.current ?? undefined }),
           signal: controller.signal,
         });
 
@@ -362,7 +379,7 @@ export default function ChatRoute() {
         abortRef.current = null;
       }
     },
-    [isSending, agentId, taskId, handleSSEEvent]
+    [agentId, handleSSEEvent, requireAuth]
   );
 
   // Auto-send from ?q= query param
@@ -386,8 +403,7 @@ export default function ChatRoute() {
   return (
     <Flex
       direction="column"
-      className="h-screen bg-background"
-      style={{ paddingTop: 'var(--sat)' }}
+      className="h-full bg-background"
     >
       {/* Header */}
       <Flex
@@ -504,5 +520,15 @@ export default function ChatRoute() {
         disabled={isSending || !agentId}
       />
     </Flex>
+  );
+}
+
+export default function ChatRoute() {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoading />}>
+        <ChatContent />
+      </Suspense>
+    </ErrorBoundary>
   );
 }

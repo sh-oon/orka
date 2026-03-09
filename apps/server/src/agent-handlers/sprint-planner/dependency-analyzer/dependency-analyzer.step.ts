@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class DependencyAnalyzerStep implements PipelineStep {
   };
   private readonly logger = new Logger(DependencyAnalyzerStep.name);
 
-  constructor(private analyzerService: DependencyAnalyzerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private analyzerService: DependencyAnalyzerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '백로그 항목 간 의존성을 분석하고 있습니다' }],
@@ -50,7 +54,7 @@ export class DependencyAnalyzerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

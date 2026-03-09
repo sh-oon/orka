@@ -9,3 +9,7 @@ export interface JwtUserPayload {
 export interface AuthenticatedRequest extends Request {
   user: JwtUserPayload;
 }
+
+export interface OptionalAuthRequest extends Request {
+  user?: JwtUserPayload;
+}

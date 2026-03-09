@@ -32,6 +32,10 @@ import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
 import { UsageService } from '../plans/usage.service';
 import { RedisService } from '../redis/redis.service';
 import { TasksService } from '../tasks/tasks.service';
+import { setupSseStream } from './sse-stream.util';
+
+/** Maximum file upload size in bytes (20 MB). */
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 @ApiTags('Conversations')
 @ApiBearerAuth('jwt')
@@ -52,7 +56,7 @@ export class ConversationController {
 
   @Post(':agentId')
   @UseGuards(UsageLimitGuard)
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 20 * 1024 * 1024 } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_FILE_SIZE } }))
   @ApiOperation({ summary: 'Send a message and stream agent response via SSE' })
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiParam({ name: 'agentId', description: 'Target agent ID' })
@@ -67,8 +71,47 @@ export class ConversationController {
   ) {
     await this.agentsService.findOne(agentId);
 
-    // Handle file upload & text extraction
+    const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
+    const taskId = await this.resolveOrCreateTask(agentId, body.taskId, messageParts);
+
+    // Record usage
+    await this.usageService.recordUsage(req.user.id);
+
+    // Set up SSE and send taskId as first event
+    setupSseStream({
+      res,
+      channel: `a2a:${agentId}:${taskId}`,
+      redis: this.redis,
+      logger: this.logger,
+      onMessage: (parsed: unknown) => {
+        const event = parsed as { event: string; data: Record<string, unknown> };
+        res.write(`event: ${event.event}\ndata: ${JSON.stringify(event.data)}\n\n`);
+
+        if (event.data?.final) {
+          res.write('event: done\ndata: {}\n\n');
+          return true;
+        }
+        return false;
+      },
+    });
+
+    // Send taskId as first event after SSE setup
+    res.write(`event: task:init\ndata: ${JSON.stringify({ id: taskId })}\n\n`);
+
+    // Execute handler — all events will be captured since we subscribed first
+    this.agentExecutor.executeAsync(agentId, taskId, userMessage, messageParts);
+  }
+
+  /**
+   * Process an optional file upload and build the user message string
+   * along with the structured message parts array.
+   */
+  private async buildMessageParts(
+    text: string,
+    file: Express.Multer.File | undefined
+  ): Promise<{ userMessage: string; messageParts: Prisma.InputJsonValue }> {
     let fileText = '';
+
     if (file) {
       try {
         await this.minioService.upload(file);
@@ -80,8 +123,8 @@ export class ConversationController {
     }
 
     const userMessage = fileText
-      ? `${body.message}\n\n--- 첨부 파일: ${file!.originalname} ---\n${fileText}`
-      : body.message;
+      ? `${text}\n\n--- 첨부 파일: ${file!.originalname} ---\n${fileText}`
+      : text;
 
     const messageParts: Prisma.InputJsonValue = [{ type: 'text', text: userMessage }];
     if (file) {
@@ -91,61 +134,31 @@ export class ConversationController {
       });
     }
 
-    // 1. Create or resume task
-    let taskId: string;
+    return { userMessage, messageParts };
+  }
 
-    if (body.taskId) {
-      const task = await this.tasksService.findOne(body.taskId);
-      taskId = task.id;
+  /**
+   * Resume an existing task or create a new one, returning the resolved task ID.
+   */
+  private async resolveOrCreateTask(
+    agentId: string,
+    existingTaskId: string | undefined,
+    messageParts: Prisma.InputJsonValue
+  ): Promise<string> {
+    if (existingTaskId) {
+      const task = await this.tasksService.findOne(existingTaskId);
       await this.tasksService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
         await this.tasksService.transition(task.id, TaskState.WORKING);
       }
-    } else {
-      const created = await this.tasksService.create(agentId, {
-        message: { role: 'user', parts: messageParts },
-      });
-      taskId = created.id;
+
+      return task.id;
     }
 
-    // Record usage
-    await this.usageService.recordUsage(req.user.id);
-
-    // 2. Set up SSE headers
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('X-Accel-Buffering', 'no');
-
-    // 3. Send taskId as first event
-    res.write(`event: task:init\ndata: ${JSON.stringify({ id: taskId })}\n\n`);
-
-    // 4. Subscribe to Redis BEFORE executing handler (no race condition)
-    const channel = `a2a:${agentId}:${taskId}`;
-
-    const onMessage = (message: string) => {
-      try {
-        const parsed = JSON.parse(message);
-        res.write(`event: ${parsed.event}\ndata: ${JSON.stringify(parsed.data)}\n\n`);
-
-        if (parsed.data?.final) {
-          res.write('event: done\ndata: {}\n\n');
-          res.end();
-        }
-      } catch (err) {
-        this.logger.error('SSE parse error', err);
-      }
-    };
-
-    await this.redis.subscribe(channel, onMessage);
-
-    res.on('close', async () => {
-      await this.redis.unsubscribe(channel);
-      res.end();
+    const created = await this.tasksService.create(agentId, {
+      message: { role: 'user', parts: messageParts },
     });
-
-    // 5. Now execute handler — all events will be captured
-    this.agentExecutor.executeAsync(agentId, taskId, userMessage, messageParts);
+    return created.id;
   }
 }

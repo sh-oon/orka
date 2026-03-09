@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { ApiDocumentation, ApiExamples, NormalizedApiSpec } from '../types/api-doc.types';
 import { ApiDocSduiService } from './api-doc-sdui.service';
 
@@ -15,16 +16,19 @@ export class ApiDocRendererHandler implements AgentHandler {
   readonly description = 'API 문서를 SDUI 화면으로 렌더링합니다';
   private readonly logger = new Logger(ApiDocRendererHandler.name);
 
-  constructor(private sduiService: ApiDocSduiService) {}
+  constructor(
+    private tasksService: TasksService,
+    private sduiService: ApiDocSduiService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting api-doc-renderer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'API 문서를 SDUI 화면으로 렌더링하고 있습니다' }],
@@ -43,7 +47,7 @@ export class ApiDocRendererHandler implements AgentHandler {
       input.examples
     );
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -55,7 +59,7 @@ export class ApiDocRendererHandler implements AgentHandler {
       { type: 'status', step: 'api-doc-renderer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${input.spec.title} v${input.spec.version} — API 문서`,
       description: `${input.spec.endpoints.length}개 엔드포인트 SDUI 문서`,
       parts: [
@@ -72,7 +76,7 @@ export class ApiDocRendererHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

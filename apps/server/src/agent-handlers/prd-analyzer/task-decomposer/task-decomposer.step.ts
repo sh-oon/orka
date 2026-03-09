@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -23,14 +24,15 @@ export class TaskDecomposerStep implements PipelineStep {
   private readonly logger = new Logger(TaskDecomposerStep.name);
 
   constructor(
+    private tasksService: TasksService,
     private decomposerService: TaskDecomposerService,
     private sduiService: TaskTreeSduiService
   ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '요구사항을 태스크 계층으로 분해하고 있습니다' }],
@@ -57,7 +59,7 @@ export class TaskDecomposerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${taskTree.projectName} — 작업 구조`,
       description: `${taskTree.summary.totalCount}개 태스크`,
       parts: [
@@ -74,7 +76,7 @@ export class TaskDecomposerStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

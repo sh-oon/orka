@@ -22,6 +22,14 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '@/lib/api-client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 
+const sduiBadgeVariantMap: Record<string, 'default' | 'destructive' | 'success' | 'warning'> = {
+  default: 'default',
+  success: 'success',
+  warning: 'warning',
+  error: 'destructive',
+  info: 'default',
+};
+
 // ---------------------------------------------------------------------------
 // Action handler hook
 // ---------------------------------------------------------------------------
@@ -330,7 +338,9 @@ function ListRenderer({ component }: { component: SDUIListComponent }) {
             {item.subtitle && <p className="text-xs text-gray-500">{item.subtitle}</p>}
           </div>
           {item.badge && (
-            <Badge variant={item.badge.variant ?? 'default'}>{item.badge.label}</Badge>
+            <Badge variant={sduiBadgeVariantMap[item.badge.variant ?? 'default']}>
+              {item.badge.label}
+            </Badge>
           )}
         </li>
       ))}

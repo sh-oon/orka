@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 import gsap from 'gsap';
 import { Text } from '../text';
 
@@ -249,7 +249,7 @@ function Calendar({
 
       {/* Day grid */}
       <div className="grid grid-cols-7">
-        {days.map((day, index) => {
+        {days.map((day) => {
           const isCurrentMonth = day.getMonth() === month;
           const isSelected = selectedDate ? isSameDay(day, selectedDate) : false;
           const isToday = isSameDay(day, today);
@@ -257,7 +257,7 @@ function Calendar({
 
           return (
             <button
-              key={`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}-${index}`}
+              key={`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`}
               type="button"
               disabled={disabled}
               onClick={() => {

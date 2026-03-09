@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -18,12 +19,15 @@ export class IntentAnalyzerStep implements PipelineStep {
   };
   private readonly logger = new Logger(IntentAnalyzerStep.name);
 
-  constructor(private analyzerService: IntentAnalyzerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private analyzerService: IntentAnalyzerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램 의도와 엔티티를 분석하고 있습니다' }],
@@ -43,7 +47,7 @@ export class IntentAnalyzerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

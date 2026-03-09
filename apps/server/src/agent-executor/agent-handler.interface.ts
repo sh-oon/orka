@@ -1,12 +1,11 @@
 import type { Prisma } from '@a2a/prisma';
-import type { TasksService } from '../tasks/tasks.service';
 
 export interface AgentHandlerContext {
   agentId: string;
   taskId: string;
   userMessage: string;
   messageParts: Prisma.InputJsonValue;
-  tasksService: TasksService;
+  systemPrompt?: string | null;
 }
 
 export interface AgentHandler {

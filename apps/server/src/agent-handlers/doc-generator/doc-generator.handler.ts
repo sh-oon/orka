@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../tasks/tasks.service';
 import { CriticService } from './services/critic.service';
 import { PlannerService } from './services/planner.service';
 import { StylerService } from './services/styler.service';
@@ -22,6 +23,7 @@ export class DocGeneratorHandler implements AgentHandler {
   private readonly logger = new Logger(DocGeneratorHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private planner: PlannerService,
     private writer: WriterService,
     private styler: StylerService,
@@ -29,16 +31,16 @@ export class DocGeneratorHandler implements AgentHandler {
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
     const state: PipelineState = { userRequest: userMessage, revisionCount: 0 };
 
     this.logger.log(`Starting doc-generator pipeline for task ${taskId}`);
 
     // 1. Transition to WORKING
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     // 2. Planner
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서의 주제와 구조를 설계하고 있습니다' }],
@@ -54,7 +56,7 @@ export class DocGeneratorHandler implements AgentHandler {
     const suffix =
       state.outline.sections.length > 3 ? ` 외 ${state.outline.sections.length - 3}개` : '';
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -69,7 +71,7 @@ export class DocGeneratorHandler implements AgentHandler {
     // 3. Writer + Critic loop
     let writerDone = false;
     while (!writerDone) {
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [
@@ -90,7 +92,7 @@ export class DocGeneratorHandler implements AgentHandler {
         state.criticFeedback
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [
@@ -103,7 +105,7 @@ export class DocGeneratorHandler implements AgentHandler {
       );
 
       // 4. Critic
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '작성된 문서의 정확성과 완성도를 검토합니다' }],
@@ -122,7 +124,7 @@ export class DocGeneratorHandler implements AgentHandler {
         state.revisionCount < MAX_REVISIONS
       ) {
         state.revisionCount++;
-        await tasksService.addMessage(
+        await this.tasksService.addMessage(
           taskId,
           'agent',
           [
@@ -135,7 +137,7 @@ export class DocGeneratorHandler implements AgentHandler {
         );
       } else {
         writerDone = true;
-        await tasksService.addMessage(
+        await this.tasksService.addMessage(
           taskId,
           'agent',
           [
@@ -150,7 +152,7 @@ export class DocGeneratorHandler implements AgentHandler {
     }
 
     // 5. Styler
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '완성된 문서에 레이아웃과 스타일을 적용합니다' }],
@@ -159,7 +161,7 @@ export class DocGeneratorHandler implements AgentHandler {
 
     state.styledDocument = await this.styler.style(state.outline, state.writerOutput!);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서 레이아웃이 완성되었습니다' }],
@@ -167,7 +169,7 @@ export class DocGeneratorHandler implements AgentHandler {
     );
 
     // 6. Artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: state.outline.title,
       description: state.outline.description,
       parts: [
@@ -187,7 +189,7 @@ export class DocGeneratorHandler implements AgentHandler {
     });
 
     // 7. Complete
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

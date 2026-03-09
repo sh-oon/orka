@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LlmService } from '../../../llm/llm.service';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -22,12 +23,15 @@ export class PlannerStep implements PipelineStep {
   };
   private readonly logger = new Logger(PlannerStep.name);
 
-  constructor(private llm: LlmService) {}
+  constructor(
+    private tasksService: TasksService,
+    private llm: LlmService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서의 주제와 구조를 설계하고 있습니다' }],
@@ -61,7 +65,7 @@ export class PlannerStep implements PipelineStep {
       .join(', ');
     const suffix = outline.sections.length > 3 ? ` 외 ${outline.sections.length - 3}개` : '';
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

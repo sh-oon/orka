@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { TaskTree } from '../types/prd.types';
 import { TaskDecomposerService } from './task-decomposer.service';
 import { TaskTreeSduiService } from './task-tree-sdui.service';
@@ -17,18 +18,19 @@ export class TaskDecomposerHandler implements AgentHandler {
   private readonly logger = new Logger(TaskDecomposerHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private decomposerService: TaskDecomposerService,
     private sduiService: TaskTreeSduiService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting task-decomposer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '요구사항을 태스크 계층으로 분해하고 있습니다' }],
@@ -62,7 +64,7 @@ export class TaskDecomposerHandler implements AgentHandler {
 
     const screen = this.sduiService.buildTaskTreeScreen(taskTree);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -74,7 +76,7 @@ export class TaskDecomposerHandler implements AgentHandler {
       { type: 'status', step: 'task-decomposer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${taskTree.projectName} — 작업 구조`,
       description: `${taskTree.summary.totalCount}개 태스크`,
       parts: [
@@ -91,7 +93,7 @@ export class TaskDecomposerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

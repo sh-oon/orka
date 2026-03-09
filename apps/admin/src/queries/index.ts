@@ -4,7 +4,9 @@ export {
   useAgentCard,
   useAgents,
   useAllAgents,
+  useInfiniteAgents,
   useToggleAgentPublic,
+  useUpdateSystemPrompt,
 } from './use-agents';
 export { apiKeyKeys, useApiKeys, useCreateApiKey, useDeleteApiKey } from './use-api-keys';
 export {

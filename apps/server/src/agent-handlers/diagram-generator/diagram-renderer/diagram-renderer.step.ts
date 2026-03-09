@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -21,12 +22,15 @@ export class DiagramRendererStep implements PipelineStep {
   };
   private readonly logger = new Logger(DiagramRendererStep.name);
 
-  constructor(private sduiService: DiagramSduiService) {}
+  constructor(
+    private tasksService: TasksService,
+    private sduiService: DiagramSduiService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램을 최종 렌더링하고 있습니다' }],
@@ -56,7 +60,7 @@ export class DiagramRendererStep implements PipelineStep {
     });
 
     // 1. SDUI screen artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${intent.title} — 다이어그램`,
       description: `${intent.diagramType} 다이어그램 (품질: ${review.overallScore}/10)`,
       parts: [
@@ -75,7 +79,7 @@ export class DiagramRendererStep implements PipelineStep {
 
     // 2. .mmd file artifact for download
     const mmdBase64 = Buffer.from(finalMermaidCode, 'utf-8').toString('base64');
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${intent.title}.mmd`,
       description: 'Mermaid diagram file',
       parts: [
@@ -92,7 +96,7 @@ export class DiagramRendererStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

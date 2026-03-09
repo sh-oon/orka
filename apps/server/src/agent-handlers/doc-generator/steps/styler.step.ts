@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -21,12 +22,15 @@ export class StylerStep implements PipelineStep {
   };
   private readonly logger = new Logger(StylerStep.name);
 
-  constructor(private stylerService: StylerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private stylerService: StylerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '완성된 문서에 레이아웃과 스타일을 적용합니다' }],
@@ -46,7 +50,7 @@ export class StylerStep implements PipelineStep {
 
     this.logger.log(`Document styled: screen "${styledDocument.screen.title}"`);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서 레이아웃이 완성되었습니다' }],
@@ -54,7 +58,7 @@ export class StylerStep implements PipelineStep {
     );
 
     // Create artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: outline.title,
       description: outline.description,
       parts: [

@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react';
-import { Alert, AlertDescription, Button, Checkbox, PasswordField, Text, TextField } from '@a2a/ui';
+import { Button, Checkbox, PasswordField, TextField } from '@a2a/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { loginSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/stores/auth';
+import { AuthFormLayout } from './auth-form-layout';
 
 const REMEMBERED_EMAIL_KEY = 'a2a_remembered_email';
 
@@ -45,70 +46,13 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
-        <header className="mb-8 text-center">
-          <Text
-            typography="title-xl-bold"
-            as="h1"
-          >
-            Sign In
-          </Text>
-          <p className="mt-2 text-sm text-gray-600">Welcome back to the A2A Platform</p>
-        </header>
-
-        {error && (
-          <Alert
-            variant="error"
-            className="mb-6"
-            data-test-id="login-error"
-          >
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-5"
-          data-test-id="login-form"
-        >
-          <TextField
-            label="Email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            data-test-id="login-email"
-          />
-          <PasswordField
-            label="Password"
-            placeholder="Your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            data-test-id="login-password"
-          />
-          <Checkbox
-            checked={rememberEmail}
-            onCheckedChange={setRememberEmail}
-            label="Remember email"
-            size="sm"
-            data-test-id="login-remember-email"
-          />
-          <Button
-            type="submit"
-            loading={isSubmitting}
-            disabled={isSubmitting}
-            data-test-id="login-submit"
-          >
-            Sign In
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
+    <AuthFormLayout
+      title="Sign In"
+      subtitle="Welcome back to the A2A Platform"
+      error={error}
+      errorTestId="login-error"
+      footer={
+        <>
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
@@ -117,8 +61,48 @@ export function LoginPage() {
           >
             Create one
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-5"
+        data-test-id="login-form"
+      >
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+          data-test-id="login-email"
+        />
+        <PasswordField
+          label="Password"
+          placeholder="Your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+          data-test-id="login-password"
+        />
+        <Checkbox
+          checked={rememberEmail}
+          onCheckedChange={setRememberEmail}
+          label="Remember email"
+          size="sm"
+          data-test-id="login-remember-email"
+        />
+        <Button
+          type="submit"
+          disabled={isSubmitting}
+          data-test-id="login-submit"
+        >
+          {isSubmitting ? 'Signing in...' : 'Sign In'}
+        </Button>
+      </form>
+    </AuthFormLayout>
   );
 }

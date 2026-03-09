@@ -20,6 +20,9 @@ export interface ParsedSSEEvent {
   data: SSEEvent;
 }
 
+/** Default request timeout in milliseconds (30 seconds). */
+const DEFAULT_TIMEOUT_MS = 30_000;
+
 /**
  * Configuration options for the A2A client.
  */
@@ -30,6 +33,8 @@ export interface A2AClientConfig {
   agentId: string;
   /** The API key used for authenticating requests. */
   apiKey: string;
+  /** Request timeout in milliseconds. Defaults to 30000 (30s). */
+  timeout?: number;
 }
 
 /**
@@ -57,7 +62,8 @@ export class A2AClient {
    */
   async discover(): Promise<AgentCard> {
     const res = await fetch(
-      `${this.config.baseUrl}/agents/${this.config.agentId}/.well-known/agent.json`
+      `${this.config.baseUrl}/agents/${this.config.agentId}/.well-known/agent.json`,
+      { signal: AbortSignal.timeout(this.timeoutMs) }
     );
     if (!res.ok) throw new Error(`Discovery failed: ${res.status}`);
     return res.json();
@@ -187,6 +193,12 @@ export class A2AClient {
     let aborted = false;
     const controller = new AbortController();
 
+    // Apply timeout to the initial connection only; once streaming starts
+    // the connection stays open until the server closes it or the client aborts.
+    const timeoutId = setTimeout(() => {
+      if (!aborted) controller.abort();
+    }, this.timeoutMs);
+
     try {
       const res = await fetch(url, {
         headers: {
@@ -195,6 +207,8 @@ export class A2AClient {
         },
         signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (!res.ok || !res.body) {
         throw new Error(`Stream failed: ${res.status}`);
@@ -236,6 +250,7 @@ export class A2AClient {
         if (!aborted) onError?.(err as Error);
       });
     } catch (err) {
+      clearTimeout(timeoutId);
       onError?.(err as Error);
     }
 
@@ -243,6 +258,11 @@ export class A2AClient {
       aborted = true;
       controller.abort();
     };
+  }
+
+  /** Resolved timeout value in milliseconds. */
+  private get timeoutMs(): number {
+    return this.config.timeout ?? DEFAULT_TIMEOUT_MS;
   }
 
   /**
@@ -271,6 +291,7 @@ export class A2AClient {
         Authorization: `Bearer ${this.config.apiKey}`,
       },
       body: JSON.stringify(request),
+      signal: AbortSignal.timeout(this.timeoutMs),
     });
 
     if (!res.ok) {

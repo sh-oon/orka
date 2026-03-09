@@ -31,7 +31,7 @@ export function useAgents() {
 }
 
 /** 공개 에이전트만 조회 (사용자에게 노출할 에이전트) */
-export function usePublicAgents() {
+export function usePublicAgents(options?: { initialData?: AgentRecord[] }) {
   return useSuspenseQuery({
     queryKey: agentKeys.public,
     queryFn: async () => {
@@ -39,6 +39,7 @@ export function usePublicAgents() {
         .get('api/agents', { searchParams: { public: 'true' } })
         .json<AgentRecord[]>();
     },
+    ...(options?.initialData ? { initialData: options.initialData } : {}),
   });
 }
 

@@ -1,4 +1,4 @@
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 import { Text } from '../text';
 
 // ---------------------------------------------------------------------------

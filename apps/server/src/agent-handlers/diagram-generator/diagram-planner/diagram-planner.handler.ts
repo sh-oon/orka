@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { IntentAnalyzerService } from '../intent-analyzer/intent-analyzer.service';
 import type { DiagramIntent } from '../types/diagram.types';
 import { DiagramPlannerService } from './diagram-planner.service';
@@ -17,16 +18,17 @@ export class DiagramPlannerHandler implements AgentHandler {
   private readonly logger = new Logger(DiagramPlannerHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private plannerService: DiagramPlannerService,
     private analyzerService: IntentAnalyzerService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting diagram-planner for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let intent: DiagramIntent;
 
@@ -36,7 +38,7 @@ export class DiagramPlannerHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, analyzing intent first');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '다이어그램 의도를 먼저 분석하고 있습니다' }],
@@ -45,7 +47,7 @@ export class DiagramPlannerHandler implements AgentHandler {
 
       intent = await this.analyzerService.analyze(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${intent.title}" 의도 분석 완료` }],
@@ -53,7 +55,7 @@ export class DiagramPlannerHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램 노드와 엣지 레이아웃을 계획하고 있습니다' }],
@@ -62,7 +64,7 @@ export class DiagramPlannerHandler implements AgentHandler {
 
     const plan = await this.plannerService.plan(intent);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -76,7 +78,7 @@ export class DiagramPlannerHandler implements AgentHandler {
       { type: 'status', step: 'diagram-planner', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${plan.title} — 다이어그램 계획`,
       description: plan.layoutNotes,
       parts: [
@@ -92,7 +94,7 @@ export class DiagramPlannerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

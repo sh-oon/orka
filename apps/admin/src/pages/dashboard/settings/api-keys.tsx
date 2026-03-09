@@ -7,12 +7,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Field,
+  Input,
   toast,
 } from '@a2a/ui';
 import { useApiKeys, useCreateApiKey, useDeleteApiKey } from '@/queries';
 import { type ApiKeyRecord, createApiKeySchema } from '@/schemas';
 import { Card, CardContent } from '@/shared/ui/card';
-import { LabeledInput } from '@/shared/ui/labeled-input';
 
 export function ApiKeysPage() {
   const { data: keys } = useApiKeys();
@@ -145,14 +146,21 @@ export function ApiKeysPage() {
               onSubmit={handleCreate}
               className="mt-4 space-y-4"
             >
-              <LabeledInput
+              <Field
                 label="Key Name"
-                value={newKeyName}
-                onChange={(e) => setNewKeyName(e.target.value)}
-                placeholder="e.g. Production, CI/CD"
                 required
-                data-test-id="api-keys-name-input"
-              />
+              >
+                {(fieldProps) => (
+                  <Input
+                    {...fieldProps}
+                    value={newKeyName}
+                    onChange={(e) => setNewKeyName(e.target.value)}
+                    placeholder="e.g. Production, CI/CD"
+                    required
+                    data-test-id="api-keys-name-input"
+                  />
+                )}
+              </Field>
               <DialogFooter>
                 <Button
                   type="button"

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class ScenarioDesignerStep implements PipelineStep {
   };
   private readonly logger = new Logger(ScenarioDesignerStep.name);
 
-  constructor(private designerService: ScenarioDesignerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private designerService: ScenarioDesignerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 시나리오를 설계하고 있습니다' }],
@@ -55,7 +59,7 @@ export class ScenarioDesignerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

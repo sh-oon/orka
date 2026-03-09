@@ -40,39 +40,41 @@ model OAuthAccount {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerId])
+  @@index([userId])
   @@map("oauth_accounts")
 }
 
 model ApiKey {
-  id        String   @id @default(cuid())
-  name      String
-  keyHash   String   @unique @map("key_hash")
-  keyPrefix String   @map("key_prefix")
-  userId    String   @map("user_id")
-  createdAt DateTime @default(now()) @map("created_at")
-  expiresAt DateTime? @map("expires_at")
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique @map("key_hash")
+  keyPrefix  String    @map("key_prefix")
+  userId     String    @map("user_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  expiresAt  DateTime? @map("expires_at")
   lastUsedAt DateTime? @map("last_used_at")
-  isActive  Boolean  @default(true) @map("is_active")
+  isActive   Boolean   @default(true) @map("is_active")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("api_keys")
 }
 
 model Agent {
-  id              String   @id @default(cuid())
-  name            String
-  description     String   @default("")
-  url             String?
-  version         String   @default("1.0.0")
+  id               String  @id @default(cuid())
+  name             String
+  description      String  @default("")
+  url              String?
+  version          String  @default("1.0.0")
   documentationUrl String? @map("documentation_url")
-  providerOrg     String?  @map("provider_org")
-  providerUrl     String?  @map("provider_url")
+  providerOrg      String? @map("provider_org")
+  providerUrl      String? @map("provider_url")
 
   // Capabilities
   streaming              Boolean @default(false)
   pushNotifications      Boolean @default(false) @map("push_notifications")
-  stateTransitionHistory Boolean @default(true)  @map("state_transition_history")
+  stateTransitionHistory Boolean @default(true) @map("state_transition_history")
 
   // Input/Output modes
   defaultInputModes  String[] @default(["text"]) @map("default_input_modes")
@@ -80,6 +82,9 @@ model Agent {
 
   // Auth schemes for the agent
   authSchemes String[] @default([]) @map("auth_schemes")
+
+  // System prompt (overrides handler default when set)
+  systemPrompt String? @map("system_prompt")
 
   isActive  Boolean  @default(true) @map("is_active")
   isPublic  Boolean  @default(true) @map("is_public")
@@ -92,6 +97,8 @@ model Agent {
   tasks      Task[]
   planAgents PlanAgent[]
 
+  @@index([userId])
+  @@index([userId, isActive])
   @@map("agents")
 }
 
@@ -107,6 +114,7 @@ model AgentSkill {
 
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
 
+  @@index([agentId])
   @@map("agent_skills")
 }
 
@@ -131,11 +139,15 @@ model Task {
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
-  agent          Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  statusHistory  TaskStatusHistory[]
-  messages       TaskMessage[]
-  artifacts      TaskArtifact[]
+  agent         Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  statusHistory TaskStatusHistory[]
+  messages      TaskMessage[]
+  artifacts     TaskArtifact[]
 
+  @@index([agentId])
+  @@index([sessionId])
+  @@index([agentId, state])
+  @@index([agentId, createdAt])
   @@map("tasks")
 }
 
@@ -148,19 +160,23 @@ model TaskStatusHistory {
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
+  @@index([taskId])
+  @@index([taskId, timestamp])
   @@map("task_status_history")
 }
 
 model TaskMessage {
   id        String   @id @default(cuid())
   taskId    String   @map("task_id")
-  role      String   // 'user' | 'agent'
-  parts     Json     // Part[]
+  role      String // 'user' | 'agent'
+  parts     Json // Part[]
   metadata  Json?
   createdAt DateTime @default(now()) @map("created_at")
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
+  @@index([taskId])
+  @@index([taskId, createdAt])
   @@map("task_messages")
 }
 
@@ -169,7 +185,7 @@ model TaskArtifact {
   taskId      String   @map("task_id")
   name        String?
   description String?
-  parts       Json     // Part[]
+  parts       Json // Part[]
   index       Int      @default(0)
   append      Boolean  @default(false)
   lastChunk   Boolean  @default(false) @map("last_chunk")
@@ -178,6 +194,8 @@ model TaskArtifact {
 
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
+  @@index([taskId])
+  @@index([taskId, index])
   @@map("task_artifacts")
 }
 

@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { DocumentParserService } from './document-parser.service';
 
 @Injectable()
@@ -14,16 +15,19 @@ export class DocumentParserHandler implements AgentHandler {
   readonly description = 'PRD/기획 문서를 구조화된 형태로 파싱합니다';
   private readonly logger = new Logger(DocumentParserHandler.name);
 
-  constructor(private parserService: DocumentParserService) {}
+  constructor(
+    private tasksService: TasksService,
+    private parserService: DocumentParserService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting document-parser for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서를 분석하고 구조를 파싱하고 있습니다' }],
@@ -32,7 +36,7 @@ export class DocumentParserHandler implements AgentHandler {
 
     const parsed = await this.parserService.parse(userMessage);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -44,7 +48,7 @@ export class DocumentParserHandler implements AgentHandler {
       { type: 'status', step: 'document-parser', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: parsed.title,
       description: parsed.summary,
       parts: [
@@ -60,7 +64,7 @@ export class DocumentParserHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

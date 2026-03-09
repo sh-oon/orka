@@ -4,6 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../tasks/tasks.service';
 
 @Injectable()
 export class DiagramGeneratorHandler implements AgentHandler {
@@ -12,20 +13,22 @@ export class DiagramGeneratorHandler implements AgentHandler {
   readonly description = '텍스트 설명으로부터 Mermaid 다이어그램을 생성합니다';
   private readonly logger = new Logger(DiagramGeneratorHandler.name);
 
+  constructor(private tasksService: TasksService) {}
+
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
     this.logger.log(`Diagram Generator virtual handler invoked for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(taskId, 'agent', [
+    await this.tasksService.addMessage(taskId, 'agent', [
       {
         type: 'text',
         text: 'Diagram Generator는 파이프라인으로 실행됩니다. 오케스트레이터를 통해 호출해주세요.',
       },
     ]);
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
   }
 }

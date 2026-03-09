@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class RiskAssessorStep implements PipelineStep {
   };
   private readonly logger = new Logger(RiskAssessorStep.name);
 
-  constructor(private assessorService: RiskAssessorService) {}
+  constructor(
+    private tasksService: TasksService,
+    private assessorService: RiskAssessorService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '스프린트 계획의 리스크를 평가하고 있습니다' }],
@@ -50,7 +54,7 @@ export class RiskAssessorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

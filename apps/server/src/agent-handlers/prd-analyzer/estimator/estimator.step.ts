@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -23,14 +24,15 @@ export class EstimatorStep implements PipelineStep {
   private readonly logger = new Logger(EstimatorStep.name);
 
   constructor(
+    private tasksService: TasksService,
     private estimatorService: EstimatorService,
     private sduiService: TaskTreeSduiService
   ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '태스크에 스토리 포인트와 우선순위를 추정하고 있습니다' }],
@@ -57,7 +59,7 @@ export class EstimatorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${estimated.projectName} — 추정 결과`,
       description: `${estimated.summary.totalStoryPoints} SP, ~${estimated.summary.estimatedTotalDays}일`,
       parts: [
@@ -74,7 +76,7 @@ export class EstimatorStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -22,12 +23,15 @@ export class DocReviewerStep implements PipelineStep {
   };
   private readonly logger = new Logger(DocReviewerStep.name);
 
-  constructor(private reviewerService: DocReviewerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private reviewerService: DocReviewerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '생성된 문서와 예제의 품질을 리뷰하고 있습니다' }],
@@ -63,7 +67,7 @@ export class DocReviewerStep implements PipelineStep {
           `requesting revision (${state.revisionCount}/${state.maxRevisions})`
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [
@@ -79,7 +83,7 @@ export class DocReviewerStep implements PipelineStep {
 
       this.logger.log(`Doc review score ${review.overallScore}/10 — proceeding to renderer`);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [

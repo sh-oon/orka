@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class CoverageAnalyzerStep implements PipelineStep {
   };
   private readonly logger = new Logger(CoverageAnalyzerStep.name);
 
-  constructor(private analyzerService: CoverageAnalyzerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private analyzerService: CoverageAnalyzerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 커버리지를 분석하고 있습니다' }],
@@ -54,7 +58,7 @@ export class CoverageAnalyzerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

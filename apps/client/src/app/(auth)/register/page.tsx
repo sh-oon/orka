@@ -39,7 +39,7 @@ export default function RegisterRoute() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
+    <div className="flex min-h-full flex-col items-center justify-center bg-background px-6">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-10 text-center">

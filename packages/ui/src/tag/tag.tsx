@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 import { Text } from '../text';
 import type { Typography } from '../text/text.variants';
 import type { TagVariants } from './tag.variants';

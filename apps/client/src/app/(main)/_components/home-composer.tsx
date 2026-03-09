@@ -6,6 +6,7 @@ import { cn } from '@a2a/utils';
 import { ArrowUp, Globe, Paperclip, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRouter } from 'next/navigation';
+import { useRequireAuth } from '@/hooks/use-require-auth';
 
 const MAX_HEIGHT = 120;
 
@@ -15,6 +16,7 @@ interface HomeComposerProps {
 
 export function HomeComposer({ className }: HomeComposerProps) {
   const router = useRouter();
+  const { requireAuth } = useRequireAuth();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -27,6 +29,7 @@ export function HomeComposer({ className }: HomeComposerProps) {
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: text triggers textarea resize
   useEffect(() => {
     resizeTextarea();
   }, [text, resizeTextarea]);
@@ -35,6 +38,7 @@ export function HomeComposer({ className }: HomeComposerProps) {
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed) return;
+    if (!requireAuth(`/chat?q=${encodeURIComponent(trimmed)}`)) return;
     router.push(`/chat?q=${encodeURIComponent(trimmed)}`);
   }
 

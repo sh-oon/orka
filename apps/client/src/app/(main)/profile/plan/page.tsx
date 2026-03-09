@@ -1,9 +1,8 @@
 'use client';
 
 import { Flex, Spinner, Text } from '@a2a/ui';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useMyUsage } from '@/queries';
+import { PageHeader } from '@/shared/ui/page-header';
 import { PageLayout } from '@/shared/ui/page-layout';
 
 function UsageBar({ label, value, max }: { label: string; value: number; max: number }) {
@@ -46,25 +45,12 @@ export default function PlanRoute() {
   return (
     <PageLayout>
       {/* Header */}
-      <Flex
-        align="center"
-        gap={3}
+      <PageHeader
+        title="내 플랜"
+        backHref="/profile"
         className="mb-6"
-      >
-        <Link
-          href="/profile"
-          className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
-          data-test-id="plan-back"
-        >
-          <ArrowLeft size={20} />
-        </Link>
-        <Text
-          as="h1"
-          typography="title-md-bold"
-        >
-          내 플랜
-        </Text>
-      </Flex>
+        data-test-id="plan-header"
+      />
 
       {isLoading && (
         <Flex

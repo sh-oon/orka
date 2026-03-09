@@ -1,17 +1,6 @@
 import { Badge, Button, Icon, Spinner, Text } from '@a2a/ui';
 import { useTasksByAgentLazy } from '@/queries';
-
-const stateVariant: Record<
-  string,
-  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
-> = {
-  submitted: 'secondary',
-  working: 'warning',
-  'input-required': 'warning',
-  completed: 'success',
-  canceled: 'default',
-  failed: 'destructive',
-};
+import { taskStateVariant } from '@/shared/lib/task-state-variant';
 
 export interface ConversationHistoryProps {
   agentId: string;
@@ -104,7 +93,7 @@ export function ConversationHistory({
                       >
                         {task.id.slice(0, 8)}...
                       </Text>
-                      <Badge variant={stateVariant[task.status.state] ?? 'default'}>
+                      <Badge variant={taskStateVariant[task.status.state] ?? 'default'}>
                         {task.status.state}
                       </Badge>
                     </div>

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -85,14 +85,21 @@
       }
     },
     {
-      "includes": ["apps/admin/src/**/*.tsx", "apps/admin/src/**/*.jsx", "packages/ui/**/*.tsx"],
+      "includes": [
+        "apps/admin/src/**/*.tsx",
+        "apps/admin/src/**/*.jsx",
+        "apps/client/src/**/*.tsx",
+        "apps/client/src/**/*.jsx",
+        "packages/ui/**/*.tsx"
+      ],
       "linter": {
         "rules": {
           "a11y": {
             "recommended": true
           },
           "correctness": {
-            "useExhaustiveDependencies": "warn"
+            "useExhaustiveDependencies": "warn",
+            "useHookAtTopLevel": "error"
           }
         }
       }

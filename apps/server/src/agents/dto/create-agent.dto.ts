@@ -84,4 +84,8 @@ export class CreateAgentDto {
   @Type(() => CreateSkillDto)
   @IsOptional()
   skills?: CreateSkillDto[];
+
+  @IsString()
+  @IsOptional()
+  systemPrompt?: string;
 }

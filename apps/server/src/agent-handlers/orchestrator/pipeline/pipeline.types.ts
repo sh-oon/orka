@@ -1,5 +1,3 @@
-import type { TasksService } from '../../../tasks/tasks.service';
-
 export interface StepMetadata {
   description: string;
   domain: string;
@@ -33,7 +31,6 @@ export interface SharedState {
 export interface PipelineStepContext {
   taskId: string;
   agentId: string;
-  tasksService: TasksService;
 }
 
 export interface PipelineStep {

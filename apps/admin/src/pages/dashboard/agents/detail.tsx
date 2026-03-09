@@ -1,20 +1,26 @@
-import { Badge, Button, Switch, Text } from '@a2a/ui';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Badge,
+  Button,
+  MarkdownRenderer,
+  Switch,
+  TabContent,
+  TabList,
+  Tabs,
+  TabTrigger,
+  Text,
+  Textarea,
+} from '@a2a/ui';
 import { Link, useParams } from 'react-router-dom';
-import { useAgent, useAgentCard, useTasksByAgent, useToggleAgentPublic } from '@/queries';
+import {
+  useAgent,
+  useAgentCard,
+  useTasksByAgent,
+  useToggleAgentPublic,
+  useUpdateSystemPrompt,
+} from '@/queries';
+import { taskStateVariant } from '@/shared/lib/task-state-variant';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
-
-const stateVariant: Record<
-  string,
-  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
-> = {
-  submitted: 'secondary',
-  working: 'warning',
-  'input-required': 'warning',
-  completed: 'success',
-  canceled: 'default',
-  failed: 'destructive',
-  unknown: 'default',
-};
 
 export function AgentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -23,6 +29,23 @@ export function AgentDetailPage() {
   const { data: tasks } = useTasksByAgent(id!);
   const { data: agentCard } = useAgentCard(id!);
   const togglePublic = useToggleAgentPublic(id!);
+  const updateSystemPrompt = useUpdateSystemPrompt(id!);
+
+  const [promptDraft, setPromptDraft] = useState(agent.systemPrompt ?? '');
+  const isDirty = promptDraft !== (agent.systemPrompt ?? '');
+
+  useEffect(() => {
+    setPromptDraft(agent.systemPrompt ?? '');
+  }, [agent.systemPrompt]);
+
+  const handleSavePrompt = useCallback(() => {
+    const value = promptDraft.trim() || null;
+    updateSystemPrompt.mutate(value);
+  }, [promptDraft, updateSystemPrompt]);
+
+  const handleResetPrompt = useCallback(() => {
+    setPromptDraft(agent.systemPrompt ?? '');
+  }, [agent.systemPrompt]);
 
   return (
     <section aria-label={`Agent: ${agent.name}`}>
@@ -58,6 +81,81 @@ export function AgentDetailPage() {
           </Link>
         </div>
       </div>
+
+      {/* System Prompt Editor */}
+      <Card
+        className="mt-6"
+        data-test-id="agent-system-prompt"
+      >
+        <CardHeader>
+          <CardTitle>System Prompt</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="write">
+            <TabList className="w-fit">
+              <TabTrigger value="write">Write</TabTrigger>
+              <TabTrigger value="preview">Preview</TabTrigger>
+            </TabList>
+            <TabContent value="write">
+              <Textarea
+                value={promptDraft}
+                onChange={(e) => setPromptDraft(e.target.value)}
+                placeholder="마크다운으로 시스템 프롬프트를 입력하세요. 비워두면 기본 프롬프트가 사용됩니다."
+                rows={12}
+                className="font-mono text-sm"
+                data-test-id="agent-system-prompt-input"
+              />
+            </TabContent>
+            <TabContent value="preview">
+              <div
+                className="min-h-[240px] rounded-md border border-gray-200 bg-gray-50 p-4"
+                data-test-id="agent-system-prompt-preview"
+              >
+                {promptDraft.trim() ? (
+                  <MarkdownRenderer>{promptDraft}</MarkdownRenderer>
+                ) : (
+                  <Text
+                    as="p"
+                    typography="body-sm-regular"
+                    className="text-gray-400"
+                  >
+                    프롬프트를 입력하면 여기에 미리보기가 표시됩니다.
+                  </Text>
+                )}
+              </div>
+            </TabContent>
+          </Tabs>
+          <div className="mt-3 flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleSavePrompt}
+              disabled={!isDirty || updateSystemPrompt.isPending}
+              data-test-id="agent-system-prompt-save"
+            >
+              {updateSystemPrompt.isPending ? 'Saving...' : 'Save'}
+            </Button>
+            {isDirty && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleResetPrompt}
+                data-test-id="agent-system-prompt-reset"
+              >
+                Reset
+              </Button>
+            )}
+            {updateSystemPrompt.isSuccess && !isDirty && (
+              <Text
+                as="span"
+                typography="body-sm-regular"
+                className="text-green-600"
+              >
+                Saved
+              </Text>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Details */}
@@ -249,7 +347,7 @@ export function AgentDetailPage() {
                         {task.id}
                       </Text>
                     </Link>
-                    <Badge variant={stateVariant[task.status.state] ?? 'default'}>
+                    <Badge variant={taskStateVariant[task.status.state] ?? 'default'}>
                       {task.status.state}
                     </Badge>
                   </li>

@@ -147,3 +147,13 @@ export const alignClassMap: Record<TextAlign, string> = {
   center: 'text-center',
   right: 'text-right',
 };
+
+// ---------------------------------------------------------------------------
+// Text Color
+// ---------------------------------------------------------------------------
+
+export const colorClassMap = {
+  foreground: 'text-foreground',
+  muted: 'text-muted-foreground',
+  inherit: 'text-inherit',
+} as const;

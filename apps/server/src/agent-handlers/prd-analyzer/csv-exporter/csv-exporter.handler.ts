@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { EstimatedTaskTree } from '../types/prd.types';
 import { CsvExporterService } from './csv-exporter.service';
 
@@ -15,16 +16,19 @@ export class CsvExporterHandler implements AgentHandler {
   readonly description = '추정된 태스크 트리를 Jira 가져오기용 CSV로 내보냅니다';
   private readonly logger = new Logger(CsvExporterHandler.name);
 
-  constructor(private csvService: CsvExporterService) {}
+  constructor(
+    private tasksService: TasksService,
+    private csvService: CsvExporterService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting csv-exporter for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'CSV 파일을 생성하고 있습니다' }],
@@ -35,7 +39,7 @@ export class CsvExporterHandler implements AgentHandler {
     const csv = this.csvService.export(taskTree);
     const csvBase64 = Buffer.from(csv, 'utf-8').toString('base64');
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -47,7 +51,7 @@ export class CsvExporterHandler implements AgentHandler {
       { type: 'status', step: 'csv-exporter', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${taskTree.projectKey}-tasks.csv`,
       description: 'Jira bulk import CSV',
       parts: [
@@ -64,7 +68,7 @@ export class CsvExporterHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

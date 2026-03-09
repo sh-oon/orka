@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -18,14 +19,17 @@ export class WebSearchStep implements PipelineStep {
   };
   private readonly logger = new Logger(WebSearchStep.name);
 
-  constructor(private tavilySearch: TavilySearchService) {}
+  constructor(
+    private tasksService: TasksService,
+    private tavilySearch: TavilySearchService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
     const query = state.context.userMessage;
     const shortQuery = query.length > 40 ? `${query.slice(0, 40)}…` : query;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `"${shortQuery}" 관련 자료를 웹에서 검색합니다` }],
@@ -44,7 +48,7 @@ export class WebSearchStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

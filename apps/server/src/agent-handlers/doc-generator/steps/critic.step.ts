@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -7,7 +8,7 @@ import type {
 } from '../../orchestrator/pipeline/pipeline.types';
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import { CriticService } from '../services/critic.service';
-import type { CriticFeedback, DocumentOutline, WriterOutput } from '../types/pipeline.types';
+import type { DocumentOutline, WriterOutput } from '../types/pipeline.types';
 
 const PASSING_SCORE = 7;
 
@@ -22,12 +23,15 @@ export class CriticStep implements PipelineStep {
   };
   private readonly logger = new Logger(CriticStep.name);
 
-  constructor(private criticService: CriticService) {}
+  constructor(
+    private tasksService: TasksService,
+    private criticService: CriticService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '작성된 문서의 정확성과 완성도를 검토합니다' }],
@@ -66,7 +70,7 @@ export class CriticStep implements PipelineStep {
         `Critic score ${feedback.overallScore}/10 - sending back to writer (revision ${state.revisionCount})`
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [
@@ -82,7 +86,7 @@ export class CriticStep implements PipelineStep {
 
       this.logger.log(`Critic score ${feedback.overallScore}/10 - proceeding to styler`);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [

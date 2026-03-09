@@ -9,6 +9,6 @@ services:
     volumes:
       - ../packages/ui/src:/app/packages/ui/src
       - ../packages/ui/.storybook:/app/packages/ui/.storybook
-      - ../packages/lib/src:/app/packages/lib/src
+      - ../packages/tokens/src:/app/packages/tokens/src
     environment:
       - CHOKIDAR_USEPOLLING=true

@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { DocumentParserService } from '../document-parser/document-parser.service';
 import type { ParsedDocument } from '../types/prd.types';
 import { RequirementExtractorService } from './requirement-extractor.service';
@@ -17,16 +18,17 @@ export class RequirementExtractorHandler implements AgentHandler {
   private readonly logger = new Logger(RequirementExtractorHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private extractorService: RequirementExtractorService,
     private parserService: DocumentParserService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting requirement-extractor for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let parsedDocument: ParsedDocument;
 
@@ -36,7 +38,7 @@ export class RequirementExtractorHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, parsing document first');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '문서를 먼저 파싱하고 있습니다' }],
@@ -45,7 +47,7 @@ export class RequirementExtractorHandler implements AgentHandler {
 
       parsedDocument = await this.parserService.parse(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${parsedDocument.title}" 파싱 완료` }],
@@ -53,7 +55,7 @@ export class RequirementExtractorHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '요구사항을 추출하고 분류하고 있습니다' }],
@@ -62,7 +64,7 @@ export class RequirementExtractorHandler implements AgentHandler {
 
     const requirements = await this.extractorService.extract(parsedDocument);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -74,7 +76,7 @@ export class RequirementExtractorHandler implements AgentHandler {
       { type: 'status', step: 'requirement-extractor', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${requirements.projectName} — 요구사항`,
       description: `${requirements.summary.total}개 요구사항 (MoSCoW 분류)`,
       parts: [
@@ -90,7 +92,7 @@ export class RequirementExtractorHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

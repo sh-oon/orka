@@ -1,9 +1,14 @@
-import type { Prisma } from '@a2a/prisma';
+import type { Agent, Prisma } from '@a2a/prisma';
 import { TaskState } from '@a2a/prisma';
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { TasksService } from '../tasks/tasks.service';
 import { AGENT_HANDLERS, type AgentHandler } from './agent-handler.interface';
+
+interface ResolvedAgent {
+  handler: AgentHandler;
+  agent: Agent;
+}
 
 @Injectable()
 export class AgentExecutorService implements OnModuleInit {
@@ -26,40 +31,58 @@ export class AgentExecutorService implements OnModuleInit {
   }
 
   private async syncHandlersToAgents(): Promise<void> {
-    for (const handler of this.handlerMap.values()) {
-      const { handlerId } = handler;
-      const name = handler.name ?? handlerId;
-      const description = handler.description ?? '';
+    const handlers = Array.from(this.handlerMap.values());
+    const handlerIds = handlers.map((h) => h.handlerId);
 
-      // Find agent that has this handlerId in any skill's tags (regardless of userId)
-      const existingAgent = await this.db.agent.findFirst({
-        where: {
-          skills: { some: { tags: { has: handlerId } } },
-        },
-        include: { skills: true },
-      });
+    // Fetch all agents matching any handler tag in a single query
+    const existingAgents = await this.db.agent.findMany({
+      where: {
+        skills: { some: { tags: { hasSome: handlerIds } } },
+      },
+      include: { skills: true },
+    });
 
-      if (existingAgent) {
-        // Ensure it's a public (system) agent and update name/description
-        await this.db.agent.update({
-          where: { id: existingAgent.id },
-          data: { name, description, userId: null },
-        });
-        this.logger.log(`Synced agent: ${name} (updated)`);
-      } else {
-        await this.db.agent.create({
-          data: {
-            name,
-            description,
-            userId: null,
-            skills: {
-              create: [{ name, description, tags: [handlerId] }],
-            },
-          },
-        });
-        this.logger.log(`Synced agent: ${name} (created)`);
+    // Build a lookup: handlerId → existing agent
+    const agentByHandlerId = new Map<string, (typeof existingAgents)[number]>();
+    for (const agent of existingAgents) {
+      for (const skill of agent.skills) {
+        for (const tag of skill.tags) {
+          if (this.handlerMap.has(tag)) {
+            agentByHandlerId.set(tag, agent);
+          }
+        }
       }
     }
+
+    // Upsert all handlers in parallel
+    await Promise.all(
+      handlers.map(async (handler) => {
+        const { handlerId } = handler;
+        const name = handler.name ?? handlerId;
+        const description = handler.description ?? '';
+        const existing = agentByHandlerId.get(handlerId);
+
+        if (existing) {
+          await this.db.agent.update({
+            where: { id: existing.id },
+            data: { name, description, userId: null },
+          });
+          this.logger.log(`Synced agent: ${name} (updated)`);
+        } else {
+          await this.db.agent.create({
+            data: {
+              name,
+              description,
+              userId: null,
+              skills: {
+                create: [{ name, description, tags: [handlerId] }],
+              },
+            },
+          });
+          this.logger.log(`Synced agent: ${name} (created)`);
+        }
+      })
+    );
   }
 
   getHandler(handlerId: string): AgentHandler | undefined {
@@ -93,11 +116,13 @@ export class AgentExecutorService implements OnModuleInit {
     userMessage: string,
     messageParts: Prisma.InputJsonValue
   ): Promise<void> {
-    const handler = await this.resolveHandler(agentId);
-    if (!handler) {
+    const resolved = await this.resolveHandler(agentId);
+    if (!resolved) {
       this.logger.warn(`No handler found for agent ${agentId}, task ${taskId} stays SUBMITTED`);
       return;
     }
+
+    const { handler, agent } = resolved;
 
     try {
       await handler.handle({
@@ -105,7 +130,7 @@ export class AgentExecutorService implements OnModuleInit {
         taskId,
         userMessage,
         messageParts,
-        tasksService: this.tasksService,
+        systemPrompt: agent.systemPrompt,
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
@@ -126,7 +151,7 @@ export class AgentExecutorService implements OnModuleInit {
     }
   }
 
-  private async resolveHandler(agentId: string): Promise<AgentHandler | undefined> {
+  private async resolveHandler(agentId: string): Promise<ResolvedAgent | undefined> {
     const agent = await this.db.agent.findUnique({
       where: { id: agentId },
       include: { skills: true },
@@ -135,8 +160,9 @@ export class AgentExecutorService implements OnModuleInit {
 
     for (const skill of agent.skills) {
       for (const tag of skill.tags) {
-        if (this.handlerMap.has(tag)) {
-          return this.handlerMap.get(tag);
+        const handler = this.handlerMap.get(tag);
+        if (handler) {
+          return { handler, agent };
         }
       }
     }

@@ -1,16 +1,32 @@
-import { Badge, Button, Text } from '@a2a/ui';
+import { useState } from 'react';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Text,
+} from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { useDeletePlan, usePlans } from '@/queries';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 
+interface DeleteTarget {
+  id: string;
+  name: string;
+}
+
 export function PlansPage() {
   const { data: plans } = usePlans();
   const deletePlan = useDeletePlan();
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
-  const handleDelete = (id: string, name: string) => {
-    if (window.confirm(`"${name}" 플랜을 삭제하시겠습니까?`)) {
-      deletePlan.mutate(id);
-    }
+  const handleDeleteConfirm = () => {
+    if (!deleteTarget) return;
+    deletePlan.mutate(deleteTarget.id);
+    setDeleteTarget(null);
   };
 
   return (
@@ -88,7 +104,8 @@ export function PlansPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDelete(plan.id, plan.name)}
+                        onClick={() => setDeleteTarget({ id: plan.id, name: plan.name })}
+                        data-test-id={`plan-delete-${plan.slug}`}
                       >
                         Delete
                       </Button>
@@ -115,6 +132,35 @@ export function PlansPage() {
           </Card>
         )}
       </div>
+
+      <Dialog
+        isOpen={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+      >
+        <DialogHeader>
+          <DialogTitle>Delete Plan</DialogTitle>
+          <DialogDescription>
+            &quot;{deleteTarget?.name}&quot; 플랜을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setDeleteTarget(null)}
+            data-test-id="plan-delete-cancel"
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={deletePlan.isPending}
+            onClick={handleDeleteConfirm}
+            data-test-id="plan-delete-confirm"
+          >
+            {deletePlan.isPending ? 'Deleting...' : 'Delete'}
+          </Button>
+        </DialogFooter>
+      </Dialog>
     </section>
   );
 }

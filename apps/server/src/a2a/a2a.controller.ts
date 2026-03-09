@@ -15,6 +15,7 @@ import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/guards/api-key.guard';
 import { RedisService } from '../redis/redis.service';
 import { A2AService } from './a2a.service';
+import { setupSseStream } from './sse-stream.util';
 
 @ApiTags('A2A Protocol')
 @ApiBearerAuth('api-key')
@@ -58,32 +59,21 @@ export class A2AController {
     @Param('taskId') taskId: string,
     @Res() res: Response
   ) {
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('X-Accel-Buffering', 'no');
+    setupSseStream({
+      res,
+      channel: `a2a:${agentId}:${taskId}`,
+      redis: this.redis,
+      logger: this.logger,
+      onMessage: (parsed: unknown) => {
+        const event = parsed as { event: string; data: Record<string, unknown> };
+        res.write(`event: ${event.event}\ndata: ${JSON.stringify(event.data)}\n\n`);
 
-    const channel = `a2a:${agentId}:${taskId}`;
-
-    const onMessage = (message: string) => {
-      try {
-        const parsed = JSON.parse(message);
-        res.write(`event: ${parsed.event}\ndata: ${JSON.stringify(parsed.data)}\n\n`);
-
-        if (parsed.data?.final) {
+        if (event.data?.final) {
           res.write('event: close\ndata: {}\n\n');
-          res.end();
+          return true;
         }
-      } catch (err) {
-        this.logger.error('SSE parse error', err);
-      }
-    };
-
-    await this.redis.subscribe(channel, onMessage);
-
-    res.on('close', async () => {
-      await this.redis.unsubscribe(channel);
-      res.end();
+        return false;
+      },
     });
   }
 }

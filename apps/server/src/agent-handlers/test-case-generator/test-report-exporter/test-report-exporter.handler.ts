@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { CoverageReport, TestSuite } from '../types/test-case.types';
 import { TestReportExporterService } from './test-report-exporter.service';
 import { TestReportSduiService } from './test-report-sdui.service';
@@ -17,18 +18,19 @@ export class TestReportExporterHandler implements AgentHandler {
   private readonly logger = new Logger(TestReportExporterHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private csvService: TestReportExporterService,
     private sduiService: TestReportSduiService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting test-report-exporter for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 리포트를 생성하고 있습니다' }],
@@ -49,7 +51,7 @@ export class TestReportExporterHandler implements AgentHandler {
       0
     );
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -62,7 +64,7 @@ export class TestReportExporterHandler implements AgentHandler {
     );
 
     // 1. SDUI screen artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${input.testSuite.projectName} — 테스트 리포트`,
       description: `${totalTestCases}개 테스트 케이스, 커버리지 ${input.coverageReport.overallCoverage}%`,
       parts: [
@@ -79,7 +81,7 @@ export class TestReportExporterHandler implements AgentHandler {
     });
 
     // 2. CSV file artifact
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${input.testSuite.projectName}-test-cases.csv`,
       description: `테스트 케이스 CSV — ${totalTestCases} cases`,
       parts: [
@@ -96,7 +98,7 @@ export class TestReportExporterHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

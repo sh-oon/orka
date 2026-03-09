@@ -4,6 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../tasks/tasks.service';
 
 @Injectable()
 export class TestCaseGeneratorHandler implements AgentHandler {
@@ -12,20 +13,22 @@ export class TestCaseGeneratorHandler implements AgentHandler {
   readonly description = '요구사항을 분석하여 테스트 케이스를 자동 생성하고 커버리지를 분석합니다';
   private readonly logger = new Logger(TestCaseGeneratorHandler.name);
 
+  constructor(private tasksService: TasksService) {}
+
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
     this.logger.log(`Test Case Generator virtual handler invoked for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(taskId, 'agent', [
+    await this.tasksService.addMessage(taskId, 'agent', [
       {
         type: 'text',
         text: 'Test Case Generator는 파이프라인으로 실행됩니다. 오케스트레이터를 통해 호출해주세요.',
       },
     ]);
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
   }
 }

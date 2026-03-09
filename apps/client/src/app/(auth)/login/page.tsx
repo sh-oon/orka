@@ -4,13 +4,15 @@ import { type FormEvent, useState } from 'react';
 import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
 import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { loginSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/stores/auth';
 
 export default function LoginRoute() {
   const login = useAuthStore((s) => s.login);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export default function LoginRoute() {
     setIsSubmitting(true);
     try {
       await login(result.data.email, result.data.password);
-      router.push('/');
+      router.push(redirectTo);
     } catch (err) {
       setError(err instanceof Error ? err.message : '로그인에 실패했습니다');
     } finally {
@@ -38,7 +40,7 @@ export default function LoginRoute() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6">
+    <div className="flex min-h-full flex-col items-center justify-center bg-background px-6">
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-10 text-center">

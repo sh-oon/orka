@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class MermaidGeneratorStep implements PipelineStep {
   };
   private readonly logger = new Logger(MermaidGeneratorStep.name);
 
-  constructor(private generatorService: MermaidGeneratorService) {}
+  constructor(
+    private tasksService: TasksService,
+    private generatorService: MermaidGeneratorService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'Mermaid 다이어그램 코드를 생성하고 있습니다' }],
@@ -48,7 +52,7 @@ export class MermaidGeneratorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

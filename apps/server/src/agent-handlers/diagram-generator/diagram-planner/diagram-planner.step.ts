@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class DiagramPlannerStep implements PipelineStep {
   };
   private readonly logger = new Logger(DiagramPlannerStep.name);
 
-  constructor(private plannerService: DiagramPlannerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private plannerService: DiagramPlannerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '다이어그램 노드와 엣지 레이아웃을 계획하고 있습니다' }],
@@ -48,7 +52,7 @@ export class DiagramPlannerStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

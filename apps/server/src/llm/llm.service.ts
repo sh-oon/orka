@@ -31,7 +31,7 @@ export class LlmService {
   }
 
   resolveStepConfig(stepName: string): StepLlmConfig {
-    const provider: LlmProviderName = 'vllm';
+    const provider = this.defaultProvider;
     const model = this.getStepModel(provider, stepName) ?? this.getDefaultModel(provider);
     return { provider, model };
   }

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class DiagramReviewerStep implements PipelineStep {
   };
   private readonly logger = new Logger(DiagramReviewerStep.name);
 
-  constructor(private reviewerService: DiagramReviewerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private reviewerService: DiagramReviewerService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '생성된 다이어그램의 품질을 검토하고 있습니다' }],
@@ -57,7 +61,7 @@ export class DiagramReviewerStep implements PipelineStep {
           `(${state.revisionCount}/${state.maxRevisions})`
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [
@@ -75,7 +79,7 @@ export class DiagramReviewerStep implements PipelineStep {
 
       this.logger.log(`Diagram review score ${review.overallScore}/10 — proceeding to renderer`);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [

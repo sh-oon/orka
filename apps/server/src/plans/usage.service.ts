@@ -82,9 +82,8 @@ export class UsageService {
     };
   }
 
-  async getUserUsage(userId: string) {
-    return this.getMyUsage(userId);
-  }
+  /** @deprecated Use {@link getMyUsage} directly. */
+  getUserUsage = this.getMyUsage.bind(this);
 
   async getUsageOverview() {
     const today = this.todayDate();

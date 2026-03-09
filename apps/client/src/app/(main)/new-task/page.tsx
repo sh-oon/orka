@@ -2,63 +2,41 @@
 
 import { type FormEvent, useState } from 'react';
 import { Button, Flex, Text, Textarea } from '@a2a/ui';
-import { ArrowLeft, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { motion } from 'motion/react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-
-const staggerContainer = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.1 },
-  },
-} as const;
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 300, damping: 30 },
-  },
-};
+import { useRequireAuth } from '@/hooks/use-require-auth';
+import { fadeUp, staggerContainer } from '@/shared/motion-variants';
+import { PageHeader } from '@/shared/ui/page-header';
 
 export default function NewTaskRoute() {
   const router = useRouter();
+  const { requireAuth } = useRequireAuth();
   const [prompt, setPrompt] = useState('');
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!prompt.trim()) return;
-    router.push(`/chat?q=${encodeURIComponent(prompt.trim())}`);
+    const target = `/chat?q=${encodeURIComponent(prompt.trim())}`;
+    if (!requireAuth(target)) return;
+    router.push(target);
   }
 
   return (
     <motion.div
-      className="flex min-h-screen flex-col bg-white dark:bg-gray-950"
-      style={{ paddingTop: 'var(--sat)' }}
+      className="flex min-h-full flex-col bg-white dark:bg-gray-950"
       variants={staggerContainer}
       initial="hidden"
       animate="show"
     >
       {/* Header */}
-      <motion.header
-        variants={fadeUp}
-        className="flex items-center gap-3 px-4 py-3"
-      >
-        <Link
-          href="/"
-          className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
-          data-test-id="new-task-back"
-        >
-          <ArrowLeft size={20} />
-        </Link>
-        <Text
-          as="h1"
-          typography="body-sm-bold"
-        >
-          새 작업 요청
-        </Text>
+      <motion.header variants={fadeUp}>
+        <PageHeader
+          title="새 작업 요청"
+          backHref="/"
+          className="px-4 py-3"
+          data-test-id="new-task-header"
+        />
       </motion.header>
 
       <Flex

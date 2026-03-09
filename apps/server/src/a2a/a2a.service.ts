@@ -11,6 +11,7 @@ import {
 import { Injectable, Logger } from '@nestjs/common';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
+import { serializeTaskDetail } from '../tasks/task-serializer';
 import { TasksService } from '../tasks/tasks.service';
 
 @Injectable()
@@ -62,7 +63,9 @@ export class A2AService {
       );
     }
 
-    await this.agentsService.findOne(agentId);
+    // Validate agent exists (findOne throws NotFoundException if absent)
+    const agent = await this.agentsService.findOne(agentId);
+    this.logger.debug(`Handling message/send for agent "${agent.name}" (${agentId})`);
 
     const userText = this.extractText(params.message.parts);
     const messageParts = params.message.parts as unknown as Prisma.InputJsonValue;
@@ -101,7 +104,7 @@ export class A2AService {
       this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
     }
 
-    return this.successResponse(request.id, this.formatTask(task));
+    return this.successResponse(request.id, serializeTaskDetail(task));
   }
 
   private async handleTasksGet(request: JSONRPCRequest): Promise<JSONRPCResponse> {
@@ -111,7 +114,7 @@ export class A2AService {
     }
 
     const task = await this.tasksService.findOne(params.id);
-    return this.successResponse(request.id, this.formatTask(task, params.historyLength));
+    return this.successResponse(request.id, serializeTaskDetail(task, params.historyLength));
   }
 
   private async handleTasksCancel(request: JSONRPCRequest): Promise<JSONRPCResponse> {
@@ -122,37 +125,7 @@ export class A2AService {
 
     await this.tasksService.cancel(params.id);
     const task = await this.tasksService.findOne(params.id);
-    return this.successResponse(request.id, this.formatTask(task));
-  }
-
-  private formatTask(task: Awaited<ReturnType<TasksService['findOne']>>, historyLength?: number) {
-    const latestStatus = task.statusHistory?.[0];
-    const history = task.messages ?? [];
-    const limitedHistory = historyLength != null ? history.slice(-historyLength) : history;
-
-    return {
-      id: task.id,
-      sessionId: task.sessionId,
-      status: {
-        state: task.state.toLowerCase().replace('_', '-'),
-        timestamp: latestStatus?.timestamp?.toISOString() ?? task.updatedAt.toISOString(),
-      },
-      history: limitedHistory.map((m) => ({
-        role: m.role,
-        parts: m.parts,
-        metadata: m.metadata,
-      })),
-      artifacts: (task.artifacts ?? []).map((a) => ({
-        name: a.name,
-        description: a.description,
-        parts: a.parts,
-        index: a.index,
-        append: a.append,
-        lastChunk: a.lastChunk,
-        metadata: a.metadata,
-      })),
-      metadata: task.metadata,
-    };
+    return this.successResponse(request.id, serializeTaskDetail(task));
   }
 
   private extractText(parts: unknown): string {

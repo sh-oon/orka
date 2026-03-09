@@ -4,21 +4,9 @@ import { Badge } from '@a2a/ui';
 import { Link } from 'react-router-dom';
 import { useAgents, useTasksByAgent } from '@/queries';
 import { ErrorBoundary } from '@/shared/error-boundary';
+import { taskStateVariant } from '@/shared/lib/task-state-variant';
 import { Card, CardContent } from '@/shared/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
-
-const stateVariant: Record<
-  string,
-  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
-> = {
-  submitted: 'secondary',
-  working: 'warning',
-  'input-required': 'warning',
-  completed: 'success',
-  canceled: 'default',
-  failed: 'destructive',
-  unknown: 'default',
-};
 
 function TasksTable({ agentId }: { agentId: string }) {
   const { data: tasks } = useTasksByAgent(agentId);
@@ -64,7 +52,7 @@ function TasksTable({ agentId }: { agentId: string }) {
                 </TableCell>
                 <TableCell>
                   <Badge
-                    variant={stateVariant[task.status.state] ?? 'default'}
+                    variant={taskStateVariant[task.status.state] ?? 'default'}
                     data-test-id="task-state-badge"
                   >
                     {task.status.state}

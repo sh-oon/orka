@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -21,12 +22,15 @@ export class ApiDocRendererStep implements PipelineStep {
   };
   private readonly logger = new Logger(ApiDocRendererStep.name);
 
-  constructor(private sduiService: ApiDocSduiService) {}
+  constructor(
+    private tasksService: TasksService,
+    private sduiService: ApiDocSduiService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'API 문서를 SDUI 화면으로 렌더링하고 있습니다' }],
@@ -61,7 +65,7 @@ export class ApiDocRendererStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${spec.title} v${spec.version} — API 문서`,
       description: `${spec.endpoints.length}개 엔드포인트, ${spec.models.length}개 모델 문서`,
       parts: [
@@ -78,7 +82,7 @@ export class ApiDocRendererStep implements PipelineStep {
       lastChunk: true,
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LlmService } from '../../../llm/llm.service';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -22,14 +23,17 @@ export class WriterStep implements PipelineStep {
   };
   private readonly logger = new Logger(WriterStep.name);
 
-  constructor(private llm: LlmService) {}
+  constructor(
+    private tasksService: TasksService,
+    private llm: LlmService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
     const isRevision = state.revisionCount > 0;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -81,7 +85,7 @@ export class WriterStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

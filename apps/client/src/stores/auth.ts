@@ -12,16 +12,22 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
+let initPromise: Promise<void> | null = null;
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isLoading: true,
   initialize: async () => {
-    try {
-      const data = await apiClient.get('auth/me').json();
-      set({ user: userSchema.parse(data), isLoading: false });
-    } catch {
-      set({ user: null, isLoading: false });
-    }
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
+      try {
+        const data = await apiClient.get('auth/me').json();
+        set({ user: userSchema.parse(data), isLoading: false });
+      } catch {
+        set({ user: null, isLoading: false });
+      }
+    })();
+    return initPromise;
   },
   login: async (email, password) => {
     const data = await apiClient.post('auth/login', { json: { email, password } }).json();

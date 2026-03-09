@@ -4,6 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../tasks/tasks.service';
 import { SynthesizerService } from './services/synthesizer.service';
 import { TavilySearchService } from './services/tavily-search.service';
 
@@ -15,21 +16,22 @@ export class WebSearchHandler implements AgentHandler {
   private readonly logger = new Logger(WebSearchHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private tavilySearch: TavilySearchService,
     private synthesizer: SynthesizerService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
     const shortQuery = userMessage.length > 40 ? `${userMessage.slice(0, 40)}…` : userMessage;
 
     this.logger.log(`Starting web-search for task ${taskId}`);
 
     // 1. Transition to WORKING
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     // 2. Search
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `"${shortQuery}"(으)로 웹을 검색합니다` }],
@@ -40,16 +42,16 @@ export class WebSearchHandler implements AgentHandler {
 
     // 3. No results → complete early
     if (searchResult.results.length === 0) {
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '관련 검색 결과를 찾지 못했습니다' }],
         { type: 'status', step: 'search', phase: 'end' }
       );
-      await tasksService.addMessage(taskId, 'agent', [
+      await this.tasksService.addMessage(taskId, 'agent', [
         { type: 'text', text: '검색 결과를 찾지 못했습니다.' },
       ]);
-      await tasksService.transition(taskId, TaskState.COMPLETED);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
       return;
     }
 
@@ -65,7 +67,7 @@ export class WebSearchHandler implements AgentHandler {
       .filter(Boolean);
     const domainText = domains.length > 0 ? ` (${domains.join(', ')})` : '';
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -78,7 +80,7 @@ export class WebSearchHandler implements AgentHandler {
     );
 
     // 4. Synthesize
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '검색 결과를 종합하여 답변을 작성합니다' }],
@@ -87,17 +89,22 @@ export class WebSearchHandler implements AgentHandler {
 
     const synthesis = await this.synthesizer.synthesize(userMessage, searchResult.results);
 
-    await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: '답변 작성 완료' }], {
-      type: 'status',
-      step: 'synthesize',
-      phase: 'end',
-    });
+    await this.tasksService.addMessage(
+      taskId,
+      'agent',
+      [{ type: 'text', text: '답변 작성 완료' }],
+      {
+        type: 'status',
+        step: 'synthesize',
+        phase: 'end',
+      }
+    );
 
     // 5. Final answer
-    await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: synthesis.answer }]);
+    await this.tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: synthesis.answer }]);
 
     // 6. Complete
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

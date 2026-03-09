@@ -1,41 +1,26 @@
 'use client';
 
+import { Suspense } from 'react';
 import { Badge, Divider, Flex, Text } from '@a2a/ui';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import { CheckCircle2 } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useAgent } from '@/queries';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageHeader } from '@/shared/ui/page-header';
+import { PageLoading } from '@/shared/ui/page-loading';
 
-export default function AgentDetailRoute() {
-  const params = useParams<{ id: string }>();
-  const { data: agent } = useAgent(params.id);
+function AgentDetailContent({ id }: { id: string }) {
+  const { data: agent } = useAgent(id);
 
   return (
-    <div
-      className="min-h-screen bg-white dark:bg-gray-950"
-      style={{ paddingTop: 'var(--sat)' }}
-    >
+    <div>
       {/* Header */}
-      <Flex
-        as="header"
-        align="center"
-        gap={3}
+      <PageHeader
+        title="에이전트 상세"
+        backHref="/store"
         className="px-4 py-3"
-      >
-        <Link
-          href="/store"
-          className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
-          data-test-id="agent-detail-back"
-        >
-          <ArrowLeft size={20} />
-        </Link>
-        <Text
-          as="h1"
-          typography="body-sm-bold"
-        >
-          에이전트 상세
-        </Text>
-      </Flex>
+        data-test-id="agent-detail-header"
+      />
 
       {/* Agent hero */}
       <div className="px-6 pb-6">
@@ -183,5 +168,17 @@ export default function AgentDetailRoute() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function AgentDetailRoute() {
+  const params = useParams<{ id: string }>();
+
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoading />}>
+        <AgentDetailContent id={params.id} />
+      </Suspense>
+    </ErrorBoundary>
   );
 }

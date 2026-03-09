@@ -11,7 +11,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@a2a/lib": "workspace:*",
+    "@a2a/tokens": "workspace:*",
+    "@a2a/utils": "workspace:*",
     "@a2a/types": "workspace:*",
     "@a2a/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",

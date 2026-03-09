@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { BacklogParserService } from './backlog-parser.service';
 
 @Injectable()
@@ -14,16 +15,19 @@ export class BacklogParserHandler implements AgentHandler {
   readonly description = '백로그를 구조화된 항목으로 파싱합니다';
   private readonly logger = new Logger(BacklogParserHandler.name);
 
-  constructor(private parserService: BacklogParserService) {}
+  constructor(
+    private tasksService: TasksService,
+    private parserService: BacklogParserService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting backlog-parser for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '백로그를 분석하고 항목을 파싱하고 있습니다' }],
@@ -32,7 +36,7 @@ export class BacklogParserHandler implements AgentHandler {
 
     const parsed = await this.parserService.parse(userMessage);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -44,7 +48,7 @@ export class BacklogParserHandler implements AgentHandler {
       { type: 'status', step: 'backlog-parser', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${parsed.projectName} -- 백로그`,
       description: parsed.summary,
       parts: [
@@ -60,7 +64,7 @@ export class BacklogParserHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

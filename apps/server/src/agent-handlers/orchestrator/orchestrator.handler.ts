@@ -5,6 +5,7 @@ import type {
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
 import { DatabaseService } from '../../database/database.service';
+import { TasksService } from '../../tasks/tasks.service';
 import { AgentResolverService } from './agent-resolver.service';
 import { DelegationService } from './delegation.service';
 import type { PipelineDefinition, SharedState } from './pipeline/pipeline.types';
@@ -23,20 +24,21 @@ export class OrchestratorHandler implements AgentHandler {
     private resolver: AgentResolverService,
     private delegation: DelegationService,
     private db: DatabaseService,
+    private tasksService: TasksService,
     private pipelineExecutor: PipelineExecutorService,
     private pipelineRegistry: PipelineRegistryService,
     private pipelinePlanner: PipelinePlannerService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, messageParts, tasksService } = context;
+    const { taskId, userMessage, messageParts } = context;
     const shortQuery = userMessage.length > 40 ? `${userMessage.slice(0, 40)}…` : userMessage;
 
     this.logger.log(`Starting orchestrator for task ${taskId}`);
 
     // 1. Transition to WORKING
-    await tasksService.transition(taskId, TaskState.WORKING);
-    await tasksService.addMessage(
+    await this.tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `"${shortQuery}" 요청을 분석하여 적합한 에이전트를 찾고 있습니다` }],
@@ -56,21 +58,21 @@ export class OrchestratorHandler implements AgentHandler {
       });
 
       if (fallbackAgent) {
-        await tasksService.addMessage(
+        await this.tasksService.addMessage(
           taskId,
           'agent',
           [{ type: 'text', text: `${fallbackAgent.name} 에이전트에게 전달합니다` }],
           { type: 'status', step: 'routing', phase: 'end' }
         );
         await this.delegation.delegateInternal(taskId, fallbackAgent.id, userMessage, messageParts);
-        await tasksService.transition(taskId, TaskState.COMPLETED);
+        await this.tasksService.transition(taskId, TaskState.COMPLETED);
         return;
       }
 
-      await tasksService.addMessage(taskId, 'agent', [
+      await this.tasksService.addMessage(taskId, 'agent', [
         { type: 'text', text: `적절한 에이전트를 찾지 못했습니다: ${decision.reason}` },
       ]);
-      await tasksService.transition(taskId, TaskState.COMPLETED);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
       return;
     }
 
@@ -81,21 +83,21 @@ export class OrchestratorHandler implements AgentHandler {
     });
 
     if (!targetAgent) {
-      await tasksService.addMessage(taskId, 'agent', [
+      await this.tasksService.addMessage(taskId, 'agent', [
         { type: 'text', text: '선택된 에이전트를 찾을 수 없습니다.' },
       ]);
-      await tasksService.transition(taskId, TaskState.COMPLETED);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
       return;
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `${targetAgent.name} 에이전트가 적합하다고 판단했습니다` }],
       { type: 'status', step: 'routing', phase: 'end' }
     );
 
-    await tasksService.addMessage(taskId, 'agent', [
+    await this.tasksService.addMessage(taskId, 'agent', [
       {
         type: 'text',
         text: `${targetAgent.name} 에이전트에게 위임합니다. (신뢰도: ${Math.round(decision.confidence * 100)}%)`,
@@ -139,7 +141,6 @@ export class OrchestratorHandler implements AgentHandler {
       await this.pipelineExecutor.execute(pipeline, this.pipelineRegistry.getStepMap(), state, {
         taskId,
         agentId: context.agentId,
-        tasksService,
       });
     } else if (targetAgent.url) {
       // External agent (has URL)
@@ -150,7 +151,7 @@ export class OrchestratorHandler implements AgentHandler {
     }
 
     // 6. Complete
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Orchestrator task ${taskId} completed`);
   }
 }

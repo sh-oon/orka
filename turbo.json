@@ -43,16 +43,9 @@
     },
     "@a2a/app#build": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "src/**",
-        "index.html",
-        "tsconfig.json",
-        "tsconfig.node.json",
-        "vite.config.ts",
-        "package.json"
-      ],
-      "outputs": ["dist/**"],
-      "env": ["VITE_*"]
+      "inputs": ["src/**", "next.config.ts", "tsconfig.json", "package.json"],
+      "outputs": [".next/**"],
+      "env": ["NEXT_PUBLIC_*"]
     },
     "dev": {
       "dependsOn": ["^build"],
@@ -65,12 +58,43 @@
       "cache": false,
       "persistent": true
     },
+    "@a2a/mobile#ios": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "@a2a/mobile#android": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
     "lint": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "package.json", "biome.json"]
     },
     "clean": {
       "cache": false
+    },
+    "@a2a/prisma#generate": {
+      "inputs": ["schema.prisma", "package.json"],
+      "outputs": ["generated/**"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "@a2a/prisma#migrate:dev": {
+      "inputs": ["schema.prisma", "prisma/migrations/**"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "@a2a/prisma#db:push": {
+      "inputs": ["schema.prisma"],
+      "env": ["DATABASE_URL"],
+      "cache": false
+    },
+    "@a2a/prisma#studio": {
+      "env": ["DATABASE_URL"],
+      "cache": false,
+      "persistent": true
     }
   }
 }

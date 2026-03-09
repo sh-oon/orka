@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { SpecParserService } from './spec-parser.service';
 
 @Injectable()
@@ -14,16 +15,19 @@ export class SpecParserHandler implements AgentHandler {
   readonly description = 'API 스펙을 분석하여 정규화된 API 모델로 변환합니다';
   private readonly logger = new Logger(SpecParserHandler.name);
 
-  constructor(private parserService: SpecParserService) {}
+  constructor(
+    private tasksService: TasksService,
+    private parserService: SpecParserService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting spec-parser for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'API 스펙을 분석하고 정규화하고 있습니다' }],
@@ -32,7 +36,7 @@ export class SpecParserHandler implements AgentHandler {
 
     const result = await this.parserService.parse(userMessage);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -44,7 +48,7 @@ export class SpecParserHandler implements AgentHandler {
       { type: 'status', step: 'spec-parser', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${result.title} — API 스펙`,
       description: result.summary,
       parts: [
@@ -60,7 +64,7 @@ export class SpecParserHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import type { ApiDocumentation, ApiExamples } from '../types/api-doc.types';
 import { DocReviewerService } from './doc-reviewer.service';
 
@@ -15,16 +16,19 @@ export class DocReviewerHandler implements AgentHandler {
   readonly description = 'API 문서와 코드 예제의 품질을 리뷰하고 피드백을 제공합니다';
   private readonly logger = new Logger(DocReviewerHandler.name);
 
-  constructor(private reviewerService: DocReviewerService) {}
+  constructor(
+    private tasksService: TasksService,
+    private reviewerService: DocReviewerService
+  ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting doc-reviewer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '문서 품질을 리뷰하고 있습니다' }],
@@ -38,7 +42,7 @@ export class DocReviewerHandler implements AgentHandler {
 
     const review = await this.reviewerService.review(input.documentation, input.examples);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -50,7 +54,7 @@ export class DocReviewerHandler implements AgentHandler {
       { type: 'status', step: 'doc-reviewer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: 'API 문서 리뷰 결과',
       description: review.summary,
       parts: [
@@ -66,7 +70,7 @@ export class DocReviewerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

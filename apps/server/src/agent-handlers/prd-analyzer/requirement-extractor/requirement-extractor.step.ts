@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class RequirementExtractorStep implements PipelineStep {
   };
   private readonly logger = new Logger(RequirementExtractorStep.name);
 
-  constructor(private extractorService: RequirementExtractorService) {}
+  constructor(
+    private tasksService: TasksService,
+    private extractorService: RequirementExtractorService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '요구사항을 추출하고 분류하고 있습니다' }],
@@ -50,7 +54,7 @@ export class RequirementExtractorStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

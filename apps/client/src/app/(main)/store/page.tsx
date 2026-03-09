@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { EmptyState, Grid, Input, Text } from '@a2a/ui';
 import { Search } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { usePublicAgents } from '@/queries';
+import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLayout } from '@/shared/ui/page-layout';
+import { PageLoading } from '@/shared/ui/page-loading';
 import { AgentStoreCard } from './_components/agent-store-card';
 
-export default function StoreRoute() {
+function StoreContent() {
   const { data: agents } = usePublicAgents();
   const [search, setSearch] = useState('');
 
@@ -19,23 +21,7 @@ export default function StoreRoute() {
   );
 
   return (
-    <PageLayout>
-      <Text
-        as="h1"
-        typography="title-lg-bold"
-        className="mb-2"
-        data-test-id="store-title"
-      >
-        에이전트 스토어
-      </Text>
-      <Text
-        as="p"
-        typography="body-sm-regular"
-        className="mb-6 text-muted-foreground"
-      >
-        원하는 에이전트를 찾아 팀에 추가하세요
-      </Text>
-
+    <>
       {/* Search */}
       <div className="group relative mb-6">
         <Input
@@ -79,6 +65,34 @@ export default function StoreRoute() {
           </AnimatePresence>
         </Grid>
       )}
+    </>
+  );
+}
+
+export default function StoreRoute() {
+  return (
+    <PageLayout>
+      <Text
+        as="h1"
+        typography="title-lg-bold"
+        className="mb-2"
+        data-test-id="store-title"
+      >
+        에이전트 스토어
+      </Text>
+      <Text
+        as="p"
+        typography="body-sm-regular"
+        className="mb-6 text-muted-foreground"
+      >
+        원하는 에이전트를 찾아 팀에 추가하세요
+      </Text>
+
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoading />}>
+          <StoreContent />
+        </Suspense>
+      </ErrorBoundary>
     </PageLayout>
   );
 }

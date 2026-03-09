@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { SpecParserService } from '../spec-parser/spec-parser.service';
 import type { NormalizedApiSpec } from '../types/api-doc.types';
 import { EndpointDocumenterService } from './endpoint-documenter.service';
@@ -17,16 +18,17 @@ export class EndpointDocumenterHandler implements AgentHandler {
   private readonly logger = new Logger(EndpointDocumenterHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private documenterService: EndpointDocumenterService,
     private parserService: SpecParserService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting endpoint-documenter for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let spec: NormalizedApiSpec;
 
@@ -36,7 +38,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, parsing API spec first');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: 'API 스펙을 먼저 파싱하고 있습니다' }],
@@ -45,7 +47,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
 
       spec = await this.parserService.parse(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${spec.title}" 파싱 완료` }],
@@ -53,7 +55,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '엔드포인트별 상세 문서를 생성하고 있습니다' }],
@@ -62,7 +64,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
 
     const docs = await this.documenterService.document(spec);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -74,7 +76,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
       { type: 'status', step: 'endpoint-documenter', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${docs.title} — API 문서`,
       description: docs.summary,
       parts: [
@@ -90,7 +92,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

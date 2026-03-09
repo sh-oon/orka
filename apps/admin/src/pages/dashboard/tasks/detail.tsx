@@ -4,6 +4,7 @@ import { Badge } from '@a2a/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { taskKeys, useTask } from '@/queries';
+import { taskStateVariant } from '@/shared/lib/task-state-variant';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 
 // ---------------------------------------------------------------------------
@@ -11,19 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 // ---------------------------------------------------------------------------
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
-
-const stateVariant: Record<
-  string,
-  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
-> = {
-  submitted: 'secondary',
-  working: 'warning',
-  'input-required': 'warning',
-  completed: 'success',
-  canceled: 'default',
-  failed: 'destructive',
-  unknown: 'default',
-};
 
 const ACTIVE_STATES: TaskState[] = ['submitted', 'working', 'input-required'];
 
@@ -167,7 +155,7 @@ function StatusTimeline({ entries }: { entries: TaskStatus[] }) {
           </div>
           <div className="-mt-0.5">
             <div className="flex items-center gap-2">
-              <Badge variant={stateVariant[status.state] ?? 'default'}>{status.state}</Badge>
+              <Badge variant={taskStateVariant[status.state] ?? 'default'}>{status.state}</Badge>
               <span className="text-xs text-gray-400">
                 {new Date(status.timestamp).toLocaleString()}
               </span>
@@ -206,8 +194,9 @@ export function TaskDetailPage() {
       : [task.status];
 
   // SSE for live updates when task is active
+  const taskState = task?.status.state;
   useEffect(() => {
-    if (!task || !isTaskActive(task.status.state) || !id) return;
+    if (!taskState || !isTaskActive(taskState) || !id) return;
 
     const url = `${API_URL}/tasks/${id}/events`;
     const eventSource = new EventSource(url);
@@ -268,7 +257,7 @@ export function TaskDetailPage() {
       eventSource.close();
       eventSourceRef.current = null;
     };
-  }, [task?.status.state, id, queryClient, task]);
+  }, [taskState, id, queryClient]);
 
   const messages = task.history ?? [];
   const artifacts = task.artifacts ?? [];
@@ -300,7 +289,7 @@ export function TaskDetailPage() {
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-bold text-gray-900">Task Detail</h1>
         <Badge
-          variant={stateVariant[task.status.state] ?? 'default'}
+          variant={taskStateVariant[task.status.state] ?? 'default'}
           data-test-id="task-detail-state"
         >
           {task.status.state}
@@ -342,7 +331,7 @@ export function TaskDetailPage() {
               <div>
                 <dt className="font-medium text-gray-500">State</dt>
                 <dd className="mt-1">
-                  <Badge variant={stateVariant[task.status.state] ?? 'default'}>
+                  <Badge variant={taskStateVariant[task.status.state] ?? 'default'}>
                     {task.status.state}
                   </Badge>
                 </dd>

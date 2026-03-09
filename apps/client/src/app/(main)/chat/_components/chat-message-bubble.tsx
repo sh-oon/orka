@@ -1,16 +1,7 @@
 import { MarkdownRenderer, Text } from '@a2a/ui';
 import { Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
-
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'agent';
-  text: string;
-  timestamp: string;
-  isStatus?: boolean;
-  statusStep?: string;
-  statusPhase?: 'start' | 'end';
-}
+import type { ChatMessage } from '@/types/chat';
 
 export type { ChatMessage };
 

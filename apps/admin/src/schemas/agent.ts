@@ -28,8 +28,16 @@ export const agentRecordSchema = z.object({
     .optional(),
   defaultInputModes: z.array(z.string()).optional(),
   defaultOutputModes: z.array(z.string()).optional(),
+  systemPrompt: z.string().nullable(),
   isPublic: z.boolean().default(true),
   createdAt: z.string(),
 });
 
 export type AgentRecord = z.infer<typeof agentRecordSchema>;
+
+export const agentPageSchema = z.object({
+  items: z.array(agentRecordSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export type AgentPage = z.infer<typeof agentPageSchema>;

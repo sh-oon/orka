@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { cn } from '@a2a/shared';
+import { cn } from '@a2a/utils';
 import gsap from 'gsap';
 import { createPortal } from 'react-dom';
 import { Text } from '../text';

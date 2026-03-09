@@ -1,6 +1,8 @@
-import { Badge, Button } from '@a2a/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Badge, Button, Input, Spinner } from '@a2a/ui';
+import { debounce } from '@a2a/utils';
 import { Link } from 'react-router-dom';
-import { useAgents } from '@/queries';
+import { useInfiniteAgents } from '@/queries';
 import {
   Card,
   CardContent,
@@ -11,11 +13,60 @@ import {
 } from '@/shared/ui/card';
 
 export function AgentsPage() {
-  const { data: agents } = useAgents();
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  const applySearch = useMemo(
+    () => debounce((value: string) => setDebouncedSearch(value), 300),
+    []
+  );
+
+  const handleSearchChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      setSearch(value);
+      applySearch(value.trim());
+    },
+    [applySearch]
+  );
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteAgents(
+    debouncedSearch || undefined
+  );
+
+  const agents = useMemo(() => data.pages.flatMap((page) => page.items), [data.pages]);
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return (
     <section aria-label="Agents list">
-      <h1 className="text-2xl font-bold text-gray-900">Agents</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold text-gray-900">Agents</h1>
+        <Input
+          value={search}
+          onChange={handleSearchChange}
+          placeholder="Search agents..."
+          className="max-w-xs"
+          data-test-id="agents-search"
+        />
+      </div>
 
       {agents.length === 0 ? (
         <div
@@ -23,7 +74,9 @@ export function AgentsPage() {
           data-test-id="agents-empty"
         >
           <p className="text-gray-500">
-            등록된 에이전트가 없습니다. 서버에 핸들러를 추가하면 자동으로 생성됩니다.
+            {debouncedSearch
+              ? `"${debouncedSearch}"에 대한 검색 결과가 없습니다.`
+              : '등록된 에이전트가 없습니다. 서버에 핸들러를 추가하면 자동으로 생성됩니다.'}
           </p>
         </div>
       ) : (
@@ -87,6 +140,14 @@ export function AgentsPage() {
           ))}
         </ul>
       )}
+
+      <div
+        ref={sentinelRef}
+        className="flex justify-center py-8"
+        data-test-id="agents-load-more"
+      >
+        {isFetchingNextPage && <Spinner size="md" />}
+      </div>
     </section>
   );
 }

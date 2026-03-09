@@ -1,26 +1,68 @@
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
+import { Spinner } from '@a2a/ui';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/dashboard-layout';
-import { LoginPage } from '@/pages/auth/login';
-import { RegisterPage } from '@/pages/auth/register';
-import { DashboardPage } from '@/pages/dashboard';
-import { AgentsPage } from '@/pages/dashboard/agents';
-import { AgentConversationPage } from '@/pages/dashboard/agents/conversation';
-import { AgentDetailPage } from '@/pages/dashboard/agents/detail';
-import { ChatHubPage } from '@/pages/dashboard/chat';
-import { PlansPage } from '@/pages/dashboard/plans';
-import { CreatePlanPage } from '@/pages/dashboard/plans/create';
-import { PlanDetailPage } from '@/pages/dashboard/plans/detail';
-import { SDUIPage } from '@/pages/dashboard/sdui';
-import { ApiKeysPage } from '@/pages/dashboard/settings/api-keys';
-import { TasksPage } from '@/pages/dashboard/tasks';
-import { TaskDetailPage } from '@/pages/dashboard/tasks/detail';
-import { UsersPage } from '@/pages/dashboard/users';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { useAuthStore } from '@/stores/auth';
 import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github-dark.css';
 import './app.css';
+
+const LoginPage = lazy(() => import('@/pages/auth/login').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() =>
+  import('@/pages/auth/register').then((m) => ({ default: m.RegisterPage }))
+);
+const DashboardPage = lazy(() =>
+  import('@/pages/dashboard').then((m) => ({ default: m.DashboardPage }))
+);
+const AgentsPage = lazy(() =>
+  import('@/pages/dashboard/agents').then((m) => ({ default: m.AgentsPage }))
+);
+const AgentConversationPage = lazy(() =>
+  import('@/pages/dashboard/agents/conversation').then((m) => ({
+    default: m.AgentConversationPage,
+  }))
+);
+const AgentDetailPage = lazy(() =>
+  import('@/pages/dashboard/agents/detail').then((m) => ({
+    default: m.AgentDetailPage,
+  }))
+);
+const ChatHubPage = lazy(() =>
+  import('@/pages/dashboard/chat').then((m) => ({ default: m.ChatHubPage }))
+);
+const PlansPage = lazy(() =>
+  import('@/pages/dashboard/plans').then((m) => ({ default: m.PlansPage }))
+);
+const CreatePlanPage = lazy(() =>
+  import('@/pages/dashboard/plans/create').then((m) => ({
+    default: m.CreatePlanPage,
+  }))
+);
+const PlanDetailPage = lazy(() =>
+  import('@/pages/dashboard/plans/detail').then((m) => ({
+    default: m.PlanDetailPage,
+  }))
+);
+const SDUIPage = lazy(() =>
+  import('@/pages/dashboard/sdui').then((m) => ({ default: m.SDUIPage }))
+);
+const ApiKeysPage = lazy(() =>
+  import('@/pages/dashboard/settings/api-keys').then((m) => ({
+    default: m.ApiKeysPage,
+  }))
+);
+const TasksPage = lazy(() =>
+  import('@/pages/dashboard/tasks').then((m) => ({ default: m.TasksPage }))
+);
+const TaskDetailPage = lazy(() =>
+  import('@/pages/dashboard/tasks/detail').then((m) => ({
+    default: m.TaskDetailPage,
+  }))
+);
+const UsersPage = lazy(() =>
+  import('@/pages/dashboard/users').then((m) => ({ default: m.UsersPage }))
+);
 
 function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return (
@@ -28,10 +70,10 @@ function SuspenseWrapper({ children }: { children: React.ReactNode }) {
       <Suspense
         fallback={
           <div
-            className="flex items-center justify-center py-20 text-gray-500"
+            className="flex items-center justify-center py-20"
             data-test-id="page-loading"
           >
-            Loading...
+            <Spinner size="md" />
           </div>
         }
       >

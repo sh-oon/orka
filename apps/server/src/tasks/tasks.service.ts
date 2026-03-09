@@ -112,6 +112,7 @@ export class TasksService {
     });
 
     await this.publishEvent(task.agentId, id, 'task:status', {
+      type: 'status',
       id,
       status: {
         state: newState,
@@ -161,6 +162,7 @@ export class TasksService {
     });
 
     await this.publishEvent(task.agentId, id, 'task:artifact', {
+      type: 'artifact',
       id,
       artifact,
     });

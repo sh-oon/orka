@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState } from '@a2a/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
@@ -72,7 +72,149 @@ export function isDelegationMessage(message: Message): DelegationInfo | null {
 }
 
 // ---------------------------------------------------------------------------
-// Hook
+// State & Actions
+// ---------------------------------------------------------------------------
+
+interface ConversationReducerState {
+  messages: Message[];
+  artifacts: Artifact[];
+  taskId: string | null;
+  taskState: TaskState | null;
+  isSending: boolean;
+  input: string;
+  file: File | null;
+  activeAgent: string | null;
+}
+
+type ConversationAction =
+  | { type: 'SET_INPUT'; payload: string }
+  | { type: 'SET_FILE'; payload: File | null }
+  | { type: 'SEND_START'; payload: { userParts: Part[] } }
+  | { type: 'SEND_ERROR'; payload: string }
+  | { type: 'SEND_COMPLETE' }
+  | { type: 'NEW_CONVERSATION' }
+  | { type: 'SELECT_TASK'; payload: Task }
+  | { type: 'SELECT_TASK_PREPARE' }
+  | { type: 'SSE_TASK_INIT'; payload: { id: string } }
+  | { type: 'SSE_TASK_MESSAGE'; payload: Message }
+  | { type: 'SSE_TASK_STATUS'; payload: { state?: TaskState; final?: boolean; errorText?: string } }
+  | { type: 'SSE_TASK_ARTIFACT'; payload: Artifact }
+  | { type: 'SSE_DONE' }
+  | { type: 'SET_ACTIVE_AGENT'; payload: string | null }
+  | { type: 'SET_TASK_STATE'; payload: TaskState };
+
+const INITIAL_STATE: ConversationReducerState = {
+  messages: [],
+  artifacts: [],
+  taskId: null,
+  taskState: null,
+  isSending: false,
+  input: '',
+  file: null,
+  activeAgent: null,
+};
+
+function conversationReducer(
+  state: ConversationReducerState,
+  action: ConversationAction
+): ConversationReducerState {
+  switch (action.type) {
+    case 'SET_INPUT':
+      return { ...state, input: action.payload };
+
+    case 'SET_FILE':
+      return { ...state, file: action.payload };
+
+    case 'SEND_START':
+      return {
+        ...state,
+        messages: [...state.messages, { role: 'user', parts: action.payload.userParts }],
+        input: '',
+        file: null,
+        isSending: true,
+      };
+
+    case 'SEND_ERROR':
+      return {
+        ...state,
+        messages: [...state.messages, createErrorMessage(action.payload)],
+        taskState: 'failed',
+        isSending: false,
+      };
+
+    case 'SEND_COMPLETE':
+      return { ...state, isSending: false };
+
+    case 'NEW_CONVERSATION':
+      return { ...INITIAL_STATE };
+
+    case 'SELECT_TASK_PREPARE':
+      return { ...state, isSending: false, activeAgent: null };
+
+    case 'SELECT_TASK':
+      return {
+        ...state,
+        taskId: action.payload.id,
+        taskState: action.payload.status.state,
+        messages: action.payload.history ?? [],
+        artifacts: action.payload.artifacts ?? [],
+        isSending: false,
+        activeAgent: null,
+      };
+
+    case 'SSE_TASK_INIT':
+      return { ...state, taskId: action.payload.id, taskState: 'working' };
+
+    case 'SSE_TASK_MESSAGE':
+      return { ...state, messages: [...state.messages, action.payload] };
+
+    case 'SSE_TASK_STATUS': {
+      const next = { ...state };
+      if (action.payload.state) next.taskState = action.payload.state;
+
+      if (action.payload.state === 'failed') {
+        const hasError = state.messages.some((m) => {
+          const meta = m.metadata as Record<string, unknown> | undefined;
+          return meta?.type === 'error';
+        });
+        if (!hasError && action.payload.errorText) {
+          next.messages = [...state.messages, createErrorMessage(action.payload.errorText)];
+        }
+      }
+
+      if (action.payload.final) {
+        next.isSending = false;
+        next.activeAgent = null;
+      }
+      return next;
+    }
+
+    case 'SSE_TASK_ARTIFACT': {
+      const artifact = action.payload;
+      const idx = state.artifacts.findIndex((a) => a.index === artifact.index);
+      const artifacts =
+        idx >= 0
+          ? state.artifacts.map((a, i) => (i === idx ? artifact : a))
+          : [...state.artifacts, artifact];
+      return { ...state, artifacts };
+    }
+
+    case 'SSE_DONE':
+      return { ...state, isSending: false, activeAgent: null };
+
+    case 'SET_ACTIVE_AGENT':
+      return { ...state, activeAgent: action.payload };
+
+    case 'SET_TASK_STATE':
+      return { ...state, taskState: action.payload };
+
+    default:
+      return state;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Public interface
 // ---------------------------------------------------------------------------
 
 export interface ConversationState {
@@ -95,20 +237,20 @@ export interface ConversationActions {
   handleSelectTask: (taskId: string) => Promise<void>;
 }
 
+// ---------------------------------------------------------------------------
+// Hook
+// ---------------------------------------------------------------------------
+
 export function useConversation(
   agentId: string | undefined
 ): ConversationState & ConversationActions {
   const queryClient = useQueryClient();
-
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [artifacts, setArtifacts] = useState<Artifact[]>([]);
-  const [taskId, setTaskId] = useState<string | null>(null);
-  const [taskState, setTaskState] = useState<TaskState | null>(null);
-  const [isSending, setIsSending] = useState(false);
-  const [input, setInput] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [activeAgent, setActiveAgent] = useState<string | null>(null);
+  const [state, dispatch] = useReducer(conversationReducer, INITIAL_STATE);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Refs for values read inside handleSend to avoid re-creation on every keystroke
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const handleSSEEvent = useCallback(
     (event: SSEEvent) => {
@@ -117,8 +259,7 @@ export function useConversation(
 
         switch (event.event) {
           case 'task:init':
-            setTaskId(data.id);
-            setTaskState('working');
+            dispatch({ type: 'SSE_TASK_INIT', payload: { id: data.id } });
             break;
 
           case 'task:message':
@@ -135,52 +276,42 @@ export function useConversation(
 
               const delegation = isDelegationMessage(msg);
               if (delegation) {
-                setActiveAgent(delegation.agentName);
+                dispatch({ type: 'SET_ACTIVE_AGENT', payload: delegation.agentName });
               }
 
-              setMessages((prev) => [...prev, msg]);
+              dispatch({ type: 'SSE_TASK_MESSAGE', payload: msg });
             }
             break;
 
           case 'task:status': {
             const rawState = data.status?.state as string | undefined;
-            const state = rawState ? normalizeState(rawState) : undefined;
-            if (state) setTaskState(state);
-            if (state === 'failed') {
-              setMessages((prev) => {
-                const hasError = prev.some((m) => {
-                  const meta = m.metadata as Record<string, unknown> | undefined;
-                  return meta?.type === 'error';
-                });
-                if (hasError) return prev;
-                const errDetail =
-                  (data.status?.message as Record<string, unknown>)?.error ?? data.status?.message;
-                const errText =
-                  typeof errDetail === 'string' ? errDetail : '알 수 없는 오류가 발생했습니다.';
-                return [...prev, createErrorMessage(errText)];
-              });
-            }
+            const normalized = rawState ? normalizeState(rawState) : undefined;
+            const errDetail =
+              (data.status?.message as Record<string, unknown>)?.error ?? data.status?.message;
+            const errText =
+              typeof errDetail === 'string' ? errDetail : '알 수 없는 오류가 발생했습니다.';
+
+            dispatch({
+              type: 'SSE_TASK_STATUS',
+              payload: {
+                state: normalized,
+                final: data.final,
+                errorText: errText,
+              },
+            });
+
             if (data.final) {
-              setIsSending(false);
-              setActiveAgent(null);
               queryClient.invalidateQueries({ queryKey: ['tasks'] });
             }
             break;
           }
 
-          case 'task:artifact': {
-            const artifact = data.artifact as Artifact;
-            setArtifacts((prev) => {
-              const idx = prev.findIndex((a) => a.index === artifact.index);
-              if (idx >= 0) return prev.map((a, i) => (i === idx ? artifact : a));
-              return [...prev, artifact];
-            });
+          case 'task:artifact':
+            dispatch({ type: 'SSE_TASK_ARTIFACT', payload: data.artifact as Artifact });
             break;
-          }
 
           case 'done':
-            setIsSending(false);
-            setActiveAgent(null);
+            dispatch({ type: 'SSE_DONE' });
             break;
         }
       } catch {
@@ -192,6 +323,7 @@ export function useConversation(
 
   const handleSend = useCallback(
     async (text?: string) => {
+      const { input, file, isSending, taskId } = stateRef.current;
       const msg = (text ?? input).trim();
       if (!msg && !file) return;
       if (isSending) return;
@@ -199,11 +331,9 @@ export function useConversation(
       const userParts: Part[] = [];
       if (msg) userParts.push({ type: 'text', text: msg });
       if (file) userParts.push({ type: 'file', file: { name: file.name, mimeType: file.type } });
-      setMessages((prev) => [...prev, { role: 'user', parts: userParts }]);
+
       const currentFile = file;
-      setInput('');
-      setFile(null);
-      setIsSending(true);
+      dispatch({ type: 'SEND_START', payload: { userParts } });
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -239,9 +369,7 @@ export function useConversation(
           } catch {
             // no JSON body
           }
-          setMessages((prev) => [...prev, createErrorMessage(errorText)]);
-          setTaskState('failed');
-          setIsSending(false);
+          dispatch({ type: 'SEND_ERROR', payload: errorText });
           return;
         }
 
@@ -264,51 +392,36 @@ export function useConversation(
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         const errorText = err instanceof Error ? err.message : '네트워크 오류가 발생했습니다.';
-        setMessages((prev) => [...prev, createErrorMessage(errorText)]);
-        setTaskState('failed');
+        dispatch({ type: 'SEND_ERROR', payload: errorText });
       } finally {
-        setIsSending(false);
+        dispatch({ type: 'SEND_COMPLETE' });
         abortRef.current = null;
       }
     },
-    [input, file, isSending, agentId, taskId, handleSSEEvent]
+    [agentId, handleSSEEvent]
   );
 
   const handleNewConversation = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
-    setMessages([]);
-    setArtifacts([]);
-    setTaskId(null);
-    setTaskState(null);
-    setActiveAgent(null);
-    setIsSending(false);
-    setInput('');
-    setFile(null);
+    dispatch({ type: 'NEW_CONVERSATION' });
     queryClient.invalidateQueries({ queryKey: taskKeys.byAgent(agentId ?? '') });
   }, [agentId, queryClient]);
 
-  const handleSelectTask = useCallback(
-    async (selectedTaskId: string) => {
-      if (selectedTaskId === taskId) return;
+  const handleSelectTask = useCallback(async (selectedTaskId: string) => {
+    if (selectedTaskId === stateRef.current.taskId) return;
 
-      abortRef.current?.abort();
-      abortRef.current = null;
-      setIsSending(false);
-      setActiveAgent(null);
+    abortRef.current?.abort();
+    abortRef.current = null;
+    dispatch({ type: 'SELECT_TASK_PREPARE' });
 
-      try {
-        const task = await apiClient.get(`/api/tasks/${selectedTaskId}`).json<Task>();
-        setTaskId(task.id);
-        setTaskState(task.status.state);
-        setMessages(task.history ?? []);
-        setArtifacts(task.artifacts ?? []);
-      } catch {
-        // ignore fetch errors
-      }
-    },
-    [taskId]
-  );
+    try {
+      const task = await apiClient.get(`/api/tasks/${selectedTaskId}`).json<Task>();
+      dispatch({ type: 'SELECT_TASK', payload: task });
+    } catch {
+      // ignore fetch errors
+    }
+  }, []);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -317,20 +430,20 @@ export function useConversation(
     };
   }, []);
 
-  const isActive = taskState ? ACTIVE_STATES.includes(taskState) : false;
+  const isActive = state.taskState ? ACTIVE_STATES.includes(state.taskState) : false;
 
   return {
-    messages,
-    artifacts,
-    taskId,
-    taskState,
-    isSending,
-    input,
-    file,
-    activeAgent,
+    messages: state.messages,
+    artifacts: state.artifacts,
+    taskId: state.taskId,
+    taskState: state.taskState,
+    isSending: state.isSending,
+    input: state.input,
+    file: state.file,
+    activeAgent: state.activeAgent,
     isActive,
-    setInput,
-    setFile,
+    setInput: useCallback((value: string) => dispatch({ type: 'SET_INPUT', payload: value }), []),
+    setFile: useCallback((file: File | null) => dispatch({ type: 'SET_FILE', payload: file }), []),
     handleSend,
     handleNewConversation,
     handleSelectTask,

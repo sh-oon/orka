@@ -4,24 +4,8 @@ import { useSuspenseQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiClient } from '@/lib/api-client';
 import { taskKeys, useAgents, useUsageOverview } from '@/queries';
+import { taskStateVariant } from '@/shared/lib/task-state-variant';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-const stateVariant: Record<
-  string,
-  'default' | 'success' | 'warning' | 'destructive' | 'secondary'
-> = {
-  submitted: 'secondary',
-  working: 'warning',
-  'input-required': 'warning',
-  completed: 'success',
-  canceled: 'default',
-  failed: 'destructive',
-  unknown: 'default',
-};
 
 function countTasksByState(tasks: Task[]): Record<string, number> {
   const counts: Record<string, number> = {};
@@ -99,7 +83,7 @@ function DashboardContent({ agentIds }: { agentIds: string[] }) {
               {Object.entries(tasksByState).map(([state, count]) => (
                 <Badge
                   key={state}
-                  variant={stateVariant[state] ?? 'default'}
+                  variant={taskStateVariant[state] ?? 'default'}
                 >
                   {state}: {count}
                 </Badge>

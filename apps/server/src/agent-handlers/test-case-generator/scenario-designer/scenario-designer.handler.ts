@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { RequirementParserService } from '../requirement-parser/requirement-parser.service';
 import type { ParsedTestRequirements } from '../types/test-case.types';
 import { ScenarioDesignerService } from './scenario-designer.service';
@@ -17,16 +18,17 @@ export class ScenarioDesignerHandler implements AgentHandler {
   private readonly logger = new Logger(ScenarioDesignerHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private designerService: ScenarioDesignerService,
     private parserService: RequirementParserService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting scenario-designer for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let requirements: ParsedTestRequirements;
 
@@ -36,7 +38,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, parsing requirements first');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '요구사항을 먼저 분석하고 있습니다' }],
@@ -45,7 +47,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
 
       requirements = await this.parserService.parse(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${requirements.projectName}" 요구사항 분석 완료` }],
@@ -53,7 +55,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '테스트 시나리오를 설계하고 있습니다' }],
@@ -67,7 +69,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
       0
     );
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -79,7 +81,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
       { type: 'status', step: 'scenario-designer', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${scenarioTree.projectName} — 테스트 시나리오`,
       description: scenarioTree.summary,
       parts: [
@@ -95,7 +97,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

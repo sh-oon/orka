@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from '@a2a/shared';
+import { cva, type VariantProps } from '@a2a/utils';
 
 export const inputVariants = cva(
   [

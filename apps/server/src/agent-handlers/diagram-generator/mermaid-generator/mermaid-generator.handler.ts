@@ -5,6 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
+import { TasksService } from '../../../tasks/tasks.service';
 import { DiagramPlannerService } from '../diagram-planner/diagram-planner.service';
 import { IntentAnalyzerService } from '../intent-analyzer/intent-analyzer.service';
 import type { DiagramPlan } from '../types/diagram.types';
@@ -18,17 +19,18 @@ export class MermaidGeneratorHandler implements AgentHandler {
   private readonly logger = new Logger(MermaidGeneratorHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private generatorService: MermaidGeneratorService,
     private plannerService: DiagramPlannerService,
     private analyzerService: IntentAnalyzerService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage } = context;
 
     this.logger.log(`Starting mermaid-generator for task ${taskId}`);
 
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     let plan: DiagramPlan;
 
@@ -38,7 +40,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
     } catch {
       this.logger.log('User message is plain text, running full pipeline');
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '다이어그램 의도를 먼저 분석하고 있습니다' }],
@@ -47,14 +49,14 @@ export class MermaidGeneratorHandler implements AgentHandler {
 
       const intent = await this.analyzerService.analyze(userMessage);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `"${intent.title}" 의도 분석 완료` }],
         { type: 'status', step: 'intent-analyzer', phase: 'end' }
       );
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '다이어그램 레이아웃을 계획하고 있습니다' }],
@@ -63,7 +65,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
 
       plan = await this.plannerService.plan(intent);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: `${plan.nodes.length}개 노드 계획 완료` }],
@@ -71,7 +73,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
       );
     }
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'Mermaid 다이어그램 코드를 생성하고 있습니다' }],
@@ -80,7 +82,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
 
     const mermaid = await this.generatorService.generate(plan);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -94,7 +96,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
       { type: 'status', step: 'mermaid-generator', phase: 'end' }
     );
 
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${mermaid.title} — Mermaid 코드`,
       description: mermaid.explanation,
       parts: [
@@ -110,7 +112,7 @@ export class MermaidGeneratorHandler implements AgentHandler {
       lastChunk: true,
     });
 
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed successfully`);
   }
 }

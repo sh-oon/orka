@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -20,12 +21,15 @@ export class EndpointDocumenterStep implements PipelineStep {
   };
   private readonly logger = new Logger(EndpointDocumenterStep.name);
 
-  constructor(private documenterService: EndpointDocumenterService) {}
+  constructor(
+    private tasksService: TasksService,
+    private documenterService: EndpointDocumenterService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: '엔드포인트별 상세 문서를 생성하고 있습니다' }],
@@ -50,7 +54,7 @@ export class EndpointDocumenterStep implements PipelineStep {
       timestamp: new Date().toISOString(),
     });
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

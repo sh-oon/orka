@@ -5,6 +5,7 @@ import type {
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
 import { LlmService } from '../../llm/llm.service';
+import { TasksService } from '../../tasks/tasks.service';
 import { TavilySearchService } from '../web-search/services/tavily-search.service';
 import { buildChatMessages } from './prompts/chat.prompt';
 import { buildClassifyMessages, type ClassifyResult } from './prompts/classify.prompt';
@@ -17,17 +18,18 @@ export class GeneralChatHandler implements AgentHandler {
   private readonly logger = new Logger(GeneralChatHandler.name);
 
   constructor(
+    private tasksService: TasksService,
     private llm: LlmService,
     private tavilySearch: TavilySearchService
   ) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
-    const { taskId, userMessage, tasksService } = context;
+    const { taskId, userMessage, systemPrompt } = context;
 
     this.logger.log(`Starting general-chat for task ${taskId}`);
 
     // 1. Transition to WORKING
-    await tasksService.transition(taskId, TaskState.WORKING);
+    await this.tasksService.transition(taskId, TaskState.WORKING);
 
     // 2. Classify: does this message need web search?
     const config = this.llm.resolveStepConfig('general-chat');
@@ -37,14 +39,14 @@ export class GeneralChatHandler implements AgentHandler {
     if (!needsSearch) {
       this.logger.log(`Task ${taskId}: no search needed, answering directly`);
 
-      await tasksService.addMessage(
+      await this.tasksService.addMessage(
         taskId,
         'agent',
         [{ type: 'text', text: '답변을 작성합니다' }],
         { type: 'status', step: 'generate', phase: 'start' }
       );
 
-      const messages = buildChatMessages(userMessage);
+      const messages = buildChatMessages(userMessage, undefined, systemPrompt);
       const result = await this.llm.chat(messages, {
         provider: config.provider,
         model: config.model,
@@ -52,8 +54,8 @@ export class GeneralChatHandler implements AgentHandler {
         maxTokens: 4096,
       });
 
-      await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
-      await tasksService.transition(taskId, TaskState.COMPLETED);
+      await this.tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
       this.logger.log(`Task ${taskId} completed (direct answer)`);
       return;
     }
@@ -61,7 +63,7 @@ export class GeneralChatHandler implements AgentHandler {
     // 4. Web search path
     const shortQuery = userMessage.length > 40 ? `${userMessage.slice(0, 40)}…` : userMessage;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: `"${shortQuery}"에 대해 웹을 검색합니다` }],
@@ -71,7 +73,7 @@ export class GeneralChatHandler implements AgentHandler {
     const searchResult = await this.tavilySearch.search(userMessage);
     const hasResults = searchResult.results.length > 0;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -86,7 +88,7 @@ export class GeneralChatHandler implements AgentHandler {
     );
 
     // 5. LLM chat with search context
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [
@@ -98,7 +100,11 @@ export class GeneralChatHandler implements AgentHandler {
       { type: 'status', step: 'generate', phase: 'start' }
     );
 
-    const messages = buildChatMessages(userMessage, hasResults ? searchResult.results : undefined);
+    const messages = buildChatMessages(
+      userMessage,
+      hasResults ? searchResult.results : undefined,
+      systemPrompt
+    );
 
     const result = await this.llm.chat(messages, {
       provider: config.provider,
@@ -108,8 +114,8 @@ export class GeneralChatHandler implements AgentHandler {
     });
 
     // 6. Send response & complete
-    await tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
-    await tasksService.transition(taskId, TaskState.COMPLETED);
+    await this.tasksService.addMessage(taskId, 'agent', [{ type: 'text', text: result.content }]);
+    await this.tasksService.transition(taskId, TaskState.COMPLETED);
     this.logger.log(`Task ${taskId} completed (with search)`);
   }
 

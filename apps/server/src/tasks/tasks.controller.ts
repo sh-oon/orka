@@ -8,6 +8,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { serializeTaskDetail, serializeTaskSummary } from './task-serializer';
 import { TasksService } from './tasks.service';
 
 @ApiTags('Tasks')
@@ -24,7 +25,7 @@ export class TasksController {
   @ApiResponse({ status: 404, description: 'Task not found' })
   async findOne(@Param('id') id: string) {
     const task = await this.tasksService.findOne(id);
-    return this.serializeDetail(task);
+    return serializeTaskDetail(task);
   }
 
   @Get('agent/:agentId')
@@ -48,46 +49,6 @@ export class TasksController {
       limit ? parseInt(limit, 10) : 50,
       offset ? parseInt(offset, 10) : 0
     );
-    return tasks.map((task) => this.serializeSummary(task));
-  }
-
-  private serializeDetail(task: Awaited<ReturnType<TasksService['findOne']>>) {
-    const latestStatus = task.statusHistory?.[0];
-    return {
-      id: task.id,
-      sessionId: task.sessionId,
-      status: {
-        state: task.state.toLowerCase().replace('_', '-'),
-        timestamp: latestStatus?.timestamp?.toISOString() ?? task.updatedAt.toISOString(),
-      },
-      history: (task.messages ?? []).map((m) => ({
-        role: m.role,
-        parts: m.parts,
-        metadata: m.metadata,
-      })),
-      artifacts: (task.artifacts ?? []).map((a) => ({
-        name: a.name,
-        description: a.description,
-        parts: a.parts,
-        index: a.index,
-        append: a.append,
-        lastChunk: a.lastChunk,
-        metadata: a.metadata,
-      })),
-      metadata: task.metadata,
-    };
-  }
-
-  private serializeSummary(task: Awaited<ReturnType<TasksService['findByAgent']>>[number]) {
-    const latestStatus = task.statusHistory?.[0];
-    return {
-      id: task.id,
-      sessionId: task.sessionId,
-      status: {
-        state: task.state.toLowerCase().replace('_', '-'),
-        timestamp: latestStatus?.timestamp?.toISOString() ?? task.updatedAt.toISOString(),
-      },
-      metadata: task.metadata,
-    };
+    return tasks.map((task) => serializeTaskSummary(task));
   }
 }

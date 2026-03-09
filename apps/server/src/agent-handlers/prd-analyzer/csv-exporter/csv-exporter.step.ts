@@ -1,5 +1,6 @@
 import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -21,12 +22,15 @@ export class CsvExporterStep implements PipelineStep {
   };
   private readonly logger = new Logger(CsvExporterStep.name);
 
-  constructor(private csvService: CsvExporterService) {}
+  constructor(
+    private tasksService: TasksService,
+    private csvService: CsvExporterService
+  ) {}
 
   async execute(state: SharedState, context: PipelineStepContext): Promise<void> {
-    const { taskId, tasksService } = context;
+    const { taskId } = context;
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [{ type: 'text', text: 'Jira 티켓용 CSV를 생성하고 있습니다' }],
@@ -52,7 +56,7 @@ export class CsvExporterStep implements PipelineStep {
     });
 
     // 1. CSV file artifact for download
-    await tasksService.addArtifact(taskId, {
+    await this.tasksService.addArtifact(taskId, {
       name: `${estimated.projectKey}-jira-tickets.csv`,
       description: `Jira bulk import CSV — ${estimated.summary.totalCount} tickets`,
       parts: [
@@ -70,14 +74,14 @@ export class CsvExporterStep implements PipelineStep {
     });
 
     // 2. Markdown table message for inline preview
-    await tasksService.addMessage(taskId, 'agent', [
+    await this.tasksService.addMessage(taskId, 'agent', [
       {
         type: 'text',
         text: `## ${estimated.projectName} — Jira 티켓 목록\n\n${markdownTable}`,
       },
     ]);
 
-    await tasksService.addMessage(
+    await this.tasksService.addMessage(
       taskId,
       'agent',
       [

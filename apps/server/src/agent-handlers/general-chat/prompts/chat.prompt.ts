@@ -1,19 +1,22 @@
 import type { LlmMessage } from '../../../llm/types';
 import type { TavilySearchResult } from '../../web-search/types';
 
-export function buildChatMessages(
-  userMessage: string,
-  searchResults?: TavilySearchResult[]
-): LlmMessage[] {
-  const hasSearch = searchResults && searchResults.length > 0;
-
-  let systemPrompt = `You are a helpful assistant. Answer the user's question in a clear, conversational tone.
+const DEFAULT_SYSTEM_PROMPT = `You are a helpful assistant. Answer the user's question in a clear, conversational tone.
 
 Rules:
 - Respond in the same language as the user's question
 - Be concise but thorough
 - Use markdown formatting (headings, lists, bold) for readability
 - If you don't know something, say so honestly`;
+
+export function buildChatMessages(
+  userMessage: string,
+  searchResults?: TavilySearchResult[],
+  customSystemPrompt?: string | null
+): LlmMessage[] {
+  const hasSearch = searchResults && searchResults.length > 0;
+
+  let systemPrompt = customSystemPrompt || DEFAULT_SYSTEM_PROMPT;
 
   if (hasSearch) {
     systemPrompt += `

@@ -1,47 +1,47 @@
-import React from 'react';
 import { Tabs } from 'expo-router';
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { StyleSheet, View } from 'react-native';
+import { SharedWebView } from '../../src/components/shared-webview';
+import { WebViewProvider } from '../../src/contexts/webview-context';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              size={28}
-              name="house.fill"
-              color={color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              size={28}
-              name="paperplane.fill"
-              color={color}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    <WebViewProvider>
+      <View style={styles.container}>
+        <SharedWebView />
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            freezeOnBlur: true,
+            sceneStyle: styles.scene,
+          }}
+        >
+          <Tabs.Screen
+            name="home"
+            options={{ title: '홈' }}
+          />
+          <Tabs.Screen
+            name="activity"
+            options={{ title: '활동' }}
+          />
+          <Tabs.Screen
+            name="store"
+            options={{ title: '스토어' }}
+          />
+          <Tabs.Screen
+            name="profile"
+            options={{ title: '마이' }}
+          />
+        </Tabs>
+      </View>
+    </WebViewProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scene: {
+    backgroundColor: 'transparent',
+  },
+});

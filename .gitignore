@@ -4,6 +4,11 @@ node_modules/
 # Build outputs
 dist/
 .turbo/
+out/
+*.tsbuildinfo
+
+# Next.js
+.next/
 
 # Environment
 .env
@@ -25,7 +30,13 @@ packages/prisma/generated/
 # Storybook
 storybook-static/
 
+# Expo / React Native
+.expo/
+ios/
+android/
+*.jks
+*.keystore
+
 # Misc
 *.log
 coverage/
-.next

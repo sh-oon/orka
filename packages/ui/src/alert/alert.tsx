@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import { Text } from '../text';
 import type { AlertVariants } from './alert.variants';
 import { alertVariants } from './alert.variants';

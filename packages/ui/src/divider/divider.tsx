@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 
 /* ---------------------------------- Types --------------------------------- */
 

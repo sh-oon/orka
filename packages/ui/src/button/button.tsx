@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import type { ButtonVariants } from './button.variants';
 import { buttonVariants } from './button.variants';
 

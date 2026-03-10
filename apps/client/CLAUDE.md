@@ -1,6 +1,6 @@
 # apps/client
 
-React 19 + Next.js 15 사용자 앱. 패키지명 `@a2a/app`. 포트 3100. WebView 전용.
+React 19 + Next.js 15 사용자 앱. 패키지명 `@orka/app`. 포트 3100. WebView 전용.
 
 ## Commands
 
@@ -63,10 +63,10 @@ src/
 - Route-colocated components: 각 라우트의 `_components/` 디렉토리에 전용 컴포넌트 배치
 - State: TanStack React Query (서버) + Zustand (클라이언트)
 - HTTP: Ky (client-side), fetch with cookie forwarding (server-side)
-- Auth: HTTP-only session cookie (`a2a_session`), middleware redirect
+- Auth: HTTP-only session cookie (`orka_session`), middleware redirect
 - `data-test-id` 속성 사용
 - Semantic HTML + ARIA
-- UI 컴포넌트: `@a2a/ui` 패키지 우선 사용
+- UI 컴포넌트: `@orka/ui` 패키지 우선 사용
 - Image: `next/image`의 `Image` 컴포넌트 사용
 - SSR: Server components에서 데이터 prefetch, client components에 전달
 
@@ -81,4 +81,4 @@ src/
 
 - React 19, Next.js 15, Tailwind CSS 4 (PostCSS)
 - TanStack React Query, Zustand, Ky
-- @a2a/ui, @a2a/utils, @a2a/tokens
+- @orka/ui, @orka/utils, @orka/tokens

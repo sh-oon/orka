@@ -16,8 +16,8 @@ import type {
   SDUIStatComponent,
   SDUITableComponent,
   SDUITextComponent,
-} from '@a2a/types';
-import { Badge, Button, Input, toast } from '@a2a/ui';
+} from '@orka/types';
+import { Badge, Button, Input, toast } from '@orka/ui';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '@/lib/api-client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';

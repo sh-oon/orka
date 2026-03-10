@@ -156,4 +156,5 @@ export const colorClassMap = {
   foreground: 'text-foreground',
   muted: 'text-muted-foreground',
   inherit: 'text-inherit',
+  destructive: 'text-destructive',
 } as const;

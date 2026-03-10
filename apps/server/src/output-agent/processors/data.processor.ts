@@ -1,6 +1,6 @@
-import type { Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import { TasksService } from '../../tasks/tasks.service';
 import { SDUIConverterService } from '../sdui-converter/sdui-converter.service';
 import type { DataContent, HandlerResult, OutputType } from '../types';

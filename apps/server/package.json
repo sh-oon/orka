@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/server",
+  "name": "@orka/server",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -12,9 +12,9 @@
     "create-key": "node create-safe-key.js"
   },
   "dependencies": {
-    "@a2a/client": "workspace:*",
-    "@a2a/prisma": "workspace:*",
-    "@a2a/types": "workspace:*",
+    "@orka/client": "workspace:*",
+    "@orka/prisma": "workspace:*",
+    "@orka/types": "workspace:*",
     "@anthropic-ai/sdk": "^0.78.0",
     "@google/generative-ai": "^0.24.1",
     "@nestjs/common": "^10.4.15",
@@ -46,7 +46,7 @@
     "uuid": "^11.0.5"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*",
+    "@orka/tsconfig": "workspace:*",
     "@nestjs/cli": "^10.4.9",
     "@nestjs/schematics": "^10.2.3",
     "@types/bcrypt": "catalog:",

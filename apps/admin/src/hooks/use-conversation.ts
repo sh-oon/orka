@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
-import type { Artifact, Message, Part, Task, TaskState } from '@a2a/types';
+import type { Artifact, Message, Part, Task, TaskState } from '@orka/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { taskKeys } from '@/queries';

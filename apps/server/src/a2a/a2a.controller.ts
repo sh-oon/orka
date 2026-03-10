@@ -1,4 +1,3 @@
-import type { JSONRPCRequest } from '@a2a/types';
 import {
   Body,
   Controller,
@@ -11,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { JSONRPCRequest } from '@orka/types';
 import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/guards/api-key.guard';
 import { RedisService } from '../redis/redis.service';
@@ -61,7 +61,7 @@ export class A2AController {
   ) {
     setupSseStream({
       res,
-      channel: `a2a:${agentId}:${taskId}`,
+      channel: `orka:${agentId}:${taskId}`,
       redis: this.redis,
       logger: this.logger,
       onMessage: (parsed: unknown) => {

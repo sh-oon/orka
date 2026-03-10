@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@a2a/ui';
+import { Text } from '@orka/ui';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLayout } from '@/shared/ui/page-layout';
 

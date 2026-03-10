@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Badge, Button, Checkbox, Text, TextField, toast } from '@a2a/ui';
+import { Badge, Button, Checkbox, Text, TextField, toast } from '@orka/ui';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAllAgents, useAssignAgents, usePlan, useUpdatePlan } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';

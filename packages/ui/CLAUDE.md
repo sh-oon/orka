@@ -1,6 +1,6 @@
 # packages/ui
 
-React UI 컴포넌트 라이브러리. 45+ 컴포넌트. 패키지명 `@a2a/ui`.
+React UI 컴포넌트 라이브러리. 45+ 컴포넌트. 패키지명 `@orka/ui`.
 
 ## Commands
 
@@ -38,10 +38,10 @@ Spinner, Switch, Tabs, Tag, Text, TextField, Textarea, Toast, Tooltip, TopLayout
 ## Conventions
 
 - 컴포넌트별 디렉토리 구조 (kebab-case)
-- CVA (Class Variance Authority) + `@a2a/utils`의 cn()으로 variant 관리
+- CVA (Class Variance Authority) + `@orka/utils`의 cn()으로 variant 관리
 - Tailwind CSS 4, dark mode (`dark:` prefix)
-- TSConfig: `@a2a/tsconfig/react-library.json` 확장
-- 디자인 토큰: `@a2a/tokens` CSS custom properties 사용
+- TSConfig: `@orka/tsconfig/react-library.json` 확장
+- 디자인 토큰: `@orka/tokens` CSS custom properties 사용
 
 ## Storybook
 

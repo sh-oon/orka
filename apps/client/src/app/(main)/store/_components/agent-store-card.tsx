@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Flex, Text } from '@a2a/ui';
+import { Badge, Flex, Text } from '@orka/ui';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import type { AgentRecord } from '@/queries';

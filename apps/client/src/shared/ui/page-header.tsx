@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Flex, Text } from '@a2a/ui';
+import { Flex, Text } from '@orka/ui';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 

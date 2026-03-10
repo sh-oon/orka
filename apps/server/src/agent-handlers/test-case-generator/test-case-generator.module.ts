@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TasksModule } from '../../tasks/tasks.module';
 import { CoverageAnalyzerHandler } from './coverage-analyzer/coverage-analyzer.handler';
 import { CoverageAnalyzerService } from './coverage-analyzer/coverage-analyzer.service';
 import { CoverageAnalyzerStep } from './coverage-analyzer/coverage-analyzer.step';
@@ -18,6 +19,7 @@ import { TestReportExporterStep } from './test-report-exporter/test-report-expor
 import { TestReportSduiService } from './test-report-exporter/test-report-sdui.service';
 
 @Module({
+  imports: [TasksModule],
   providers: [
     // Services
     RequirementParserService,

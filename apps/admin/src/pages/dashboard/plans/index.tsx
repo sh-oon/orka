@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   Text,
-} from '@a2a/ui';
+} from '@orka/ui';
 import { Link } from 'react-router-dom';
 import { useDeletePlan, usePlans } from '@/queries';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';

@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/sdui-types",
+  "name": "@orka/sdui-types",
   "version": "1.0.0",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -19,6 +19,6 @@
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*"
+    "@orka/tsconfig": "workspace:*"
   }
 }

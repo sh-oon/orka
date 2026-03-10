@@ -1,18 +1,13 @@
-export interface SafeAreaInsets {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-}
+// ---------------------------------------------------------------------------
+// WebView Bridge Types — @orka/bridge re-export
+// ---------------------------------------------------------------------------
+//
+// 타입은 packages/bridge에서 관리됩니다.
+// 새 메시지를 추가하려면 packages/bridge/src/types.ts의 주석을 참고하세요.
+// ---------------------------------------------------------------------------
 
-export type NativeToWebMessage =
-  | { type: 'SAFE_AREA_INSETS'; payload: SafeAreaInsets }
-  | { type: 'BACK_PRESSED' }
-  | { type: 'NAVIGATE'; payload: { path: string } }
-  | { type: 'APP_STATE_CHANGE'; payload: { state: 'active' | 'inactive' | 'background' } };
-
-export type WebToNativeMessage =
-  | { type: 'READY' }
-  | { type: 'NAVIGATION_STATE'; payload: { url: string; canGoBack: boolean } }
-  | { type: 'HAPTIC'; payload: { style: 'light' | 'medium' | 'heavy' } }
-  | { type: 'AUTH_STATE'; payload: { isAuthenticated: boolean } };
+export type {
+  NativeToWebMessage,
+  SafeAreaInsets,
+  WebToNativeMessage,
+} from '@orka/bridge';

@@ -1,5 +1,6 @@
-import type { Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
+import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import {
   A2AErrorCodes,
   type JSONRPCRequest,
@@ -7,8 +8,7 @@ import {
   type TaskIdParams,
   type TaskQueryParams,
   type TaskSendParams,
-} from '@a2a/types';
-import { Injectable, Logger } from '@nestjs/common';
+} from '@orka/types';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
 import { serializeTaskDetail } from '../tasks/task-serializer';

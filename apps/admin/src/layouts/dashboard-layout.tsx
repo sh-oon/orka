@@ -1,4 +1,4 @@
-import { Button, TopLayout } from '@a2a/ui';
+import { Button, TopLayout } from '@orka/ui';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/auth';
 

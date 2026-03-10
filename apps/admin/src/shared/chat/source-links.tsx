@@ -1,4 +1,4 @@
-import { Text } from '@a2a/ui';
+import { Text } from '@orka/ui';
 import { getDomain, getFaviconUrl } from '@/shared/lib/url-utils';
 
 // ---------------------------------------------------------------------------

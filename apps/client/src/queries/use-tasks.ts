@@ -1,4 +1,4 @@
-import type { Task } from '@a2a/types';
+import type { Task } from '@orka/types';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
@@ -12,7 +12,7 @@ export function useMyTasks() {
   return useSuspenseQuery({
     queryKey: taskKeys.all,
     queryFn: async () => {
-      return apiClient.get('api/tasks').json<Task[]>();
+      return apiClient.get('tasks').json<Task[]>();
     },
   });
 }
@@ -21,7 +21,7 @@ export function useTasksByAgent(agentId: string) {
   return useSuspenseQuery({
     queryKey: taskKeys.byAgent(agentId),
     queryFn: async () => {
-      const data = await apiClient.get(`api/tasks/agent/${agentId}`).json<Task[]>();
+      const data = await apiClient.get(`tasks/agent/${agentId}`).json<Task[]>();
       return data.sort(
         (a, b) => new Date(b.status.timestamp).getTime() - new Date(a.status.timestamp).getTime()
       );
@@ -33,7 +33,7 @@ export function useTask(id: string) {
   return useSuspenseQuery({
     queryKey: taskKeys.detail(id),
     queryFn: async () => {
-      return apiClient.get(`api/tasks/${id}`).json<Task>();
+      return apiClient.get(`tasks/${id}`).json<Task>();
     },
   });
 }

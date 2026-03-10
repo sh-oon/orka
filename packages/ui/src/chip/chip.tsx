@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import { XIcon } from '../icons';
 import { Text } from '../text';
 import type { Typography } from '../text/text.variants';

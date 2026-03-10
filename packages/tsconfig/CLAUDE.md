@@ -1,6 +1,6 @@
 # packages/tsconfig
 
-공유 TypeScript 설정 패키지. 패키지명 `@a2a/tsconfig`.
+공유 TypeScript 설정 패키지. 패키지명 `@orka/tsconfig`.
 
 ## Configs
 
@@ -16,7 +16,7 @@
 
 ```json
 {
-  "extends": "@a2a/tsconfig/base.json"
+  "extends": "@orka/tsconfig/base.json"
 }
 ```
 

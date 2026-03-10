@@ -1,5 +1,5 @@
-import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma } from '@orka/prisma';
 import { TasksService } from '../../../tasks/tasks.service';
 import type {
   PipelineStep,

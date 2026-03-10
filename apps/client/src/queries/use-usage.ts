@@ -22,6 +22,6 @@ export const usageKeys = {
 export function useMyUsage() {
   return useQuery({
     queryKey: usageKeys.me,
-    queryFn: () => apiClient.get('api/plans/me/usage').json<MyUsage>(),
+    queryFn: () => apiClient.get('plans/me/usage').json<MyUsage>(),
   });
 }

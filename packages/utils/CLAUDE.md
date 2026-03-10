@@ -1,6 +1,6 @@
 # packages/utils
 
-유틸리티 라이브러리. 패키지명 `@a2a/utils`.
+유틸리티 라이브러리. 패키지명 `@orka/utils`.
 
 ## Commands
 
@@ -31,7 +31,7 @@ __tests__/
 - tsup으로 CJS + ESM 빌드
 - 새 유틸리티 추가 시 `__tests__/`에 테스트 작성
 - `cn()`: className 병합 (clsx + tailwind-merge)
-- `cva`: CVA re-export (@a2a/ui에서 주로 사용)
+- `cva`: CVA re-export (@orka/ui에서 주로 사용)
 
 ## Dependencies
 

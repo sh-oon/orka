@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/ui",
+  "name": "@orka/ui",
   "version": "1.0.0",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -23,8 +23,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@a2a/tokens": "workspace:*",
-    "@a2a/utils": "workspace:*",
+    "@orka/tokens": "workspace:*",
+    "@orka/utils": "workspace:*",
+    "motion": "catalog:",
     "gsap": "^3.14.2",
     "highlight.js": "catalog:",
     "katex": "catalog:",
@@ -38,7 +39,7 @@
     "sonner": "^2.0.7"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*",
+    "@orka/tsconfig": "workspace:*",
     "@chromatic-com/storybook": "^5.0.1",
     "@storybook/addon-a11y": "^10.2.15",
     "@storybook/addon-docs": "^10.2.15",

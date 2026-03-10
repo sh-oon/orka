@@ -1,6 +1,6 @@
-import type { Prisma } from '@a2a/prisma';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import type { Prisma } from '@orka/prisma';
 import { AgentExecutorService } from '../../agent-executor/agent-executor.service';
 import { RedisService } from '../../redis/redis.service';
 import { TasksService } from '../../tasks/tasks.service';
@@ -41,7 +41,7 @@ export class DelegationService implements OnModuleInit {
     );
 
     const result: DelegationResult = { success: false, messages: [], artifacts: [] };
-    const channel = `a2a:${targetAgentId}:${subTask.id}`;
+    const channel = `orka:${targetAgentId}:${subTask.id}`;
 
     return new Promise<DelegationResult>((resolve) => {
       const timeout = setTimeout(async () => {
@@ -111,7 +111,7 @@ export class DelegationService implements OnModuleInit {
     const result: DelegationResult = { success: false, messages: [], artifacts: [] };
 
     try {
-      const { A2AClient } = await import('@a2a/client');
+      const { A2AClient } = await import('@orka/client');
       const client = new A2AClient({
         baseUrl: agentUrl,
         agentId,

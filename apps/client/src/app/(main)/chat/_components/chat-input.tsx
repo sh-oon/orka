@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Button, Input } from '@a2a/ui';
+import { Button, Input } from '@orka/ui';
 import { Send } from 'lucide-react';
 
 interface ChatInputProps {

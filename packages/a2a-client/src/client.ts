@@ -7,7 +7,7 @@ import type {
   TaskIdParams,
   TaskQueryParams,
   TaskSendParams,
-} from '@a2a/types';
+} from '@orka/types';
 
 /**
  * A parsed SSE event from a fetch-based stream, containing the event type

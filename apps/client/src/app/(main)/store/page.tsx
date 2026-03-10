@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { EmptyState, Grid, Input, Text } from '@a2a/ui';
+import { EmptyState, Grid, Input, Text } from '@orka/ui';
 import { Search } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { usePublicAgents } from '@/queries';

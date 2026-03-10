@@ -1,5 +1,5 @@
-import type { SDUIComponent, SDUIScreen, SDUITableColumn } from '@a2a/types';
 import { Injectable } from '@nestjs/common';
+import type { SDUIComponent, SDUIScreen, SDUITableColumn } from '@orka/types';
 import {
   body,
   card,

@@ -1,4 +1,4 @@
-import type { Task } from '@a2a/types';
+import type { Task } from '@orka/types';
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 

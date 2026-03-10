@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react';
-import type { Task } from '@a2a/types';
-import { Badge } from '@a2a/ui';
+import type { Task } from '@orka/types';
+import { Badge } from '@orka/ui';
 import { Link } from 'react-router-dom';
 import { useAgents, useTasksByAgent } from '@/queries';
 import { ErrorBoundary } from '@/shared/error-boundary';

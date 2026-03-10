@@ -35,15 +35,15 @@ src/
 - Path alias: `@/*` → `./src/*`
 - State: TanStack React Query (서버) + Zustand (클라이언트)
 - HTTP: Ky (credentials: include)
-- Auth: HTTP-only session cookie (`a2a_session`)
+- Auth: HTTP-only session cookie (`orka_session`)
 - `data-test-id` 속성 사용
 - Semantic HTML + ARIA
-- TSConfig: `@a2a/tsconfig/vite-react.json` 확장
-- UI 컴포넌트: `@a2a/ui` 패키지 우선 사용, 없을 때만 `shared/ui/`에 로컬 생성
+- TSConfig: `@orka/tsconfig/vite-react.json` 확장
+- UI 컴포넌트: `@orka/ui` 패키지 우선 사용, 없을 때만 `shared/ui/`에 로컬 생성
 
 ## Dependencies
 
 - React 19, React Router 7, Vite 6
 - TanStack React Query, Zustand, Ky
-- Tailwind CSS 4, @a2a/ui, @a2a/utils
+- Tailwind CSS 4, @orka/ui, @orka/utils
 - react-markdown, highlight.js, katex

@@ -1,6 +1,6 @@
-import type { Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
 import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import type {
   AgentHandler,
   AgentHandlerContext,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import { Text } from '../text';
 
 export interface FieldProps {

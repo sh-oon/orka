@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-A2A-SaaS — A2A(Agent-to-Agent) 프로토콜 기반 SaaS 플랫폼. TypeScript 모노레포(pnpm + Turbo).
+Orka — A2A(Agent-to-Agent) 프로토콜 기반 SaaS 플랫폼. TypeScript 모노레포(pnpm + Turbo).
 
 ## Tech Stack
 
@@ -18,8 +18,8 @@ A2A-SaaS — A2A(Agent-to-Agent) 프로토콜 기반 SaaS 플랫폼. TypeScript 
 ```
 apps/server          # NestJS API (port 4000)
 apps/admin           # React SPA - 관리자 대시보드 (port 3000)
-apps/client          # React SPA - 사용자 앱 (@a2a/app, port 3100)
-apps/mobile          # React Native Expo 앱 (@a2a/mobile)
+apps/client          # React SPA - 사용자 앱 (@orka/app, port 3100)
+apps/mobile          # React Native Expo 앱 (@orka/mobile)
 packages/prisma      # Prisma schema & generated client
 packages/a2a-types   # A2A 프로토콜 타입 (agent-card, json-rpc, message, task, streaming, sdui, error)
 packages/a2a-client  # A2A protocol client SDK (A2AClient class)
@@ -56,10 +56,10 @@ pnpm db:studio        # Open Prisma Studio
 
 ## Package Scope
 
-Internal packages use `@a2a/` scope:
-- `@a2a/types`, `@a2a/ui`, `@a2a/prisma`, `@a2a/client`
-- `@a2a/utils`, `@a2a/sdui-types`, `@a2a/tokens`
-- `@a2a/tsconfig`
+Internal packages use `@orka/` scope:
+- `@orka/types`, `@orka/ui`, `@orka/prisma`, `@orka/client`
+- `@orka/utils`, `@orka/sdui-types`, `@orka/tokens`
+- `@orka/tsconfig`
 
 ## Server Modules (apps/server/src)
 
@@ -100,16 +100,16 @@ tasks/           # 태스크 관리
 - Path alias: `@/*` → `./src/*`
 - State: TanStack React Query (서버 상태) + Zustand (클라이언트 상태)
 - HTTP client: Ky (credentials: include)
-- Auth via HTTP-only session cookies (`a2a_session`)
+- Auth via HTTP-only session cookies (`orka_session`)
 - Uses `data-test-id` attributes for testing
 - Semantic HTML with ARIA attributes
 - Frontend structure: pages(or features)/, hooks/, layouts/, lib/, queries/, schemas/, shared/, stores/
 
-### UI Components (@a2a/ui)
+### UI Components (@orka/ui)
 - 45+ components: Button, Input, TextField, PasswordField, Textarea, Select, Checkbox, Radio, AutoComplete, Dialog, DropdownMenu, Tabs, Accordion, DatePicker, Pagination, BottomSheet, Table, Badge, Chip, Tag, Alert, Toast, Tooltip, Spinner, Skeleton, Progress, Flex, Grid, Space, Divider, Breadcrumb, EmptyState, TopLayout 등
 - Built with Tailwind CSS 4, dark mode support (`dark:` prefix)
-- CVA (Class Variance Authority) for variant management (@a2a/utils)
-- cn() utility for class merging (@a2a/utils)
+- CVA (Class Variance Authority) for variant management (@orka/utils)
+- cn() utility for class merging (@orka/utils)
 - Storybook v10 for component documentation
 - Vitest for component testing
 
@@ -117,7 +117,7 @@ tasks/           # 태스크 관리
 - Single quotes, semicolons, trailing commas (ES5)
 - Line width: 100, indent: 2 spaces
 - Arrow parens: always
-- Organize imports: react → packages → @a2a → alias → relative → types
+- Organize imports: react → packages → @orka → alias → relative → types
 - Config: `biome.json` (root)
 - Pre-commit: husky + lint-staged (biome check --write)
 
@@ -136,8 +136,8 @@ tasks/           # 태스크 관리
 - **A2A Protocol:** JSON-RPC 2.0 over HTTP, SSE for streaming
 - **Real-time:** Redis pub/sub, channel pattern `a2a:{agentId}:{taskId}`
 - **Task States:** SUBMITTED → WORKING → INPUT_REQUIRED | COMPLETED | CANCELED | FAILED
-- **SDUI:** Backend sends component trees (blocks + actions), frontend renders recursively. 타입은 @a2a/sdui-types에 정의
+- **SDUI:** Backend sends component trees (blocks + actions), frontend renders recursively. 타입은 @orka/sdui-types에 정의
 - **Auth:** JWT for API auth, API keys (bcrypt hashed) for agent access, Google OAuth 지원
 - **LLM Integration:** Multi-provider (OpenAI, Anthropic, Google), agent-executor가 LLM 호출 관리
 - **File Storage:** MinIO (S3-compatible) for file uploads
-- **Design Tokens:** @a2a/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)
+- **Design Tokens:** @orka/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)

@@ -1,6 +1,6 @@
 # packages/tokens
 
-CSS 디자인 토큰 패키지. 패키지명 `@a2a/tokens`.
+CSS 디자인 토큰 패키지. 패키지명 `@orka/tokens`.
 
 ## Structure
 
@@ -14,9 +14,9 @@ src/
 ## Usage
 
 ```css
-@import '@a2a/tokens/tokens.css';
-@import '@a2a/tokens/semantic.css';
-@import '@a2a/tokens/typography.css';
+@import '@orka/tokens/tokens.css';
+@import '@orka/tokens/semantic.css';
+@import '@orka/tokens/typography.css';
 ```
 
 ## Conventions
@@ -24,4 +24,4 @@ src/
 - CSS 전용 패키지 — JS/TS 코드 없음
 - CSS custom properties (`--color-primary`, `--font-size-sm` 등)로 토큰 정의
 - 앱의 글로벌 CSS에서 import하여 사용
-- 토큰 변경 시 @a2a/ui 및 모든 앱에 영향
+- 토큰 변경 시 @orka/ui 및 모든 앱에 영향

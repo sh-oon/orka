@@ -1,6 +1,6 @@
-import type { Agent, AgentSkill, Prisma } from '@a2a/prisma';
-import type { AgentCard } from '@a2a/types';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Agent, AgentSkill, Prisma } from '@orka/prisma';
+import type { AgentCard } from '@orka/types';
 import { DatabaseService } from '../database/database.service';
 
 type AgentWithSkills = Agent & { skills: AgentSkill[] };

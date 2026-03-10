@@ -1,14 +1,16 @@
-import { serverFetch } from '@/lib/server-api';
-import type { AgentRecord } from '@/queries';
+'use client';
+
+import { Suspense } from 'react';
+import { ErrorBoundary } from '@/shared/error-boundary';
+import { PageLoading } from '@/shared/ui/page-loading';
 import { HomePageClient } from './home-client';
 
-export default async function HomeRoute() {
-  let agents: AgentRecord[] = [];
-  try {
-    agents = await serverFetch<AgentRecord[]>('agents?public=true');
-  } catch {
-    // Fallback to empty — client will refetch
-  }
-
-  return <HomePageClient initialAgents={agents} />;
+export default function HomeRoute() {
+  return (
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoading />}>
+        <HomePageClient />
+      </Suspense>
+    </ErrorBoundary>
+  );
 }

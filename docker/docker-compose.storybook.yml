@@ -3,7 +3,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.storybook
-    container_name: a2a-storybook
+    container_name: orka-storybook
     ports:
       - '6006:6006'
     volumes:

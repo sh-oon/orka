@@ -1,5 +1,5 @@
 {
-  "extends": "@a2a/tsconfig/vite-react.json",
+  "extends": "@orka/tsconfig/vite-react.json",
   "compilerOptions": {
     "noEmit": true,
     "baseUrl": ".",

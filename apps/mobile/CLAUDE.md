@@ -1,6 +1,6 @@
 # apps/mobile
 
-React Native 모바일 앱. Expo 54 + Expo Router v6.
+React Native 모바일 앱. Expo 55 + Expo Router v55.
 
 ## Commands
 
@@ -35,8 +35,8 @@ constants/theme.ts
 
 ## Conventions
 
-- Expo Router v6 파일 기반 라우팅
-- WebView로 `@a2a/app` (client) 앱을 임베딩
+- Expo Router v55 파일 기반 라우팅
+- WebView로 `@orka/app` (client) 앱을 임베딩
 - 브릿지 메시지로 네이티브 ↔ 웹 통신
 - React Navigation bottom-tabs 사용
 
@@ -48,8 +48,8 @@ constants/theme.ts
 
 ## Dependencies
 
-- Expo 54, Expo Router v6
-- React Native 0.81.5, React 19.1.0
+- Expo 55, Expo Router v55
+- React Native 0.83.2, React 19.2.0
 - react-native-webview
 - React Navigation (bottom-tabs)
 - Expo Constants, Haptics, Font, Linking

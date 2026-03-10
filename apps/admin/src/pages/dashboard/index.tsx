@@ -1,5 +1,5 @@
-import type { Task } from '@a2a/types';
-import { Badge, Text } from '@a2a/ui';
+import type { Task } from '@orka/types';
+import { Badge, Text } from '@orka/ui';
 import { useSuspenseQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { apiClient } from '@/lib/api-client';

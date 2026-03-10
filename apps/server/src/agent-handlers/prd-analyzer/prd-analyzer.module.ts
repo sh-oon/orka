@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TasksModule } from '../../tasks/tasks.module';
 import { CsvExporterHandler } from './csv-exporter/csv-exporter.handler';
 import { CsvExporterService } from './csv-exporter/csv-exporter.service';
 import { CsvExporterStep } from './csv-exporter/csv-exporter.step';
@@ -18,6 +19,7 @@ import { TaskDecomposerStep } from './task-decomposer/task-decomposer.step';
 import { TaskTreeSduiService } from './task-decomposer/task-tree-sdui.service';
 
 @Module({
+  imports: [TasksModule],
   providers: [
     // Services
     DocumentParserService,

@@ -1,0 +1,50 @@
+FROM node:20-alpine AS base
+RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
+WORKDIR /app
+
+# ─── Install dependencies ─────────────────────────────────
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY packages/prisma/package.json packages/prisma/
+COPY packages/a2a-types/package.json packages/a2a-types/
+COPY packages/a2a-client/package.json packages/a2a-client/
+COPY packages/sdui-types/package.json packages/sdui-types/
+COPY packages/tsconfig/package.json packages/tsconfig/
+COPY apps/server/package.json apps/server/
+RUN pnpm install --frozen-lockfile --filter @orka/server...
+
+# ─── Build ─────────────────────────────────────────────────
+FROM base AS build
+# Copy source files first (no node_modules — excluded by .dockerignore)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.json ./
+COPY packages/prisma/ packages/prisma/
+COPY packages/a2a-types/ packages/a2a-types/
+COPY packages/a2a-client/ packages/a2a-client/
+COPY packages/sdui-types/ packages/sdui-types/
+COPY packages/tsconfig/ packages/tsconfig/
+COPY apps/server/ apps/server/
+# Then overlay node_modules from deps
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/packages/prisma/node_modules ./packages/prisma/node_modules
+COPY --from=deps /app/packages/a2a-types/node_modules ./packages/a2a-types/node_modules
+COPY --from=deps /app/packages/a2a-client/node_modules ./packages/a2a-client/node_modules
+COPY --from=deps /app/apps/server/node_modules ./apps/server/node_modules
+RUN pnpm --filter @orka/server... build
+
+# ─── Production ────────────────────────────────────────────
+FROM base AS production
+ENV NODE_ENV=production
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/packages/prisma/node_modules ./packages/prisma/node_modules
+COPY --from=deps /app/apps/server/node_modules ./apps/server/node_modules
+COPY --from=build /app/packages/prisma/ ./packages/prisma/
+COPY --from=build /app/packages/a2a-types/ ./packages/a2a-types/
+COPY --from=build /app/packages/a2a-client/ ./packages/a2a-client/
+COPY --from=build /app/packages/sdui-types/ ./packages/sdui-types/
+COPY --from=build /app/apps/server/dist/ ./apps/server/dist/
+COPY --from=build /app/apps/server/package.json ./apps/server/
+COPY pnpm-workspace.yaml package.json ./
+
+WORKDIR /app/apps/server
+EXPOSE 4000
+CMD ["node", "dist/main"]

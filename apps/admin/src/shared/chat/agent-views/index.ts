@@ -1,4 +1,4 @@
-import type { Message } from '@a2a/types';
+import type { Message } from '@orka/types';
 
 // ---------------------------------------------------------------------------
 // View types

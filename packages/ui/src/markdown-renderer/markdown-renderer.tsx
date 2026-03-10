@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import type { Components } from 'react-markdown';
 import Markdown from 'react-markdown';
 import type { Options as RehypeHighlightOptions } from 'rehype-highlight';

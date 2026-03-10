@@ -1,4 +1,17 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+// ---------------------------------------------------------------------------
+// WebAppView — 네이티브 측 브릿지 중계 컴포넌트 (Web → Native 메시지 수신 지점)
+// ---------------------------------------------------------------------------
+//
+// 역할:
+// 1. WebView를 렌더링하고 웹앱 ↔ 네이티브 간 메시지를 중계
+// 2. handleMessage()에서 Web → Native 메시지를 수신하여 context setter로 전달
+// 3. postToWeb()으로 Native → Web 메시지를 전송
+//
+// 새 Web → Native 메시지를 처리하려면 handleMessage의 switch에 case를 추가하고,
+// 필요한 상태는 webview-context.tsx에 정의합니다.
+// ---------------------------------------------------------------------------
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import {
   ActivityIndicator,
@@ -14,22 +27,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { WebView, WebViewMessageEvent } from 'react-native-webview';
 import WebViewComponent from 'react-native-webview';
 import type { NativeToWebMessage, WebToNativeMessage } from '../constants/bridge-types';
-import { WEB_APP_URL } from '../constants/config';
-
-export interface WebAppViewHandle {
-  navigate: (path: string) => void;
-}
+import { useWebView } from '../contexts/webview-context';
 
 interface WebAppViewProps {
+  baseUrl: string;
   initialPath?: string;
 }
 
-export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function WebAppView(
-  { initialPath = '/' },
-  ref
-) {
+export function WebAppView({ baseUrl, initialPath = '/' }: WebAppViewProps) {
   const webViewRef = useRef<WebView>(null);
   const insets = useSafeAreaInsets();
+  const { setTabBarVisible } = useWebView();
   const [canGoBack, setCanGoBack] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [isWebViewReady, setIsWebViewReady] = useState(false);
@@ -38,21 +46,6 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
     webViewRef.current?.postMessage(JSON.stringify(message));
   }, []);
 
-  useImperativeHandle(ref, () => ({
-    navigate(path: string) {
-      const script = `
-          (function() {
-            window.history.pushState({}, '', '${path}');
-            window.dispatchEvent(new PopStateEvent('popstate'));
-          })();
-          true;
-        `;
-      webViewRef.current?.injectJavaScript(script);
-      postToWeb({ type: 'NAVIGATE', payload: { path } });
-    },
-  }));
-
-  // Send safe area insets when they change (only after WebView is ready)
   useEffect(() => {
     if (!isWebViewReady) return;
 
@@ -62,7 +55,6 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
     });
   }, [insets, postToWeb, isWebViewReady]);
 
-  // Android back button handling
   useEffect(() => {
     if (Platform.OS !== 'android') return;
 
@@ -78,7 +70,6 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
     return () => subscription.remove();
   }, [canGoBack, postToWeb]);
 
-  // App state change forwarding
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       postToWeb({ type: 'APP_STATE_CHANGE', payload: { state } });
@@ -119,14 +110,23 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
             );
             break;
 
-          case 'AUTH_STATE':
+          case 'AUTH_STATE': {
+            const { isAuthenticated } = message.payload;
+            if (!isAuthenticated) {
+              webViewRef.current?.injectJavaScript('window.location.href = "/login"; true;');
+            }
+            break;
+          }
+
+          case 'TAB_BAR_VISIBLE':
+            setTabBarVisible(message.payload.visible);
             break;
         }
       } catch {
         // ignore non-bridge messages
       }
     },
-    [insets, postToWeb]
+    [insets, postToWeb, setTabBarVisible]
   );
 
   const handleRetry = useCallback(() => {
@@ -135,7 +135,7 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
     webViewRef.current?.reload();
   }, []);
 
-  const uri = `${WEB_APP_URL}${initialPath}`;
+  const uri = `${baseUrl}${initialPath}`;
 
   if (hasError) {
     return (
@@ -179,18 +179,14 @@ export const WebAppView = forwardRef<WebAppViewHandle, WebAppViewProps>(function
       textInteractionEnabled
     />
   );
-});
+}
 
 const styles = StyleSheet.create({
   webview: {
     flex: 1,
   },
   loadingContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#ffffff',

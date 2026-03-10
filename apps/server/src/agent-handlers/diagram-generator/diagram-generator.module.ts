@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TasksModule } from '../../tasks/tasks.module';
 import { DiagramGeneratorHandler } from './diagram-generator.handler';
 import { DiagramPlannerHandler } from './diagram-planner/diagram-planner.handler';
 import { DiagramPlannerService } from './diagram-planner/diagram-planner.service';
@@ -17,6 +18,7 @@ import { MermaidGeneratorService } from './mermaid-generator/mermaid-generator.s
 import { MermaidGeneratorStep } from './mermaid-generator/mermaid-generator.step';
 
 @Module({
+  imports: [TasksModule],
   providers: [
     // Services
     IntentAnalyzerService,

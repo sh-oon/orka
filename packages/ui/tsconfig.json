@@ -1,5 +1,5 @@
 {
-  "extends": "@a2a/tsconfig/react-library.json",
+  "extends": "@orka/tsconfig/react-library.json",
   "compilerOptions": {
     "rootDir": "./src"
   },

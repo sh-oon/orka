@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   Text,
-} from '@a2a/ui';
+} from '@orka/ui';
 import { useChangeUserPlan, usePlans, useUsers } from '@/queries';
 
 function PlanSelector({ userId, currentPlanId }: { userId: string; currentPlanId: string | null }) {

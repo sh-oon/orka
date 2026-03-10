@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import { Text } from '../text';
 
 const sizeConfig = {

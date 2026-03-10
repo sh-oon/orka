@@ -8,13 +8,13 @@
       "inputs": ["src/**", "tsconfig.json", "tsconfig.*.json", "package.json"],
       "outputs": ["dist/**"]
     },
-    "@a2a/prisma#build": {
+    "@orka/prisma#build": {
       "inputs": ["schema.prisma", "package.json"],
       "outputs": ["generated/**"],
       "env": ["DATABASE_URL"],
       "cache": false
     },
-    "@a2a/server#build": {
+    "@orka/server#build": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "tsconfig.json", "tsconfig.build.json", "nest-cli.json", "package.json"],
       "outputs": ["dist/**"],
@@ -28,7 +28,7 @@
         "PORT"
       ]
     },
-    "@a2a/admin#build": {
+    "@orka/admin#build": {
       "dependsOn": ["^build"],
       "inputs": [
         "src/**",
@@ -41,10 +41,10 @@
       "outputs": ["dist/**"],
       "env": ["VITE_*"]
     },
-    "@a2a/app#build": {
+    "@orka/app#build": {
       "dependsOn": ["^build"],
       "inputs": ["src/**", "next.config.ts", "tsconfig.json", "package.json"],
-      "outputs": [".next/**"],
+      "outputs": ["out/**"],
       "env": ["NEXT_PUBLIC_*"]
     },
     "dev": {
@@ -53,17 +53,17 @@
       "cache": false,
       "persistent": true
     },
-    "@a2a/mobile#dev": {
+    "@orka/mobile#dev": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },
-    "@a2a/mobile#ios": {
+    "@orka/mobile#ios": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },
-    "@a2a/mobile#android": {
+    "@orka/mobile#android": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
@@ -75,23 +75,23 @@
     "clean": {
       "cache": false
     },
-    "@a2a/prisma#generate": {
+    "@orka/prisma#generate": {
       "inputs": ["schema.prisma", "package.json"],
       "outputs": ["generated/**"],
       "env": ["DATABASE_URL"],
       "cache": false
     },
-    "@a2a/prisma#migrate:dev": {
+    "@orka/prisma#migrate:dev": {
       "inputs": ["schema.prisma", "prisma/migrations/**"],
       "env": ["DATABASE_URL"],
       "cache": false
     },
-    "@a2a/prisma#db:push": {
+    "@orka/prisma#db:push": {
       "inputs": ["schema.prisma"],
       "env": ["DATABASE_URL"],
       "cache": false
     },
-    "@a2a/prisma#studio": {
+    "@orka/prisma#studio": {
       "env": ["DATABASE_URL"],
       "cache": false,
       "persistent": true

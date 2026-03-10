@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@a2a/ui';
+import { Text } from '@orka/ui';
 import { motion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 

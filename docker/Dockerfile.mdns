@@ -1,0 +1,5 @@
+FROM node:20-alpine
+WORKDIR /app
+RUN npm init -y && npm install bonjour-service
+COPY mdns-advertise.mjs .
+CMD ["node", "mdns-advertise.mjs"]

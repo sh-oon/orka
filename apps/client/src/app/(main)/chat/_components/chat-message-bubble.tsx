@@ -1,4 +1,4 @@
-import { MarkdownRenderer, Text } from '@a2a/ui';
+import { MarkdownRenderer, Text } from '@orka/ui';
 import { Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ChatMessage } from '@/types/chat';

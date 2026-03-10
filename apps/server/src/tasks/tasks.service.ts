@@ -1,6 +1,6 @@
-import type { Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../redis/redis.service';
 
@@ -174,7 +174,7 @@ export class TasksService {
   }
 
   private async publishEvent(agentId: string, taskId: string, event: string, data: unknown) {
-    const channel = `a2a:${agentId}:${taskId}`;
+    const channel = `orka:${agentId}:${taskId}`;
     await this.redis.publish(
       channel,
       JSON.stringify({ event, data, timestamp: new Date().toISOString() })

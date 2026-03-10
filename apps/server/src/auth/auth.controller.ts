@@ -49,7 +49,7 @@ export class AuthController {
   @ApiResponse({ status: 201, description: 'Logged out successfully' })
   logout(@Res({ passthrough: true }) res: Response) {
     const isProduction = this.configService.get('NODE_ENV') === 'production';
-    res.clearCookie('a2a_session', {
+    res.clearCookie('orka_session', {
       path: '/',
       httpOnly: true,
       secure: isProduction,
@@ -106,7 +106,7 @@ export class AuthController {
 
   private setAuthCookie(res: Response, token: string) {
     const isProduction = this.configService.get('NODE_ENV') === 'production';
-    res.cookie('a2a_session', token, {
+    res.cookie('orka_session', token, {
       httpOnly: true,
       secure: isProduction,
       sameSite: isProduction ? 'none' : 'lax',

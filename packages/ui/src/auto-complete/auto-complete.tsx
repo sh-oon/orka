@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import gsap from 'gsap';
 import { Text } from '../text';
 

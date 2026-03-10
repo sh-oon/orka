@@ -1,20 +1,20 @@
 {
-  "name": "@a2a/app",
+  "name": "@orka/app",
   "version": "0.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3100 --hostname 0.0.0.0",
     "build": "next build",
-    "start": "next start --port 3100",
     "lint": "biome check src/",
     "clean": "rm -rf .next"
   },
   "dependencies": {
-    "@a2a/tokens": "workspace:*",
-    "@a2a/types": "workspace:*",
-    "@a2a/ui": "workspace:*",
-    "@a2a/utils": "workspace:*",
+    "@orka/bridge": "workspace:*",
+    "@orka/tokens": "workspace:*",
+    "@orka/types": "workspace:*",
+    "@orka/ui": "workspace:*",
+    "@orka/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "highlight.js": "catalog:",
     "katex": "catalog:",
@@ -33,7 +33,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*",
+    "@orka/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

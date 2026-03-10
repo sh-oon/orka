@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, Icon, Text } from '@a2a/ui';
+import { Flex, Icon, Text } from '@orka/ui';
 import Image from 'next/image';
 import Link from 'next/link';
 

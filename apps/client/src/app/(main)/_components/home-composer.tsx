@@ -1,8 +1,8 @@
 'use client';
 
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Button } from '@a2a/ui';
-import { cn } from '@a2a/utils';
+import { Button } from '@orka/ui';
+import { cn } from '@orka/utils';
 import { ArrowUp, Globe, Paperclip, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useRouter } from 'next/navigation';

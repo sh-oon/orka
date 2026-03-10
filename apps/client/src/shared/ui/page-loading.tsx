@@ -1,4 +1,4 @@
-import { Flex, Spinner } from '@a2a/ui';
+import { Flex, Spinner } from '@orka/ui';
 
 export function PageLoading() {
   return (

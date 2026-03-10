@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Artifact, SDUIComponent } from '@a2a/types';
-import { Badge, Button, Icon, Text } from '@a2a/ui';
+import type { Artifact, SDUIComponent } from '@orka/types';
+import { Badge, Button, Icon, Text } from '@orka/ui';
 import { SDUIRenderer } from '@/shared/sdui/sdui-renderer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
 import { PartRenderer } from './message-list';

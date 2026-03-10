@@ -36,7 +36,7 @@ export class AuthService {
 
     this.validatePasswordStrength(dto.password);
 
-    const defaultPlan = await this.db.plan.findFirst({ where: { isDefault: true } });
+    const defaultPlan = await this.getDefaultPlan();
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     const encryptedEmail = this.crypto.encrypt(dto.email);
@@ -48,7 +48,7 @@ export class AuthService {
         emailHash,
         password: hashedPassword,
         name: encryptedName,
-        planId: defaultPlan?.id ?? null,
+        planId: defaultPlan.id,
       },
     });
 
@@ -128,7 +128,7 @@ export class AuthService {
       };
     }
 
-    const defaultPlan = await this.db.plan.findFirst({ where: { isDefault: true } });
+    const defaultPlan = await this.getDefaultPlan();
     const encryptedEmail = this.crypto.encrypt(profile.email);
     const encryptedName = profile.name ? this.crypto.encrypt(profile.name) : null;
 
@@ -137,7 +137,7 @@ export class AuthService {
         email: encryptedEmail,
         emailHash,
         name: encryptedName,
-        planId: defaultPlan?.id ?? null,
+        planId: defaultPlan.id,
         oauthAccounts: {
           create: {
             provider,
@@ -184,6 +184,14 @@ export class AuthService {
       email: this.crypto.decrypt(user.email),
       name: user.name ? this.crypto.decrypt(user.name) : null,
     };
+  }
+
+  private async getDefaultPlan() {
+    const plan = await this.db.plan.findFirst({ where: { isDefault: true } });
+    if (!plan) {
+      throw new BadRequestException('No default plan configured. Please run database seed first.');
+    }
+    return plan;
   }
 
   private validatePasswordStrength(password: string) {

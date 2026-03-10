@@ -63,7 +63,7 @@
               "react",
               ":PACKAGE:",
               ":PACKAGE_WITH_PROTOCOL:",
-              "@a2a/**",
+              "@orka/**",
               ":ALIAS:",
               "**",
               { "type": true }

@@ -12,7 +12,7 @@ import type {
   SDUITableColumn,
   SDUITableComponent,
   SDUITextComponent,
-} from '@a2a/types';
+} from '@orka/types';
 
 let idCounter = 0;
 

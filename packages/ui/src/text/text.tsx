@@ -1,4 +1,4 @@
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import type { TextAlign, Typography } from './text.variants';
 import { alignClassMap, colorClassMap } from './text.variants';
 

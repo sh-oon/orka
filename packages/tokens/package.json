@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/tokens",
+  "name": "@orka/tokens",
   "version": "1.0.0",
   "exports": {
     "./tokens.css": "./src/tokens.css",
@@ -7,6 +7,6 @@
     "./typography.css": "./src/typography.css"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*"
+    "@orka/tsconfig": "workspace:*"
   }
 }

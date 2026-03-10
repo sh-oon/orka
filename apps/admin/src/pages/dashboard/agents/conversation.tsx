@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Icon } from '@a2a/ui';
+import { Icon } from '@orka/ui';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useConversation } from '@/hooks/use-conversation';
 import { useAgent } from '@/queries';

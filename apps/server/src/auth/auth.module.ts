@@ -7,6 +7,16 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { GoogleStrategy } from './strategies/google.strategy';
 
+const googleStrategyProvider = {
+  provide: GoogleStrategy,
+  useFactory: (configService: ConfigService, authService: AuthService) => {
+    const clientID = configService.get<string>('GOOGLE_CLIENT_ID');
+    if (!clientID) return null;
+    return new GoogleStrategy(configService, authService);
+  },
+  inject: [ConfigService, AuthService],
+};
+
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
@@ -22,7 +32,7 @@ import { GoogleStrategy } from './strategies/google.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, GoogleStrategy],
+  providers: [AuthService, JwtStrategy, googleStrategyProvider],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

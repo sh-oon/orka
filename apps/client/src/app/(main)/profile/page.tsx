@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, Text } from '@a2a/ui';
+import { Flex, Text } from '@orka/ui';
 import { Bell, CreditCard, HelpCircle, LogIn, LogOut, Settings, Shield } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Badge, Button, Input, Spinner } from '@a2a/ui';
-import { debounce } from '@a2a/utils';
+import { Badge, Button, Input, Spinner } from '@orka/ui';
+import { debounce } from '@orka/utils';
 import { Link } from 'react-router-dom';
 import { useInfiniteAgents } from '@/queries';
 import {

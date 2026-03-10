@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Spinner } from '@a2a/ui';
+import { Spinner } from '@orka/ui';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/dashboard-layout';
 import { ErrorBoundary } from '@/shared/error-boundary';

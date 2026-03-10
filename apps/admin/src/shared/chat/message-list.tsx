@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Artifact, Message, Part } from '@a2a/types';
-import { Badge, EmptyState, Icon, MarkdownRenderer, Spinner, Text } from '@a2a/ui';
+import type { Artifact, Message, Part } from '@orka/types';
+import { Badge, EmptyState, Icon, MarkdownRenderer, Spinner, Text } from '@orka/ui';
 import type { DelegationInfo } from '@/hooks/use-conversation';
 import { isDelegationMessage } from '@/hooks/use-conversation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';

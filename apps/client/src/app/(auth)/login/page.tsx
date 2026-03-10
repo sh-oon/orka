@@ -1,10 +1,11 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import { Alert, AlertDescription, Button, PasswordField, TextField } from '@a2a/ui';
+import { Alert, AlertDescription, Button, PasswordField, TextField } from '@orka/ui';
 import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { API_URL } from '@/lib/api-client';
 import { loginSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/stores/auth';
 
@@ -115,7 +116,7 @@ export default function LoginRoute() {
 
           <div className="mt-4 flex flex-col gap-3">
             <a
-              href="/auth/google"
+              href={`${API_URL}/auth/google`}
               className="flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
               data-test-id="login-google"
             >

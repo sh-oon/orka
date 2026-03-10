@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from '@a2a/utils';
+import { cva, type VariantProps } from '@orka/utils';
 
 export const alertVariants = cva(
   'flex gap-3 rounded-xl p-4 border-l-4 transition-all duration-200',

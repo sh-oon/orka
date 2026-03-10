@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { cn, cva, type VariantProps } from '@a2a/utils';
+import { cn, cva, type VariantProps } from '@orka/utils';
 import { Text } from '../text';
 
 const switchTrackVariants = cva(

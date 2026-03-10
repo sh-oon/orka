@@ -1,5 +1,5 @@
-import type { Message } from '@a2a/types';
-import { Icon, Text } from '@a2a/ui';
+import type { Message } from '@orka/types';
+import { Icon, Text } from '@orka/ui';
 
 // ---------------------------------------------------------------------------
 // Pipeline step definitions

@@ -1,7 +1,7 @@
 'use client';
 
-import type { Task } from '@a2a/types';
-import { Badge, Text } from '@a2a/ui';
+import type { Task } from '@orka/types';
+import { Badge, Text } from '@orka/ui';
 import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';

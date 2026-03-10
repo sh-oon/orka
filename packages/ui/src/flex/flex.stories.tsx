@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { motion } from 'motion/react';
 import { Flex } from './flex';
 
 const Box = ({ children }: { children: React.ReactNode }) => (
@@ -75,5 +76,41 @@ export const Wrap: Story = {
 export const WithGap: Story = {
   args: {
     gap: 8,
+  },
+};
+
+export const AsAnchor: Story = {
+  args: {
+    as: 'a',
+    href: 'https://example.com',
+    gap: 4,
+    align: 'center',
+    className: 'text-blue-600 underline cursor-pointer',
+  },
+};
+
+export const AsMotionDiv: StoryObj = {
+  args: {
+    as: motion.div,
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5 },
+    gap: 4,
+    align: 'center',
+  },
+};
+
+export const AsNav: Story = {
+  args: {
+    as: 'nav',
+    gap: 6,
+    align: 'center',
+    children: (
+      <>
+        <a href="https://google.com">Home</a>
+        <a href="https://google.com">About</a>
+        <a href="https://google.com">Contact</a>
+      </>
+    ),
   },
 };

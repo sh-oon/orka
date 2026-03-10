@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, use, useCallback, useEffect, useId, useRef, useState } from 'react';
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import gsap from 'gsap';
 import { ChevronDownIcon } from '../icons';
 import { Text } from '../text';

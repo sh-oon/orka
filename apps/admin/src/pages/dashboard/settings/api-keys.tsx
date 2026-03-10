@@ -10,7 +10,7 @@ import {
   Field,
   Input,
   toast,
-} from '@a2a/ui';
+} from '@orka/ui';
 import { useApiKeys, useCreateApiKey, useDeleteApiKey } from '@/queries';
 import { type ApiKeyRecord, createApiKeySchema } from '@/schemas';
 import { Card, CardContent } from '@/shared/ui/card';

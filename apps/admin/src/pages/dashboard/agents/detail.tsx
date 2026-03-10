@@ -10,7 +10,7 @@ import {
   TabTrigger,
   Text,
   Textarea,
-} from '@a2a/ui';
+} from '@orka/ui';
 import { Link, useParams } from 'react-router-dom';
 import {
   useAgent,

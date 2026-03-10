@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@a2a/types';
-import { Badge } from '@a2a/ui';
+import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@orka/types';
+import { Badge } from '@orka/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { taskKeys, useTask } from '@/queries';

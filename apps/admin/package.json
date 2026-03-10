@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/admin",
+  "name": "@orka/admin",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,10 +11,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@a2a/tokens": "workspace:*",
-    "@a2a/utils": "workspace:*",
-    "@a2a/types": "workspace:*",
-    "@a2a/ui": "workspace:*",
+    "@orka/tokens": "workspace:*",
+    "@orka/utils": "workspace:*",
+    "@orka/types": "workspace:*",
+    "@orka/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "highlight.js": "catalog:",
     "katex": "catalog:",
@@ -32,7 +32,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*",
+    "@orka/tsconfig": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

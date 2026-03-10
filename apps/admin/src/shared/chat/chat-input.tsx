@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button, Icon, Spinner, Textarea } from '@a2a/ui';
+import { Button, Icon, Spinner, Textarea } from '@orka/ui';
 
 // ---------------------------------------------------------------------------
 // SuggestedPrompts

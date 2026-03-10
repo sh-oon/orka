@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from '@a2a/utils';
+import { cva, type VariantProps } from '@orka/utils';
 
 export const tagVariants = cva(
   'inline-flex items-center rounded-full transition-all duration-200',

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react';
-import { Button, Checkbox, PasswordField, TextField } from '@a2a/ui';
+import { Button, Checkbox, PasswordField, TextField } from '@orka/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { loginSchema } from '@/schemas/auth';
 import { useAuthStore } from '@/stores/auth';

@@ -1,4 +1,4 @@
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 import { Text } from '../text';
 
 // ---------------------------------------------------------------------------

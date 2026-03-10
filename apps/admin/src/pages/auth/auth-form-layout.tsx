@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Alert, AlertDescription, Text } from '@a2a/ui';
+import { Alert, AlertDescription, Text } from '@orka/ui';
 
 interface AuthFormLayoutProps {
   title: string;

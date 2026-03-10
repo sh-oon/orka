@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { motion } from 'motion/react';
 import { Grid } from './grid';
 
 const Cell = ({ children }: { children: React.ReactNode }) => (
@@ -99,6 +100,39 @@ export const TwelveColumns: Story = {
         <Cell>10</Cell>
         <Cell>11</Cell>
         <Cell>12</Cell>
+      </>
+    ),
+  },
+};
+
+export const AsMotionDiv: StoryObj = {
+  args: {
+    as: motion.div,
+    initial: { opacity: 0, scale: 0.95 },
+    animate: { opacity: 1, scale: 1 },
+    transition: { duration: 0.4 },
+    columns: 3,
+    gap: 4,
+    children: (
+      <>
+        <Cell>1</Cell>
+        <Cell>2</Cell>
+        <Cell>3</Cell>
+      </>
+    ),
+  },
+};
+
+export const AsSection: Story = {
+  args: {
+    as: 'section',
+    columns: 3,
+    gap: 4,
+    children: (
+      <>
+        <Cell>Section 1</Cell>
+        <Cell>Section 2</Cell>
+        <Cell>Section 3</Cell>
       </>
     ),
   },

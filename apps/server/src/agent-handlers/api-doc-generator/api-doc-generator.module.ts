@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TasksModule } from '../../tasks/tasks.module';
 import { ApiDocGeneratorHandler } from './api-doc-generator.handler';
 import { ApiDocRendererHandler } from './api-doc-renderer/api-doc-renderer.handler';
 import { ApiDocRendererStep } from './api-doc-renderer/api-doc-renderer.step';
@@ -17,6 +18,7 @@ import { SpecParserService } from './spec-parser/spec-parser.service';
 import { SpecParserStep } from './spec-parser/spec-parser.step';
 
 @Module({
+  imports: [TasksModule],
   providers: [
     // Services
     SpecParserService,

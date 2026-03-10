@@ -9,8 +9,5 @@ const getDevServerHost = (): string => {
   return Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
 };
 
-const DEV_PORT = 3100;
-
-export const WEB_APP_URL = __DEV__
-  ? `http://${getDevServerHost()}:${DEV_PORT}`
-  : 'https://app.a2a.example.com';
+/** 개발 환경에서는 Expo dev 서버 호스트를 사용하고, 프로덕션에서는 mDNS로 탐색 */
+export const DEV_WEB_APP_URL = `http://${getDevServerHost()}:3100`;

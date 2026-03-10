@@ -1,6 +1,6 @@
 'use client';
 
-import { Text } from '@a2a/ui';
+import { Text } from '@orka/ui';
 import type { LucideIcon } from 'lucide-react';
 import { ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';

@@ -1,7 +1,7 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import { Button, Flex, Text, Textarea } from '@a2a/ui';
+import { Button, Flex, Text, Textarea } from '@orka/ui';
 import { Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useRouter } from 'next/navigation';

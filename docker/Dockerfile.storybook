@@ -18,7 +18,7 @@ COPY packages/utils packages/utils
 COPY packages/tokens packages/tokens
 COPY packages/ui packages/ui
 
-RUN pnpm --filter @a2a/utils build
+RUN pnpm --filter @orka/utils build
 
 ENV CHOKIDAR_USEPOLLING=true
 

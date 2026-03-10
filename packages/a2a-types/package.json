@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/types",
+  "name": "@orka/types",
   "version": "0.0.1",
   "private": true,
   "main": "./dist/index.js",
@@ -19,6 +19,6 @@
     "lint": "biome check src/"
   },
   "devDependencies": {
-    "@a2a/tsconfig": "workspace:*"
+    "@orka/tsconfig": "workspace:*"
   }
 }

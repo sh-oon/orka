@@ -11,7 +11,7 @@ interface JwtPayload {
 }
 
 function extractJwtFromCookieOrHeader(req: Request): string | null {
-  const cookieToken = req.cookies?.a2a_session;
+  const cookieToken = req.cookies?.orka_session;
   if (cookieToken) return cookieToken;
 
   const authHeader = req.headers.authorization;

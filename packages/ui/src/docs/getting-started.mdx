@@ -6,14 +6,14 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
 
 ## Installation
 
-`@a2a/ui`는 모노레포 내부 패키지입니다. `package.json`에 워크스페이스 의존성을 추가합니다.
+`@orka/ui`는 모노레포 내부 패키지입니다. `package.json`에 워크스페이스 의존성을 추가합니다.
 
 <Source
   language="json"
   code={`{
     "dependencies": {
-      "@a2a/ui": "workspace:*",
-      "@a2a/tokens": "workspace:*"
+      "@orka/ui": "workspace:*",
+      "@orka/tokens": "workspace:*"
     }
 }`}
 />
@@ -25,18 +25,18 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
 <Source
   language="css"
   code={`@import 'tailwindcss';
-@import '@a2a/tokens/tokens.css';
-@import '@a2a/tokens/semantic.css';
-@import '@a2a/tokens/typography.css';`}
+@import '@orka/tokens/tokens.css';
+@import '@orka/tokens/semantic.css';
+@import '@orka/tokens/typography.css';`}
 />
 
 ## Usage
 
-컴포넌트를 `@a2a/ui`에서 직접 임포트하여 사용합니다.
+컴포넌트를 `@orka/ui`에서 직접 임포트하여 사용합니다.
 
 <Source
   language="tsx"
-  code={`import { Button, Text, Flex, Badge } from '@a2a/ui';
+  code={`import { Button, Text, Flex, Badge } from '@orka/ui';
 
 function Example() {
     return (
@@ -77,8 +77,8 @@ function Example() {
 
 <Source
   language="tsx"
-  code={`import { Button } from '@a2a/ui';
-import type { ButtonProps } from '@a2a/ui';`}
+  code={`import { Button } from '@orka/ui';
+import type { ButtonProps } from '@orka/ui';`}
 />
 
 ### Semantic HTML

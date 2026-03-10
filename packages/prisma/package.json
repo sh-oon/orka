@@ -1,5 +1,5 @@
 {
-  "name": "@a2a/prisma",
+  "name": "@orka/prisma",
   "version": "0.0.1",
   "private": true,
   "main": "./generated/client/index.js",

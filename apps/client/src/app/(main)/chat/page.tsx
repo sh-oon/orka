@@ -1,20 +1,19 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import type { Part } from '@a2a/types';
-import { Flex, Text } from '@a2a/ui';
+import type { Part } from '@orka/types';
+import { Flex, Text } from '@orka/ui';
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useRequireAuth } from '@/hooks/use-require-auth';
+import { API_URL } from '@/lib/api-client';
 import { useAgents } from '@/queries';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLoading } from '@/shared/ui/page-loading';
 import { ChatInput } from './_components/chat-input';
 import { type ChatMessage, ChatMessageBubble } from './_components/chat-message-bubble';
-
-const API_URL = '/api';
 
 // ---------------------------------------------------------------------------
 // SSE parser

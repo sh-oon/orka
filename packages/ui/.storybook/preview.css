@@ -1,8 +1,8 @@
 @import "pretendard/dist/web/variable/pretendardvariable.css";
 @import "tailwindcss";
-@import "@a2a/tokens/tokens.css";
-@import "@a2a/tokens/semantic.css";
-@import "@a2a/tokens/typography.css";
+@import "@orka/tokens/tokens.css";
+@import "@orka/tokens/semantic.css";
+@import "@orka/tokens/typography.css";
 
 html,
 body,

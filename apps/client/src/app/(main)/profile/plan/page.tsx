@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, Spinner, Text } from '@a2a/ui';
+import { Flex, Spinner, Text } from '@orka/ui';
 import { useMyUsage } from '@/queries';
 import { PageHeader } from '@/shared/ui/page-header';
 import { PageLayout } from '@/shared/ui/page-layout';
@@ -82,45 +82,41 @@ export default function PlanRoute() {
               typography="title-lg-bold"
               className="mt-1"
             >
-              {usage.plan?.name ?? 'No Plan'}
+              {usage.plan?.name ?? 'Free'}
             </Text>
-            {usage.plan && (
-              <Text
-                as="p"
-                typography="body-sm-regular"
-                className="mt-2 text-primary-foreground"
-              >
-                일일 {usage.plan.dailyLimit.toLocaleString()}회 · 월간{' '}
-                {usage.plan.monthlyLimit.toLocaleString()}회
-              </Text>
-            )}
+            <Text
+              as="p"
+              typography="body-sm-regular"
+              className="mt-2 text-primary-foreground"
+            >
+              일일 {(usage.plan?.dailyLimit ?? usage.dailyLimit).toLocaleString()}회 · 월간{' '}
+              {(usage.plan?.monthlyLimit ?? usage.monthlyLimit).toLocaleString()}회
+            </Text>
           </div>
 
           {/* Usage */}
-          {usage.plan && (
-            <div
-              className="space-y-4 rounded-2xl bg-background p-6"
-              data-test-id="usage-section"
+          <div
+            className="space-y-4 rounded-2xl bg-background p-6"
+            data-test-id="usage-section"
+          >
+            <Text
+              as="h3"
+              typography="body-sm-bold"
+              className="uppercase tracking-wider text-muted-foreground"
             >
-              <Text
-                as="h3"
-                typography="body-sm-bold"
-                className="uppercase tracking-wider text-muted-foreground"
-              >
-                사용량
-              </Text>
-              <UsageBar
-                label="오늘"
-                value={usage.dailyCount}
-                max={usage.dailyLimit}
-              />
-              <UsageBar
-                label="이번 달"
-                value={usage.monthlyCount}
-                max={usage.monthlyLimit}
-              />
-            </div>
-          )}
+              사용량
+            </Text>
+            <UsageBar
+              label="오늘"
+              value={usage.dailyCount}
+              max={usage.dailyLimit}
+            />
+            <UsageBar
+              label="이번 달"
+              value={usage.monthlyCount}
+              max={usage.monthlyLimit}
+            />
+          </div>
         </div>
       )}
     </PageLayout>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Flex, Icon, type IconName, Progress, Text } from '@a2a/ui';
+import { Flex, Icon, type IconName, Progress, Text } from '@orka/ui';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 

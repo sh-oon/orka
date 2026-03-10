@@ -1,4 +1,4 @@
-import type { SDUIScreen } from '@a2a/types';
+import type { SDUIScreen } from '@orka/types';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 

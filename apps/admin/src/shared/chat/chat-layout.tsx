@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useState } from 'react';
-import type { Artifact, Message, Part } from '@a2a/types';
-import { Badge, Button, Divider, Icon, Spinner, Text } from '@a2a/ui';
+import type { Artifact, Message, Part } from '@orka/types';
+import { Badge, Button, Divider, Icon, Spinner, Text } from '@orka/ui';
 import type { ConversationActions, ConversationState } from '@/hooks/use-conversation';
 import {
   ArtifactRenderer,

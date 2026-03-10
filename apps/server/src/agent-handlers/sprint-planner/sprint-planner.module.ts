@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TasksModule } from '../../tasks/tasks.module';
 import { BacklogParserHandler } from './backlog-parser/backlog-parser.handler';
 import { BacklogParserService } from './backlog-parser/backlog-parser.service';
 import { BacklogParserStep } from './backlog-parser/backlog-parser.step';
@@ -17,6 +18,7 @@ import { SprintReportRendererStep } from './sprint-report-renderer/sprint-report
 import { SprintReportSduiService } from './sprint-report-renderer/sprint-report-sdui.service';
 
 @Module({
+  imports: [TasksModule],
   providers: [
     // Services
     BacklogParserService,

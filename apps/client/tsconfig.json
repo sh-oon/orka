@@ -1,5 +1,5 @@
 {
-  "extends": "@a2a/tsconfig/nextjs.json",
+  "extends": "@orka/tsconfig/nextjs.json",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

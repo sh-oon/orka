@@ -1,11 +1,11 @@
 'use client';
 
-import { Chip, Flex, Text } from '@a2a/ui';
+import { Chip, Flex, Text } from '@orka/ui';
 import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRequireAuth } from '@/hooks/use-require-auth';
-import { type AgentRecord, usePublicAgents } from '@/queries';
+import { usePublicAgents } from '@/queries';
 import { fadeUp, staggerContainer } from '@/shared/motion-variants';
 import { useAuthStore } from '@/stores/auth';
 import { HomeComposer } from './_components/home-composer';
@@ -37,9 +37,8 @@ function getGreetingIcon(): string {
 // Component
 // ---------------------------------------------------------------------------
 
-export function HomePageClient({ initialAgents }: { initialAgents: AgentRecord[] }) {
-  // Hydrate cache with server-fetched agents
-  usePublicAgents({ initialData: initialAgents });
+export function HomePageClient() {
+  usePublicAgents();
 
   const user = useAuthStore((s) => s.user);
   const router = useRouter();

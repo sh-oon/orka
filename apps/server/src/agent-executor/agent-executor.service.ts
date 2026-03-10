@@ -1,6 +1,6 @@
-import type { Agent, Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
+import type { Agent, Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import { DatabaseService } from '../database/database.service';
 import { OutputAgentService } from '../output-agent/output-agent.service';
 import { TasksService } from '../tasks/tasks.service';

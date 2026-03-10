@@ -1,4 +1,4 @@
-import type { Prisma } from '@a2a/prisma';
+import type { Prisma } from '@orka/prisma';
 import type { HandlerResult } from '../output-agent/types';
 
 export interface AgentHandlerContext {

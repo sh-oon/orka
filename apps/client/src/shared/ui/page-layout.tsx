@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@a2a/utils';
+import { cn } from '@orka/utils';
 
 interface PageLayoutProps {
   children: ReactNode;

@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from '@a2a/utils';
+import { cva, type VariantProps } from '@orka/utils';
 
 export const buttonVariants = cva(
   [

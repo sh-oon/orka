@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Text, TextField } from '@a2a/ui';
+import { Button, Checkbox, Text, TextField } from '@orka/ui';
 import { useNavigate } from 'react-router-dom';
 import { useCreatePlan } from '@/queries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';

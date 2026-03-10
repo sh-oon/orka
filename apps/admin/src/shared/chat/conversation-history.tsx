@@ -1,4 +1,4 @@
-import { Badge, Button, Icon, Spinner, Text } from '@a2a/ui';
+import { Badge, Button, Icon, Spinner, Text } from '@orka/ui';
 import { useTasksByAgentLazy } from '@/queries';
 import { taskStateVariant } from '@/shared/lib/task-state-variant';
 

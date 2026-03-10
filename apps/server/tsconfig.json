@@ -1,5 +1,5 @@
 {
-  "extends": "@a2a/tsconfig/nestjs.json",
+  "extends": "@orka/tsconfig/nestjs.json",
   "compilerOptions": {
     "outDir": "./dist",
     "baseUrl": "./",

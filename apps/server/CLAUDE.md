@@ -38,7 +38,7 @@ src/
 - class-validator 데코레이터로 DTO 검증
 - Guards: `@UseGuards(JwtAuthGuard)` 컨트롤러 레벨 적용
 - `useImportType` off — 데코레이터 호환을 위해 런타임 import 사용
-- TSConfig: `@a2a/tsconfig/nestjs.json` 확장
+- TSConfig: `@orka/tsconfig/nestjs.json` 확장
 
 ## File Naming
 
@@ -58,7 +58,7 @@ src/
 ## Dependencies
 
 - NestJS 10, Passport + JWT, @nestjs/platform-express
-- @a2a/prisma (PostgreSQL 16), ioredis
+- @orka/prisma (PostgreSQL 16), ioredis
 - OpenAI, Anthropic, Google Generative AI, Tavily
 - Multer + MinIO, class-validator, class-transformer
 

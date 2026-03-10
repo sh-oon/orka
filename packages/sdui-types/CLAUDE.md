@@ -1,6 +1,6 @@
 # packages/sdui-types
 
-Server-Driven UI 타입 정의 패키지. 패키지명 `@a2a/sdui-types`.
+Server-Driven UI 타입 정의 패키지. 패키지명 `@orka/sdui-types`.
 
 ## Commands
 

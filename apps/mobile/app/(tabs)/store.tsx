@@ -1,7 +1,5 @@
-import { View } from 'react-native';
-import { useTabFocusNavigate } from '../../src/hooks/use-tab-focus-navigate';
+import { TabWebView } from '@/src/components/tab-webview';
 
 export default function StoreTab() {
-  useTabFocusNavigate('store');
-  return <View />;
+  return <TabWebView path="/store" />;
 }

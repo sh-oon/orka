@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense } from 'react';
-import { EmptyState, Text } from '@a2a/ui';
+import { EmptyState, Text } from '@orka/ui';
 import { Clock } from 'lucide-react';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLayout } from '@/shared/ui/page-layout';

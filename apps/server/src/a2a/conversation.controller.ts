@@ -1,5 +1,3 @@
-import type { Prisma } from '@a2a/prisma';
-import { TaskState } from '@a2a/prisma';
 import {
   Body,
   Controller,
@@ -21,6 +19,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Prisma } from '@orka/prisma';
+import { TaskState } from '@orka/prisma';
 import type { Response } from 'express';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
@@ -80,7 +80,7 @@ export class ConversationController {
     // Set up SSE and send taskId as first event
     setupSseStream({
       res,
-      channel: `a2a:${agentId}:${taskId}`,
+      channel: `orka:${agentId}:${taskId}`,
       redis: this.redis,
       logger: this.logger,
       onMessage: (parsed: unknown) => {

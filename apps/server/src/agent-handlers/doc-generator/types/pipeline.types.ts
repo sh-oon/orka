@@ -1,4 +1,4 @@
-import type { SDUIComponent } from '@a2a/types';
+import type { SDUIComponent } from '@orka/types';
 
 export interface DocumentOutline {
   title: string;

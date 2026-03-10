@@ -1,5 +1,5 @@
-import type { SDUIComponent, SDUIScreen } from '@a2a/types';
 import { Injectable } from '@nestjs/common';
+import type { SDUIComponent, SDUIScreen } from '@orka/types';
 import {
   badge,
   body,

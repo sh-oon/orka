@@ -9,14 +9,18 @@ import {
   EmptyState,
   Flex,
   Icon,
+  motionPreset,
+  presencePreset,
   Spinner,
+  staggerContainer,
+  staggerItemWithExit,
   Text,
   TextField,
   toast,
 } from '@orka/ui';
 import { debounce } from '@orka/utils';
 import { createFileRoute } from '@tanstack/react-router';
-import { Clock, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { TaskListItem } from '@/features/activity/task-list-item';
 import { getTaskPreview } from '@/features/activity/utils';
 import { useDeleteTasks, useMyTasks } from '@/queries/use-tasks';
@@ -121,31 +125,36 @@ function ActivityContent() {
 
   if (tasks.length === 0) {
     return (
-      <EmptyState
-        icon={
-          <div className="rounded-2xl bg-muted p-4">
-            <Clock
-              size={32}
-              className="text-muted-foreground"
-            />
-          </div>
-        }
-        title="아직 활동 내역이 없습니다"
-        description="에이전트에게 작업을 요청해보세요"
-        className="py-20"
-      />
+      <motion.div {...motionPreset.fadeUp}>
+        <EmptyState
+          icon={
+            <div className="rounded-2xl bg-muted p-4">
+              <Icon
+                name="Clock"
+                size={32}
+                className="text-muted-foreground"
+              />
+            </div>
+          }
+          title="아직 활동 내역이 없습니다"
+          description="에이전트에게 작업을 요청해보세요"
+          className="py-20"
+        />
+      </motion.div>
     );
   }
 
   return (
     <>
       <Flex
+        as={motion.div}
         direction="column"
         justify="between"
         align="end"
         gap={3}
         className="mb-3 w-full"
         data-test-id="activity-toolbar"
+        {...motionPreset.fadeDown}
       >
         <TextField
           variant="filled"
@@ -163,57 +172,80 @@ function ActivityContent() {
           stretch
           data-test-id="activity-search"
         />
-        {hasSelection && (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => setDeleteTargetIds([...selectedIds])}
-            disabled={deleteMutation.isPending}
-            data-test-id="activity-delete-btn"
-          >
-            <Icon
-              name="Trash2"
-              size={14}
-            />
-            {selectedIds.size}개 삭제
-          </Button>
-        )}
+        <AnimatePresence>
+          {hasSelection && (
+            <motion.div {...presencePreset.pop}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setDeleteTargetIds([...selectedIds])}
+                disabled={deleteMutation.isPending}
+                data-test-id="activity-delete-btn"
+              >
+                <Icon
+                  name="Trash2"
+                  size={14}
+                />
+                {selectedIds.size}개 삭제
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Flex>
 
-      {filteredTasks.length === 0 ? (
-        <Text
-          as="p"
-          typography="body-sm-regular"
-          className="py-12 text-center text-muted-foreground"
-        >
-          검색 결과가 없습니다
-        </Text>
-      ) : (
-        <div
-          className="divide-y divide-border"
-          data-test-id="activity-list"
-        >
-          {filteredTasks.map((task) => (
-            <TaskListItem
-              key={task.id}
-              task={task}
-              selectable
-              selected={selectedIds.has(task.id)}
-              onSelectChange={(checked) => toggleSelect(task.id, checked)}
-              onDelete={() => setDeleteTargetIds([task.id])}
+      <AnimatePresence mode="wait">
+        {filteredTasks.length === 0 ? (
+          <motion.div
+            key="empty"
+            {...presencePreset.fade}
+          >
+            <Text
+              as="p"
+              typography="body-sm-regular"
+              className="py-12 text-center text-muted-foreground"
+            >
+              검색 결과가 없습니다
+            </Text>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="list"
+            className="divide-y divide-border"
+            data-test-id="activity-list"
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+          >
+            <AnimatePresence>
+              {filteredTasks.map((task) => (
+                <motion.div
+                  key={task.id}
+                  variants={staggerItemWithExit}
+                  layout
+                  exit="exit"
+                >
+                  <TaskListItem
+                    task={task}
+                    selectable
+                    selected={selectedIds.has(task.id)}
+                    onSelectChange={(checked) => toggleSelect(task.id, checked)}
+                    onDelete={() => setDeleteTargetIds([task.id])}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            {isFetchingNextPage && (
+              <div className="flex justify-center py-4">
+                <Spinner size="sm" />
+              </div>
+            )}
+            <div
+              ref={observerRef}
+              aria-hidden="true"
             />
-          ))}
-          {isFetchingNextPage && (
-            <div className="flex justify-center py-4">
-              <Spinner size="sm" />
-            </div>
-          )}
-          <div
-            ref={observerRef}
-            aria-hidden="true"
-          />
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Dialog
         isOpen={deleteTargetIds !== null}

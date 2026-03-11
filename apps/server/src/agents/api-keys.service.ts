@@ -7,7 +7,7 @@ export class ApiKeysService {
   constructor(private db: DatabaseService) {}
 
   async create(userId: string, name: string) {
-    const rawKey = `a2a_${randomBytes(32).toString('hex')}`;
+    const rawKey = `orka_${randomBytes(32).toString('hex')}`;
     const keyHash = this.hashKey(rawKey);
     const keyPrefix = rawKey.slice(0, 12);
 

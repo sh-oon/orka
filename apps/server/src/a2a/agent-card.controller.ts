@@ -13,8 +13,8 @@ export class AgentCardController {
   @ApiResponse({ status: 200, description: 'Platform agent card (A2A discovery)' })
   async getPlatformAgentCard(@Req() req: Request) {
     return {
-      name: 'A2A SaaS Platform',
-      description: 'A2A protocol-based SaaS platform for agent-to-agent communication',
+      name: 'Orka',
+      description: 'Orka — A2A protocol-based SaaS platform for agent-to-agent communication',
       url: `${req.protocol}://${req.get('host')}`,
       version: '1.0.0',
       capabilities: {

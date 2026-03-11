@@ -41,8 +41,8 @@ async function bootstrap() {
   );
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('A2A SaaS API')
-    .setDescription('A2A (Agent-to-Agent) protocol based SaaS platform API')
+    .setTitle('Orka API')
+    .setDescription('Orka — A2A (Agent-to-Agent) protocol based SaaS platform API')
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'jwt')
     .addBearerAuth({ type: 'http', scheme: 'bearer' }, 'api-key')

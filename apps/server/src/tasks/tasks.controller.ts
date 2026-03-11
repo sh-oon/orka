@@ -1,4 +1,15 @@
-import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -9,6 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/types';
+import { DeleteTasksDto } from './dto/delete-tasks.dto';
 import { serializeTaskDetail, serializeTaskSummary } from './task-serializer';
 import { TasksService } from './tasks.service';
 
@@ -50,6 +62,22 @@ export class TasksController {
     };
   }
 
+  @Post('delete-batch')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete multiple tasks by IDs' })
+  @ApiResponse({ status: 204, description: 'Selected tasks deleted' })
+  async deleteBatch(@Body() dto: DeleteTasksDto, @Req() req: AuthenticatedRequest) {
+    await this.tasksService.deleteBatch(dto.ids, req.user.id);
+  }
+
+  @Delete()
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete all tasks for the current user' })
+  @ApiResponse({ status: 204, description: 'All tasks deleted' })
+  async deleteAll(@Req() req: AuthenticatedRequest) {
+    await this.tasksService.deleteAllByUser(req.user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a task by ID' })
   @ApiParam({ name: 'id', description: 'Task ID' })
@@ -58,6 +86,16 @@ export class TasksController {
   async findOne(@Param('id') id: string) {
     const task = await this.tasksService.findOne(id);
     return serializeTaskDetail(task);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a task by ID' })
+  @ApiParam({ name: 'id', description: 'Task ID' })
+  @ApiResponse({ status: 204, description: 'Task deleted' })
+  @ApiResponse({ status: 404, description: 'Task not found' })
+  async delete(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    await this.tasksService.delete(id, req.user.id);
   }
 
   @Get('agent/:agentId')

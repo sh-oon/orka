@@ -1,5 +1,10 @@
 import type { Task } from '@orka/types';
-import { useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseInfiniteQuery,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
 interface TaskListResponse {
@@ -43,6 +48,19 @@ export function useTask(id: string) {
     queryKey: taskKeys.detail(id),
     queryFn: async () => {
       return apiClient.get(`tasks/${id}`).json<Task>();
+    },
+  });
+}
+
+export function useDeleteTasks() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      await apiClient.post('tasks/delete-batch', { json: { ids } });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: taskKeys.all });
     },
   });
 }

@@ -195,6 +195,26 @@ export class TasksService {
     return this.transition(id, TaskState.CANCELED);
   }
 
+  async delete(id: string, userId: string) {
+    const task = await this.db.task.findUnique({ where: { id } });
+    if (!task) throw new NotFoundException('Task not found');
+    if (task.userId !== userId) throw new NotFoundException('Task not found');
+
+    await this.db.task.delete({ where: { id } });
+  }
+
+  async deleteBatch(ids: string[], userId: string) {
+    const { count } = await this.db.task.deleteMany({
+      where: { id: { in: ids }, userId },
+    });
+    return count;
+  }
+
+  async deleteAllByUser(userId: string) {
+    const { count } = await this.db.task.deleteMany({ where: { userId } });
+    return count;
+  }
+
   private async publishEvent(agentId: string, taskId: string, event: string, data: unknown) {
     const channel = `orka:${agentId}:${taskId}`;
     await this.redis.publish(

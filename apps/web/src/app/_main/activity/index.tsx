@@ -12,8 +12,7 @@ import {
   motionPreset,
   presencePreset,
   Spinner,
-  staggerContainer,
-  staggerItemWithExit,
+  staggeredFadeUp,
   Text,
   TextField,
   toast,
@@ -212,17 +211,14 @@ function ActivityContent() {
             key="list"
             className="divide-y divide-border"
             data-test-id="activity-list"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
           >
             <AnimatePresence>
-              {filteredTasks.map((task) => (
+              {filteredTasks.map((task, index) => (
                 <motion.div
                   key={task.id}
-                  variants={staggerItemWithExit}
+                  {...staggeredFadeUp(index)}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
                   layout
-                  exit="exit"
                 >
                   <TaskListItem
                     task={task}

@@ -1,5 +1,5 @@
 import { Flex, MarkdownRenderer, motionPreset, Text } from '@orka/ui';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ChatMessage } from '@/types/chat';
 
@@ -87,12 +87,11 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
     >
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
-        <Sparkles
-          size={14}
-          className="text-primary"
-        />
-      </div>
+      <img
+        src="/icon.png"
+        alt="Orka"
+        className="mt-0.5 h-7 w-7 shrink-0 rounded-full"
+      />
       <div className="min-w-0 flex-1">
         <MarkdownRenderer>{message.text}</MarkdownRenderer>
         <Text

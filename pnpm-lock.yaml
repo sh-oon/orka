@@ -124,7 +124,7 @@ importers:
         version: link:../../packages/tokens
       '@orka/types':
         specifier: workspace:*
-        version: link:../../packages/a2a-types
+        version: link:../../packages/types
       '@orka/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -198,100 +198,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
-
-  apps/client:
-    dependencies:
-      '@orka/bridge':
-        specifier: workspace:*
-        version: link:../../packages/bridge
-      '@orka/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
-      '@orka/types':
-        specifier: workspace:*
-        version: link:../../packages/a2a-types
-      '@orka/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-      '@orka/utils':
-        specifier: workspace:*
-        version: link:../../packages/utils
-      '@tanstack/react-query':
-        specifier: 'catalog:'
-        version: 5.90.21(react@19.2.0)
-      '@tanstack/react-router':
-        specifier: 'catalog:'
-        version: 1.166.7(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      '@tanstack/react-start':
-        specifier: 'catalog:'
-        version: 1.166.7(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(webpack@5.97.1)
-      highlight.js:
-        specifier: 'catalog:'
-        version: 11.11.1
-      katex:
-        specifier: 'catalog:'
-        version: 0.16.33
-      ky:
-        specifier: 'catalog:'
-        version: 1.14.3
-      lucide-react:
-        specifier: 'catalog:'
-        version: 0.575.0(react@19.2.0)
-      motion:
-        specifier: 'catalog:'
-        version: 12.35.0(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      react:
-        specifier: ^19.1.0
-        version: 19.2.0
-      react-dom:
-        specifier: ^19.1.0
-        version: 19.2.0(react@19.2.0)
-      react-markdown:
-        specifier: 'catalog:'
-        version: 10.1.0(@types/react@19.2.14)(react@19.2.0)
-      rehype-highlight:
-        specifier: 'catalog:'
-        version: 7.0.2
-      rehype-katex:
-        specifier: 'catalog:'
-        version: 7.0.1
-      remark-gfm:
-        specifier: 'catalog:'
-        version: 4.0.1
-      remark-math:
-        specifier: 'catalog:'
-        version: 6.0.0
-      zod:
-        specifier: 'catalog:'
-        version: 4.3.6
-      zustand:
-        specifier: 'catalog:'
-        version: 5.0.11(@types/react@19.2.14)(react@19.2.0)(use-sync-external-store@1.6.0(react@19.2.0))
-    devDependencies:
-      '@orka/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
-      '@tailwindcss/vite':
-        specifier: 'catalog:'
-        version: 4.2.1(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
-      '@types/react':
-        specifier: ^19.2.0
-        version: 19.2.14
-      '@types/react-dom':
-        specifier: ^19.0.3
-        version: 19.2.3(@types/react@19.2.14)
-      '@vitejs/plugin-react':
-        specifier: 'catalog:'
-        version: 4.7.0(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
-      tailwindcss:
-        specifier: 'catalog:'
-        version: 4.2.1
-      vite:
-        specifier: 'catalog:'
-        version: 6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
-      vite-tsconfig-paths:
-        specifier: 'catalog:'
-        version: 6.1.1(typescript@5.9.3)(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
 
   apps/mobile:
     dependencies:
@@ -421,13 +327,13 @@ importers:
         version: 6.5.0(@nestjs/common@10.4.22(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@10.4.22)(reflect-metadata@0.2.2)
       '@orka/client':
         specifier: workspace:*
-        version: link:../../packages/a2a-client
+        version: link:../../packages/client
       '@orka/prisma':
         specifier: workspace:*
         version: link:../../packages/prisma
       '@orka/types':
         specifier: workspace:*
-        version: link:../../packages/a2a-types
+        version: link:../../packages/types
       '@tavily/core':
         specifier: ^0.6.1
         version: 0.6.4
@@ -520,23 +426,111 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0
 
-  packages/a2a-client:
+  apps/web:
+    dependencies:
+      '@orka/bridge':
+        specifier: workspace:*
+        version: link:../../packages/bridge
+      '@orka/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@orka/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@orka/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@orka/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.90.21(react@19.2.0)
+      '@tanstack/react-router':
+        specifier: 'catalog:'
+        version: 1.166.7(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@tanstack/react-start':
+        specifier: 'catalog:'
+        version: 1.166.7(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))(webpack@5.97.1)
+      highlight.js:
+        specifier: 'catalog:'
+        version: 11.11.1
+      katex:
+        specifier: 'catalog:'
+        version: 0.16.33
+      ky:
+        specifier: 'catalog:'
+        version: 1.14.3
+      lucide-react:
+        specifier: 'catalog:'
+        version: 0.575.0(react@19.2.0)
+      motion:
+        specifier: 'catalog:'
+        version: 12.35.0(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      react:
+        specifier: ^19.1.0
+        version: 19.2.0
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.2.0(react@19.2.0)
+      react-markdown:
+        specifier: 'catalog:'
+        version: 10.1.0(@types/react@19.2.14)(react@19.2.0)
+      rehype-highlight:
+        specifier: 'catalog:'
+        version: 7.0.2
+      rehype-katex:
+        specifier: 'catalog:'
+        version: 7.0.1
+      remark-gfm:
+        specifier: 'catalog:'
+        version: 4.0.1
+      remark-math:
+        specifier: 'catalog:'
+        version: 6.0.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.3.6
+      zustand:
+        specifier: 'catalog:'
+        version: 5.0.11(@types/react@19.2.14)(react@19.2.0)(use-sync-external-store@1.6.0(react@19.2.0))
+    devDependencies:
+      '@orka/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@tailwindcss/vite':
+        specifier: 'catalog:'
+        version: 4.2.1(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.0.3
+        version: 19.2.3(@types/react@19.2.14)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 4.7.0(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.2.1
+      vite:
+        specifier: 'catalog:'
+        version: 6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+      vite-tsconfig-paths:
+        specifier: 'catalog:'
+        version: 6.1.1(typescript@5.9.3)(vite@6.4.1(@types/node@25.3.3)(jiti@2.6.1)(lightningcss@1.31.1)(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+
+  packages/bridge:
+    devDependencies:
+      '@orka/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+
+  packages/client:
     dependencies:
       '@orka/types':
         specifier: workspace:*
-        version: link:../a2a-types
-    devDependencies:
-      '@orka/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-
-  packages/a2a-types:
-    devDependencies:
-      '@orka/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-
-  packages/bridge:
+        version: link:../types
     devDependencies:
       '@orka/tsconfig':
         specifier: workspace:*
@@ -577,6 +571,12 @@ importers:
         version: link:../tsconfig
 
   packages/tsconfig: {}
+
+  packages/types:
+    devDependencies:
+      '@orka/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
 
   packages/ui:
     dependencies:

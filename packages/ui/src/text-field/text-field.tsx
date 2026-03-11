@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@orka/utils';
 import { Field } from '../field';
 import { useControllableInput, useMergedRef } from '../hooks';
 import { XIcon } from '../icons';
@@ -17,6 +18,8 @@ export interface TextFieldProps
   onSearch?: (value: string) => void;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
+  /** true: 부모 너비에 맞춤 (w-full), false(기본): 내용에 맞춤 (fit) */
+  stretch?: boolean;
   ref?: React.Ref<HTMLInputElement>;
 }
 
@@ -31,6 +34,7 @@ export function TextField({
   onSearch,
   startIcon,
   endIcon,
+  stretch = false,
   variant,
   size,
   className,
@@ -95,6 +99,7 @@ export function TextField({
       errorMessage={errorMessage}
       required={required}
       disabled={disabled}
+      className={cn(stretch && 'w-full', className)}
     >
       {(fieldProps) => (
         <Input
@@ -113,7 +118,6 @@ export function TextField({
           endAdornment={endAdornment}
           floatingLabel={floatingLabel}
           floatingLabelId={fieldProps.id}
-          className={className}
           data-test-id="text-field-input"
         />
       )}

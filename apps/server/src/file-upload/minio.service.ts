@@ -4,7 +4,7 @@ import * as Minio from 'minio';
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 
-const BUCKET_NAME = 'a2a-uploads';
+const BUCKET_NAME = 'orka-uploads';
 
 @Injectable()
 export class MinioService implements OnModuleInit {
@@ -16,8 +16,8 @@ export class MinioService implements OnModuleInit {
       endPoint: this.config.get('MINIO_ENDPOINT', 'localhost'),
       port: parseInt(this.config.get('MINIO_PORT', '9000'), 10),
       useSSL: false,
-      accessKey: this.config.get('MINIO_ACCESS_KEY', 'a2a_minio'),
-      secretKey: this.config.get('MINIO_SECRET_KEY', 'a2a_minio_secret'),
+      accessKey: this.config.get('MINIO_ACCESS_KEY', 'orka_minio'),
+      secretKey: this.config.get('MINIO_SECRET_KEY', 'orka_minio_secret'),
     });
   }
 

@@ -15,7 +15,7 @@ export class OpenRouterProvider extends OpenAICompatibleProvider {
       baseURL: 'https://openrouter.ai/api/v1',
       defaultHeaders: {
         'HTTP-Referer': configService.get('OPENROUTER_REFERER', ''),
-        'X-Title': configService.get('OPENROUTER_TITLE', 'A2A-SaaS'),
+        'X-Title': configService.get('OPENROUTER_TITLE', 'Orka'),
       },
     });
   }

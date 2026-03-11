@@ -1,86 +1,88 @@
 import type { Task } from '@orka/types';
-import { Badge, staggeredFadeUp, Text } from '@orka/ui';
+import { Checkbox, Text, Tooltip } from '@orka/ui';
+import { cn } from '@orka/utils';
 import { Link } from '@tanstack/react-router';
-import type { LucideIcon } from 'lucide-react';
-import { AlertCircle, Ban, CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Trash2 } from 'lucide-react';
+import { getTaskPreview } from './utils';
 
-const stateConfig: Record<string, { label: string; icon: LucideIcon; color: string; bg: string }> =
-  {
-    submitted: { label: '제출됨', icon: Clock, color: 'text-muted-foreground', bg: 'bg-muted' },
-    working: { label: '진행 중', icon: Loader2, color: 'text-primary', bg: 'bg-muted' },
-    'input-required': {
-      label: '입력 필요',
-      icon: AlertCircle,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
-    },
-    completed: {
-      label: '완료',
-      icon: CheckCircle2,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
-    },
-    canceled: { label: '취소됨', icon: Ban, color: 'text-muted-foreground', bg: 'bg-muted' },
-    failed: { label: '실패', icon: XCircle, color: 'text-red-600', bg: 'bg-red-50' },
-  };
+interface TaskListItemProps {
+  task: Task;
+  selectable?: boolean;
+  selected?: boolean;
+  onSelectChange?: (checked: boolean) => void;
+  onDelete?: () => void;
+}
 
-export function TaskListItem({ task, index = 0 }: { task: Task; index?: number }) {
-  const config = stateConfig[task.status.state] ?? stateConfig.submitted;
-  const Icon = config.icon;
-  const firstText = task.history?.[0]?.parts.find((p) => p.type === 'text');
-  const preview = firstText?.type === 'text' ? firstText.text : '작업 상세 보기';
+export function TaskListItem({
+  task,
+  selectable = false,
+  selected = false,
+  onSelectChange,
+  onDelete,
+}: TaskListItemProps) {
+  const preview = getTaskPreview(task);
 
   return (
-    <motion.div {...staggeredFadeUp(index, 0.04)}>
+    <div
+      className={cn(
+        'group flex items-center gap-3 px-2 py-3 transition-colors',
+        selected && 'bg-primary/5',
+        'hover:bg-muted/60'
+      )}
+      data-test-id={`task-item-${task.id}`}
+    >
+      {selectable && (
+        <Checkbox
+          size="sm"
+          checked={selected}
+          onCheckedChange={onSelectChange}
+          aria-label={`${preview.slice(0, 30)} 선택`}
+          data-test-id={`task-checkbox-${task.id}`}
+        />
+      )}
       <Link
         to="/chat/$id"
         params={{ id: task.id }}
-        className="flex items-center gap-4 rounded-2xl border border-border bg-background p-4 transition-shadow hover:shadow-sm"
-        data-test-id={`task-item-${task.id}`}
+        className="min-w-0 flex-1"
       >
-        <div className={`rounded-xl p-2.5 ${config.bg}`}>
-          <Icon
-            size={20}
-            className={config.color}
-          />
-        </div>
-        <div className="min-w-0 flex-1">
-          <Text
-            as="p"
-            typography="body-sm-semibold"
-            lineLimit={1}
-          >
-            {preview.slice(0, 60)}
-            {preview.length > 60 ? '...' : ''}
-          </Text>
-          <Text
-            as="p"
-            typography="body-xs-regular"
-            className="mt-0.5 text-muted-foreground"
-          >
-            {new Date(task.status.timestamp).toLocaleDateString('ko-KR', {
-              month: 'short',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </Text>
-        </div>
-        <Badge
-          variant={
-            task.status.state === 'completed'
-              ? 'success'
-              : task.status.state === 'failed'
-                ? 'destructive'
-                : task.status.state === 'input-required'
-                  ? 'warning'
-                  : 'default'
-          }
+        <Text
+          as="p"
+          typography="body-sm-medium"
+          lineLimit={1}
         >
-          {config.label}
-        </Badge>
+          {preview}
+        </Text>
+        <Text
+          as="p"
+          typography="body-xs-regular"
+          className="mt-0.5 text-muted-foreground"
+        >
+          {new Date(task.status.timestamp).toLocaleDateString('ko-KR', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </Text>
       </Link>
-    </motion.div>
+      {onDelete && (
+        <Tooltip content="삭제">
+          <button
+            type="button"
+            onClick={onDelete}
+            className={cn(
+              'shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors',
+              'opacity-0 group-hover:opacity-100',
+              'hover:bg-destructive/10 hover:text-destructive',
+              'focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40'
+            )}
+            aria-label="삭제"
+            data-test-id={`task-delete-${task.id}`}
+          >
+            <Trash2 size={15} />
+          </button>
+        </Tooltip>
+      )}
+    </div>
   );
 }

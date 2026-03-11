@@ -1,4 +1,4 @@
-import { MarkdownRenderer, motionPreset, Text } from '@orka/ui';
+import { Flex, MarkdownRenderer, motionPreset, Text } from '@orka/ui';
 import { AlertCircle, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { ChatMessage } from '@/types/chat';
@@ -14,8 +14,9 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
 
   if (isUser) {
     return (
-      <motion.div
-        className="flex justify-end"
+      <Flex
+        as={motion.div}
+        justify="end"
         data-test-id={`chat-msg-${message.id}`}
         {...motionPreset.slideInRight}
       >
@@ -35,14 +36,16 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
             {timeLabel}
           </Text>
         </div>
-      </motion.div>
+      </Flex>
     );
   }
 
   if (message.isError) {
     return (
-      <motion.div
-        className="flex items-start gap-3"
+      <Flex
+        as={motion.div}
+        align="start"
+        gap={3}
         data-test-id={`chat-msg-${message.id}`}
         {...motionPreset.slideInLeft}
       >
@@ -70,13 +73,15 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
             {timeLabel}
           </Text>
         </div>
-      </motion.div>
+      </Flex>
     );
   }
 
   return (
-    <motion.div
-      className="flex items-start gap-3"
+    <Flex
+      as={motion.div}
+      align="start"
+      gap={3}
       data-test-id={`chat-msg-${message.id}`}
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
@@ -98,6 +103,6 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
           {timeLabel}
         </Text>
       </div>
-    </motion.div>
+    </Flex>
   );
 }

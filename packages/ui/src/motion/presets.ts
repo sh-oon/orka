@@ -109,3 +109,56 @@ export const staggeredFadeUp = (index: number, staggerDelay = 0.06) => ({
   animate: { opacity: 1, y: 0 } as const,
   transition: { type: 'spring' as const, stiffness: 300, damping: 30, delay: index * staggerDelay },
 });
+
+/**
+ * AnimatePresence-compatible variants — include `exit` for mount/unmount transitions.
+ *
+ * @example
+ * ```tsx
+ * <AnimatePresence>
+ *   {show && <motion.div key="item" {...presencePreset.fadeUp} />}
+ * </AnimatePresence>
+ * ```
+ */
+export const presencePreset = {
+  /** Fade + slide up with exit */
+  fadeUp: {
+    initial: { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -8 },
+    transition: springDefault,
+  },
+
+  /** Fade only with exit */
+  fade: {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0 },
+    transition: springDefault,
+  },
+
+  /** Scale pop-in with exit */
+  pop: {
+    initial: { opacity: 0, scale: 0.9 },
+    animate: { opacity: 1, scale: 1 },
+    exit: { opacity: 0, scale: 0.9 },
+    transition: springSnappy,
+  },
+} as const;
+
+/**
+ * Stagger child item with exit — for use inside AnimatePresence + staggerContainer.
+ */
+export const staggerItemWithExit = {
+  hidden: { opacity: 0, y: 12 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: springDefault,
+  },
+  exit: {
+    opacity: 0,
+    y: -8,
+    transition: { duration: 0.15 },
+  },
+} as const;

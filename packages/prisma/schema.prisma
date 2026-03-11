@@ -21,6 +21,7 @@ model User {
   plan          Plan?          @relation(fields: [planId], references: [id], onDelete: SetNull)
   agents        Agent[]
   apiKeys       ApiKey[]
+  tasks         Task[]
   usageRecords  UsageRecord[]
   oauthAccounts OAuthAccount[]
 
@@ -135,19 +136,23 @@ model Task {
   sessionId String?   @map("session_id")
   state     TaskState @default(SUBMITTED)
   agentId   String    @map("agent_id")
+  userId    String?   @map("user_id")
   metadata  Json?
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
   agent         Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
   statusHistory TaskStatusHistory[]
   messages      TaskMessage[]
   artifacts     TaskArtifact[]
 
   @@index([agentId])
+  @@index([userId])
   @@index([sessionId])
   @@index([agentId, state])
   @@index([agentId, createdAt])
+  @@index([userId, createdAt])
   @@map("tasks")
 }
 

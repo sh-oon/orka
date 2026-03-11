@@ -1,7 +1,5 @@
-'use client';
-
 import { useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from '@tanstack/react-router';
 import { useAuthStore } from '@/stores/auth';
 
 /**
@@ -10,16 +8,16 @@ import { useAuthStore } from '@/stores/auth';
  */
 export function useRequireAuth() {
   const user = useAuthStore((s) => s.user);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const requireAuth = useCallback(
     (redirectPath?: string): boolean => {
       if (user) return true;
       const redirect = redirectPath ?? window.location.pathname + window.location.search;
-      router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
+      navigate({ to: '/login', search: { redirect } });
       return false;
     },
-    [user, router]
+    [user, navigate]
   );
 
   return { isAuthenticated: !!user, requireAuth };

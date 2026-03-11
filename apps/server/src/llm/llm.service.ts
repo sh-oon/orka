@@ -23,10 +23,7 @@ export class LlmService {
     for (const provider of llmProviders) {
       this.providers.set(provider.name, provider);
     }
-    this.defaultProvider = this.configService.get<LlmProviderName>(
-      'LLM_DEFAULT_PROVIDER',
-      'openrouter'
-    );
+    this.defaultProvider = this.configService.get<LlmProviderName>('LLM_DEFAULT_PROVIDER', 'vllm');
     this.logger.log(`LLM default provider: ${this.defaultProvider}`);
   }
 

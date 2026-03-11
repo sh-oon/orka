@@ -37,7 +37,7 @@ export function ConversationHistory({
           data-test-id="conversation-history-new"
         >
           <Icon
-            name="plus"
+            name="Plus"
             size={16}
           />
         </Button>

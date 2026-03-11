@@ -99,7 +99,7 @@ export function ChatInput({
           data-test-id="chat-selected-file"
         >
           <Icon
-            name="file"
+            name="File"
             size={14}
           />
           <span className="truncate">{selectedFile.name}</span>
@@ -111,7 +111,7 @@ export function ChatInput({
             data-test-id="chat-remove-file"
           >
             <Icon
-              name="x"
+              name="X"
               size={14}
             />
           </button>
@@ -138,7 +138,7 @@ export function ChatInput({
               data-test-id="chat-attach-file"
             >
               <Icon
-                name="paperclip"
+                name="Paperclip"
                 size={18}
               />
             </Button>
@@ -167,7 +167,7 @@ export function ChatInput({
             />
           ) : (
             <Icon
-              name="send"
+              name="Send"
               size={16}
             />
           )}

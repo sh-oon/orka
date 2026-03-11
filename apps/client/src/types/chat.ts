@@ -6,4 +6,5 @@ export interface ChatMessage {
   isStatus?: boolean;
   statusStep?: string;
   statusPhase?: 'start' | 'end';
+  isError?: boolean;
 }

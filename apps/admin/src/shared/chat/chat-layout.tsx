@@ -109,7 +109,7 @@ export function ChatLayout({
               data-test-id={`${testIdPrefix}-toggle-sidebar`}
             >
               <Icon
-                name={sidebarOpen ? 'panel-left-close' : 'panel-left-open'}
+                name={sidebarOpen ? 'PanelLeftClose' : 'PanelLeftOpen'}
                 size={18}
               />
             </Button>
@@ -152,7 +152,7 @@ export function ChatLayout({
               data-test-id={`${testIdPrefix}-new`}
             >
               <Icon
-                name="plus"
+                name="Plus"
                 size={16}
               />
               <span className="ml-1">New</span>

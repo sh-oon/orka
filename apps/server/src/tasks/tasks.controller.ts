@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -8,6 +8,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../auth/types';
 import { serializeTaskDetail, serializeTaskSummary } from './task-serializer';
 import { TasksService } from './tasks.service';
 
@@ -17,6 +18,37 @@ import { TasksService } from './tasks.service';
 @UseGuards(JwtAuthGuard)
 export class TasksController {
   constructor(private tasksService: TasksService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List all tasks for the current user (cursor-based pagination)' })
+  @ApiQuery({
+    name: 'limit',
+    description: 'Number of tasks to return',
+    required: false,
+    example: 20,
+  })
+  @ApiQuery({
+    name: 'cursor',
+    description: 'Cursor (task ID) to paginate from',
+    required: false,
+  })
+  @ApiResponse({ status: 200, description: 'Paginated list of tasks for the current user' })
+  async findMyTasks(
+    @Req() req: AuthenticatedRequest,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string
+  ) {
+    const take = limit ? parseInt(limit, 10) : 20;
+    const tasks = await this.tasksService.findByUser(req.user.id, take, cursor);
+    const hasMore = tasks.length > take;
+    const items = hasMore ? tasks.slice(0, take) : tasks;
+    const nextCursor = hasMore ? items[items.length - 1].id : null;
+
+    return {
+      data: items.map((task) => serializeTaskSummary(task)),
+      nextCursor,
+    };
+  }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a task by ID' })

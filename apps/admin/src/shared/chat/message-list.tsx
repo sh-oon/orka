@@ -138,7 +138,7 @@ function ThinkingBlock({
           <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
         ) : (
           <Icon
-            name="sparkles"
+            name="Sparkles"
             size={14}
             className="text-gray-400"
           />
@@ -151,7 +151,7 @@ function ThinkingBlock({
           {summary}
         </Text>
         <Icon
-          name={expanded ? 'chevron-up' : 'chevron-down'}
+          name={expanded ? 'ChevronUp' : 'ChevronDown'}
           size={12}
           className="ml-auto text-gray-400"
         />
@@ -166,7 +166,7 @@ function ThinkingBlock({
             >
               {step.completed ? (
                 <Icon
-                  name="check"
+                  name="Check"
                   size={12}
                   className="mt-0.5 shrink-0 text-green-500"
                 />
@@ -236,7 +236,7 @@ export function PartRenderer({ part }: { part: Part }) {
       return (
         <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2">
           <Icon
-            name="file-down"
+            name="FileDown"
             size={16}
             className="shrink-0 text-gray-500"
           />
@@ -301,7 +301,7 @@ export function DelegationBanner({ info }: { info: DelegationInfo }) {
     >
       <div className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5">
         <Icon
-          name="arrow-right-left"
+          name="ArrowRightLeft"
           size={14}
           className="text-blue-600"
         />
@@ -349,7 +349,7 @@ export function MessageBubble({
         {isError && (
           <div className="flex items-center gap-1.5">
             <Icon
-              name="alert-triangle"
+              name="TriangleAlert"
               size={14}
               className="text-red-500"
             />
@@ -494,7 +494,7 @@ export function MessageList({
           <EmptyState
             icon={
               <Icon
-                name="message-square"
+                name="MessageSquare"
                 size={40}
               />
             }

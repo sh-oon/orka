@@ -45,11 +45,22 @@ export function serializeTaskDetail(task: TaskDetail, historyLength?: number) {
   };
 }
 
-export function serializeTaskSummary(task: TaskSummary) {
+export function serializeTaskSummary(
+  task: TaskSummary & { messages?: { role: string; parts: unknown; metadata: unknown }[] }
+) {
   return {
     id: task.id,
     sessionId: task.sessionId,
     status: serializeStatus(task),
+    ...(task.messages?.length
+      ? {
+          history: task.messages.map((m) => ({
+            role: m.role,
+            parts: m.parts,
+            metadata: m.metadata,
+          })),
+        }
+      : {}),
     metadata: task.metadata,
   };
 }

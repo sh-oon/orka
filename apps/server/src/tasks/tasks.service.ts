@@ -14,6 +14,12 @@ const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
   UNKNOWN: [TaskState.SUBMITTED],
 };
 
+export const TERMINAL_STATES: TaskState[] = [
+  TaskState.COMPLETED,
+  TaskState.FAILED,
+  TaskState.CANCELED,
+];
+
 @Injectable()
 export class TasksService {
   constructor(
@@ -24,6 +30,7 @@ export class TasksService {
   async create(
     agentId: string,
     data: {
+      userId?: string;
       sessionId?: string;
       message?: { role: string; parts: Prisma.InputJsonValue; metadata?: Prisma.InputJsonValue };
       metadata?: Prisma.InputJsonValue;
@@ -32,6 +39,7 @@ export class TasksService {
     const task = await this.db.task.create({
       data: {
         agentId,
+        userId: data.userId,
         sessionId: data.sessionId,
         metadata: data.metadata,
         statusHistory: {
@@ -69,6 +77,20 @@ export class TasksService {
     });
     if (!task) throw new NotFoundException('Task not found');
     return task;
+  }
+
+  async findByUser(userId: string, limit = 20, cursor?: string) {
+    return this.db.task.findMany({
+      where: { userId },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
+        messages: { orderBy: { createdAt: 'asc' }, take: 1 },
+        _count: { select: { messages: true, artifacts: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
   }
 
   async findByAgent(agentId: string, limit = 50, offset = 0) {
@@ -119,7 +141,7 @@ export class TasksService {
         timestamp: new Date().toISOString(),
         ...(message ? { message } : {}),
       },
-      final: ['COMPLETED', 'FAILED', 'CANCELED'].includes(newState),
+      final: TERMINAL_STATES.includes(newState),
     });
 
     return updated;

@@ -9,7 +9,7 @@ interface PageLayoutProps {
 export function PageLayout({ children, className }: PageLayoutProps) {
   return (
     <div
-      className={cn('px-6', className)}
+      className={cn('mx-auto w-full max-w-4xl px-6 lg:px-8', className)}
       style={{ paddingTop: '1.5rem' }}
     >
       {children}

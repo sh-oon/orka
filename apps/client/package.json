@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3100 --hostname 0.0.0.0",
-    "build": "next build",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node dist/server/server.js",
     "lint": "biome check src/",
-    "clean": "rm -rf .next"
+    "clean": "rm -rf dist"
   },
   "dependencies": {
     "@orka/bridge": "workspace:*",
@@ -16,12 +17,13 @@
     "@orka/ui": "workspace:*",
     "@orka/utils": "workspace:*",
     "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
     "highlight.js": "catalog:",
     "katex": "catalog:",
     "ky": "catalog:",
     "lucide-react": "catalog:",
     "motion": "catalog:",
-    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-markdown": "catalog:",
@@ -34,9 +36,12 @@
   },
   "devDependencies": {
     "@orka/tsconfig": "workspace:*",
-    "@tailwindcss/postcss": "catalog:",
+    "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "tailwindcss": "catalog:"
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "vite": "catalog:",
+    "vite-tsconfig-paths": "catalog:"
   }
 }

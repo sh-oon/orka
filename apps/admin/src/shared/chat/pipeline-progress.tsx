@@ -115,7 +115,7 @@ export function PipelineProgress({ messages, isActive }: PipelineProgressProps) 
                 >
                   {isCompleted ? (
                     <Icon
-                      name="check"
+                      name="Check"
                       size={14}
                     />
                   ) : isCurrent && isActive ? (

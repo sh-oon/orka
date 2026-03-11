@@ -1,6 +1,11 @@
 import type { Task } from '@orka/types';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+
+interface TaskListResponse {
+  data: Task[];
+  nextCursor: string | null;
+}
 
 export const taskKeys = {
   all: ['tasks'] as const,
@@ -9,11 +14,15 @@ export const taskKeys = {
 };
 
 export function useMyTasks() {
-  return useSuspenseQuery({
+  return useSuspenseInfiniteQuery({
     queryKey: taskKeys.all,
-    queryFn: async () => {
-      return apiClient.get('tasks').json<Task[]>();
+    queryFn: async ({ pageParam }) => {
+      const searchParams: Record<string, string> = {};
+      if (pageParam) searchParams.cursor = pageParam;
+      return apiClient.get('tasks', { searchParams }).json<TaskListResponse>();
     },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
   });
 }
 

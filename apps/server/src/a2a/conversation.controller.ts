@@ -31,7 +31,7 @@ import { MinioService } from '../file-upload/minio.service';
 import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
 import { UsageService } from '../plans/usage.service';
 import { RedisService } from '../redis/redis.service';
-import { TasksService } from '../tasks/tasks.service';
+import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
 import { setupSseStream } from './sse-stream.util';
 
 /** Maximum file upload size in bytes (20 MB). */
@@ -72,7 +72,7 @@ export class ConversationController {
     await this.agentsService.findOne(agentId);
 
     const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
-    const taskId = await this.resolveOrCreateTask(agentId, body.taskId, messageParts);
+    const taskId = await this.resolveOrCreateTask(agentId, req.user.id, body.taskId, messageParts);
 
     // Record usage
     await this.usageService.recordUsage(req.user.id);
@@ -139,14 +139,27 @@ export class ConversationController {
 
   /**
    * Resume an existing task or create a new one, returning the resolved task ID.
+   * When the existing task is in a terminal state, a new task is created with the same sessionId.
    */
   private async resolveOrCreateTask(
     agentId: string,
+    userId: string,
     existingTaskId: string | undefined,
     messageParts: Prisma.InputJsonValue
   ): Promise<string> {
     if (existingTaskId) {
       const task = await this.tasksService.findOne(existingTaskId);
+      const isTerminal = TERMINAL_STATES.includes(task.state);
+
+      if (isTerminal) {
+        const created = await this.tasksService.create(agentId, {
+          userId,
+          sessionId: task.sessionId ?? undefined,
+          message: { role: 'user', parts: messageParts },
+        });
+        return created.id;
+      }
+
       await this.tasksService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
@@ -157,6 +170,7 @@ export class ConversationController {
     }
 
     const created = await this.tasksService.create(agentId, {
+      userId,
       message: { role: 'user', parts: messageParts },
     });
     return created.id;

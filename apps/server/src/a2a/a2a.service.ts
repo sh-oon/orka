@@ -12,7 +12,7 @@ import {
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
 import { serializeTaskDetail } from '../tasks/task-serializer';
-import { TasksService } from '../tasks/tasks.service';
+import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
 
 @Injectable()
 export class A2AService {
@@ -72,19 +72,38 @@ export class A2AService {
 
     let task: Awaited<ReturnType<TasksService['findOne']>>;
     if (params.id) {
-      task = await this.tasksService.findOne(params.id);
-      await this.tasksService.addMessage(
-        task.id,
-        params.message.role,
-        messageParts,
-        params.message.metadata as Prisma.InputJsonValue | undefined
-      );
+      const existing = await this.tasksService.findOne(params.id);
 
-      if (task.state === TaskState.INPUT_REQUIRED) {
-        await this.tasksService.transition(task.id, TaskState.WORKING);
+      if (TERMINAL_STATES.includes(existing.state)) {
+        // Terminal state → create a new task with the same sessionId
+        task = await this.tasksService.findOne(
+          (
+            await this.tasksService.create(agentId, {
+              sessionId: existing.sessionId ?? undefined,
+              message: {
+                role: params.message.role,
+                parts: messageParts,
+                metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
+              },
+              metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+            })
+          ).id
+        );
         this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
+      } else {
+        await this.tasksService.addMessage(
+          existing.id,
+          params.message.role,
+          messageParts,
+          params.message.metadata as Prisma.InputJsonValue | undefined
+        );
+
+        if (existing.state === TaskState.INPUT_REQUIRED) {
+          await this.tasksService.transition(existing.id, TaskState.WORKING);
+          this.agentExecutor.executeAsync(agentId, existing.id, userText, messageParts);
+        }
+        task = await this.tasksService.findOne(existing.id);
       }
-      task = await this.tasksService.findOne(task.id);
     } else {
       task = await this.tasksService.findOne(
         (

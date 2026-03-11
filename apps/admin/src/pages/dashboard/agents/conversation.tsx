@@ -47,7 +47,7 @@ export function AgentConversationPage() {
           data-test-id="conversation-back"
         >
           <Icon
-            name="arrow-left"
+            name="ArrowLeft"
             size={20}
           />
         </Link>

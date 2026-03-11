@@ -1,58 +1,56 @@
 # apps/client
 
-React 19 + Next.js 15 사용자 앱. 패키지명 `@orka/app`. 포트 3100. WebView 전용.
+React 19 + TanStack Start 사용자 앱. 패키지명 `@orka/app`. 포트 3100. WebView 전용.
 
 ## Commands
 
 ```bash
-pnpm dev:client       # next dev --port 3100 --hostname 0.0.0.0
-pnpm build            # next build
-pnpm start            # next start --port 3100
+pnpm dev:client       # vite dev (port 3100)
+pnpm build            # vite build
+pnpm start            # node .output/server/index.mjs
 ```
 
 ## Structure
 
 ```
 src/
-├── app/                    # Next.js App Router (src/ 내부)
-│   ├── layout.tsx          # Root layout (providers, CSS, metadata)
-│   ├── providers.tsx       # QueryClient, ToastProvider
-│   ├── webview-bridge-provider.tsx
-│   ├── loading.tsx         # Global loading
-│   ├── error.tsx           # Global error boundary
-│   ├── (auth)/
-│   │   ├── login/page.tsx
-│   │   └── register/page.tsx
-│   └── (main)/
-│       ├── layout.tsx      # Auth initializer
-│       ├── page.tsx        # Home (SSR: agents prefetch)
-│       ├── home-client.tsx # Home client component
-│       ├── _components/    # Home 전용 (active-task-card, agent-squad-banner, home-composer, suggested-task-card)
+├── app/                    # TanStack Router 라우트 파일 전용
+│   ├── __root.tsx          # Root layout (providers, CSS, head)
+│   ├── _auth.tsx           # Auth pathless layout
+│   ├── _auth/
+│   │   ├── login.tsx       # /login
+│   │   └── register.tsx    # /register
+│   ├── _main.tsx           # Main pathless layout (auth initializer)
+│   └── _main/
+│       ├── index.tsx       # / (Home)
+│       ├── chat.tsx        # /chat
+│       ├── new-task.tsx    # /new-task
 │       ├── activity/
-│       │   ├── page.tsx
-│       │   ├── [id]/page.tsx
-│       │   └── _components/  # task-list-item
-│       ├── chat/
-│       │   ├── page.tsx
-│       │   └── _components/  # chat-input, chat-message-bubble
-│       ├── new-task/page.tsx
+│       │   ├── index.tsx   # /activity
+│       │   └── $id.tsx     # /activity/$id
 │       ├── store/
-│       │   ├── page.tsx
-│       │   ├── [id]/page.tsx
-│       │   └── _components/  # agent-store-card
+│       │   ├── index.tsx   # /store
+│       │   └── $id.tsx     # /store/$id
 │       └── profile/
-│           ├── page.tsx
-│           ├── plan/page.tsx
-│           ├── settings/page.tsx
-│           └── _components/  # profile-menu-item
-├── middleware.ts           # Auth cookie check → redirect
-├── lib/                    # api-client (Ky), server-api, webview-bridge
+│           ├── index.tsx   # /profile
+│           ├── plan.tsx    # /profile/plan
+│           └── settings.tsx # /profile/settings
+├── features/               # 기능별 컴포넌트
+│   ├── home/               # home-composer, active-task-card, suggested-task-card, agent-squad-banner
+│   ├── chat/               # chat-input, chat-message-bubble
+│   ├── activity/           # task-list-item, task-detail-content
+│   ├── store/              # agent-store-card, agent-detail-content
+│   ├── profile/            # profile-menu-item
+│   └── layout/             # desktop-sidebar
+├── lib/                    # api-client (Ky), webview-bridge
 ├── queries/                # TanStack React Query hooks
 ├── schemas/                # Zod schemas
 ├── shared/
-│   ├── ui/                 # page-layout, page-loading
+│   ├── ui/                 # page-layout, page-header, page-loading
 │   └── error-boundary.tsx
 ├── stores/                 # Zustand (auth store)
+├── types/                  # TypeScript types
+├── router.tsx              # Router 설정
 └── app.css                 # Global styles (Tailwind, tokens, safe-area)
 ```
 
@@ -60,25 +58,26 @@ src/
 
 - Functional components + hooks only
 - Path alias: `@/*` → `./src/*`
-- Route-colocated components: 각 라우트의 `_components/` 디렉토리에 전용 컴포넌트 배치
+- Route files: `src/app/` 디렉토리에 TanStack Router 파일 기반 라우팅
+- Feature components: `src/features/` 디렉토리에 기능별 컴포넌트 배치
 - State: TanStack React Query (서버) + Zustand (클라이언트)
-- HTTP: Ky (client-side), fetch with cookie forwarding (server-side)
-- Auth: HTTP-only session cookie (`orka_session`), middleware redirect
+- HTTP: Ky (credentials: include)
+- Auth: HTTP-only session cookie (`orka_session`)
+- 환경변수: `VITE_*` prefix (e.g. `VITE_API_URL`)
 - `data-test-id` 속성 사용
 - Semantic HTML + ARIA
 - UI 컴포넌트: `@orka/ui` 패키지 우선 사용
-- Image: `next/image`의 `Image` 컴포넌트 사용
-- SSR: Server components에서 데이터 prefetch, client components에 전달
+- Search params: Zod schema로 `validateSearch` 정의 (type-safe)
 
 ## WebView Integration (Mobile Only)
 
 - `src/lib/webview-bridge.ts`: 모바일 WebView 브릿지 유틸리티
-- `src/lib/use-webview-bridge.ts`: WebView 브릿지 React hook (Next.js router 사용)
+- `src/lib/use-webview-bridge.ts`: WebView 브릿지 React hook (TanStack Router 사용)
 - Bridge messages: SAFE_AREA_INSETS, BACK_PRESSED, NAVIGATE, AUTH_STATE
 - Bottom nav는 네이티브(Expo) 탭으로 이관됨
 
 ## Dependencies
 
-- React 19, Next.js 15, Tailwind CSS 4 (PostCSS)
-- TanStack React Query, Zustand, Ky
-- @orka/ui, @orka/utils, @orka/tokens
+- React 19, TanStack Start/Router, Vite 6, Tailwind CSS 4 (@tailwindcss/vite)
+- TanStack React Query, Zustand, Ky, Zod
+- @orka/ui, @orka/utils, @orka/tokens, @orka/bridge

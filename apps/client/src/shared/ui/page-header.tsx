@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Flex, Text } from '@orka/ui';
+import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 
 interface PageHeaderProps {
   title: string;
@@ -27,7 +27,7 @@ export function PageHeader({
       data-test-id={testId ?? 'page-header'}
     >
       <Link
-        href={backHref}
+        to={backHref}
         className="rounded-xl p-2 text-muted-foreground hover:bg-muted"
         aria-label="뒤로 가기"
         data-test-id="page-header-back"

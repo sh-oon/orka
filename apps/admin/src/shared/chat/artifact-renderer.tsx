@@ -67,7 +67,7 @@ function SduiArtifactCard({
               aria-label={collapsed ? 'Expand document' : 'Collapse document'}
             >
               <Icon
-                name={collapsed ? 'chevron-down' : 'chevron-up'}
+                name={collapsed ? 'ChevronDown' : 'ChevronUp'}
                 size={16}
               />
             </Button>

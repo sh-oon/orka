@@ -40,7 +40,7 @@ export function ChatHubPage() {
       >
         <div className="text-center">
           <Icon
-            name="message-square"
+            name="MessageSquare"
             size={48}
             className="mx-auto mb-4 text-gray-300"
           />

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Message, Part, Task } from '@orka/types';
+import type { Artifact, Message, Part, Task, TaskStatus } from '@orka/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRequireAuth } from '@/hooks/use-require-auth';
 import { API_URL, apiClient } from '@/lib/api-client';
-import { taskKeys, useAgents } from '@/queries';
+import { taskKeys, usageKeys, useAgents } from '@/queries';
 import type { ChatMessage } from '@/types/chat';
 
 // ---------------------------------------------------------------------------
@@ -79,12 +79,14 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
 
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [taskId, setTaskId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(!!resumeTaskId);
 
   const abortRef = useRef<AbortController | null>(null);
   const isSendingRef = useRef(false);
   const taskIdRef = useRef<string | null>(null);
+  const sessionIdRef = useRef<string | null>(null);
   const historyLoadedRef = useRef(false);
 
   useEffect(() => {
@@ -94,6 +96,10 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
   useEffect(() => {
     taskIdRef.current = taskId;
   }, [taskId]);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
 
   const orchestrator = agents?.find((a) => a.skills.some((s) => s.tags.includes('orchestrator')));
   const agentId = orchestrator?.id;
@@ -107,8 +113,18 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
       try {
         const task = await apiClient.get(`tasks/${resumeTaskId}`).json<Task>();
         const chatMessages = historyToChatMessages(task.history ?? []);
-        if (chatMessages.length > 0) {
-          setMessages(chatMessages);
+
+        const artifactMessages: ChatMessage[] = (task.artifacts ?? []).map((a) => ({
+          id: `artifact-${a.index}`,
+          role: 'agent' as const,
+          text: a.name ?? '산출물이 준비되었습니다',
+          timestamp: new Date().toISOString(),
+          artifact: a,
+        }));
+
+        const allMessages = [...chatMessages, ...artifactMessages];
+        if (allMessages.length > 0) {
+          setMessages(allMessages);
         }
         setTaskId(resumeTaskId);
       } catch {
@@ -127,7 +143,11 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
         switch (event.event) {
           case 'task:init':
             setTaskId(data.id);
+            if (data.sessionId) {
+              setSessionId(data.sessionId as string);
+            }
             queryClient.invalidateQueries({ queryKey: taskKeys.all });
+            queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
             break;
 
           case 'task:message':
@@ -151,16 +171,54 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
             }
             break;
 
-          case 'task:status':
+          case 'task:artifact': {
+            const artifact = data.artifact as Artifact | undefined;
+            if (artifact) {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: `artifact-${Date.now()}-${artifact.index}`,
+                  role: 'agent',
+                  text: artifact.name ?? '산출물이 준비되었습니다',
+                  timestamp: new Date().toISOString(),
+                  artifact,
+                },
+              ]);
+            }
+            break;
+          }
+
+          case 'task:status': {
+            const status = data.status as TaskStatus | undefined;
+            if (status?.state === 'failed') {
+              const errorMsg = (status.message as unknown as Record<string, unknown>)?.error as
+                | string
+                | undefined;
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: `error-${Date.now()}`,
+                  role: 'agent',
+                  text: errorMsg ?? '작업 처리 중 오류가 발생했습니다.',
+                  timestamp: new Date().toISOString(),
+                  isError: true,
+                },
+              ]);
+            }
             if (data.final) {
               setIsSending(false);
               queryClient.invalidateQueries({ queryKey: taskKeys.all });
+              queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+              queryClient.invalidateQueries({ queryKey: usageKeys.me });
             }
             break;
+          }
 
           case 'done':
             setIsSending(false);
             queryClient.invalidateQueries({ queryKey: taskKeys.all });
+            queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+            queryClient.invalidateQueries({ queryKey: usageKeys.me });
             break;
         }
       } catch {
@@ -194,7 +252,11 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ message: text, taskId: taskIdRef.current ?? undefined }),
+          body: JSON.stringify({
+            message: text,
+            taskId: taskIdRef.current ?? undefined,
+            sessionId: sessionIdRef.current ?? undefined,
+          }),
           signal: controller.signal,
         });
 
@@ -262,6 +324,23 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
     [agentId, handleSSEEvent, requireAuth]
   );
 
+  const handleStop = useCallback(async () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsSending(false);
+
+    const currentTaskId = taskIdRef.current;
+    if (currentTaskId) {
+      try {
+        await apiClient.post(`tasks/${currentTaskId}/cancel`);
+        queryClient.invalidateQueries({ queryKey: taskKeys.all });
+        queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+      } catch {
+        // Task may already be in terminal state
+      }
+    }
+  }, [queryClient]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
@@ -271,9 +350,12 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
 
   return {
     messages,
+    taskId,
+    sessionId,
     isSending,
     isLoadingHistory,
     agentId,
     handleSend,
+    handleStop,
   };
 }

@@ -1,11 +1,18 @@
+import type { Artifact } from '@orka/types';
 import { Flex, MarkdownRenderer, motionPreset, Text } from '@orka/ui';
 import { AlertCircle } from 'lucide-react';
 import { motion } from 'motion/react';
+import { ArtifactPreviewCard } from '@/features/artifact-editor/artifact-preview-card';
 import type { ChatMessage } from '@/types/chat';
 
 export type { ChatMessage };
 
-export function ChatMessageBubble({ message }: { message: ChatMessage }) {
+interface ChatMessageBubbleProps {
+  message: ChatMessage;
+  onArtifactClick?: (artifact: Artifact) => void;
+}
+
+export function ChatMessageBubble({ message, onArtifactClick }: ChatMessageBubbleProps) {
   const isUser = message.role === 'user';
   const timeLabel = new Date(message.timestamp).toLocaleTimeString('ko-KR', {
     hour: '2-digit',
@@ -93,7 +100,14 @@ export function ChatMessageBubble({ message }: { message: ChatMessage }) {
         className="mt-0.5 h-7 w-7 shrink-0 rounded-full"
       />
       <div className="min-w-0 flex-1">
-        <MarkdownRenderer>{message.text}</MarkdownRenderer>
+        {message.artifact ? (
+          <ArtifactPreviewCard
+            artifact={message.artifact}
+            onClick={onArtifactClick ? () => onArtifactClick(message.artifact!) : undefined}
+          />
+        ) : (
+          <MarkdownRenderer>{message.text}</MarkdownRenderer>
+        )}
         <Text
           as="p"
           typography="body-xs-regular"

@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -76,6 +77,54 @@ export class TasksController {
   @ApiResponse({ status: 204, description: 'All tasks deleted' })
   async deleteAll(@Req() req: AuthenticatedRequest) {
     await this.tasksService.deleteAllByUser(req.user.id);
+  }
+
+  @Get('sessions')
+  @ApiOperation({ summary: 'List chat sessions for the current user' })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
+  @ApiQuery({ name: 'cursor', required: false })
+  @ApiResponse({ status: 200, description: 'Paginated list of chat sessions' })
+  async findSessions(
+    @Req() req: AuthenticatedRequest,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string
+  ) {
+    return this.tasksService.findSessionsByUser(
+      req.user.id,
+      limit ? parseInt(limit, 10) : 20,
+      cursor ?? undefined
+    );
+  }
+
+  @Get('artifacts')
+  @ApiOperation({ summary: 'List all artifacts for the current user' })
+  @ApiQuery({ name: 'limit', required: false, example: 20 })
+  @ApiQuery({ name: 'cursor', required: false })
+  @ApiResponse({ status: 200, description: 'Paginated list of artifacts' })
+  async findArtifacts(
+    @Req() req: AuthenticatedRequest,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string
+  ) {
+    return this.tasksService.findArtifactsByUser(
+      req.user.id,
+      limit ? parseInt(limit, 10) : 20,
+      cursor ?? undefined
+    );
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Cancel a running task' })
+  @ApiParam({ name: 'id', description: 'Task ID' })
+  @ApiResponse({ status: 200, description: 'Task canceled' })
+  @ApiResponse({ status: 404, description: 'Task not found' })
+  async cancel(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    const task = await this.tasksService.findOne(id);
+    if (task.userId !== req.user.id) {
+      throw new NotFoundException('Task not found');
+    }
+    return this.tasksService.cancel(id);
   }
 
   @Get(':id')

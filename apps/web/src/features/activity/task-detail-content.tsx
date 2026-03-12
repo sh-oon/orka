@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react';
 import type { Artifact, Message, Part, Task, TaskState, TaskStatus } from '@orka/types';
 import { Flex, Text } from '@orka/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft } from 'lucide-react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { ArtifactPreviewCard } from '@/features/artifact-editor/artifact-preview-card';
 import { API_URL } from '@/lib/api-client';
 import { taskKeys, useTask } from '@/queries';
 
@@ -92,6 +93,7 @@ function MessageBubble({ message, index }: { message: Message; index: number }) 
 
 export function TaskDetailContent({ id }: { id: string }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { data: task } = useTask(id);
   const eventSourceRef = useRef<EventSource | null>(null);
 
@@ -205,6 +207,16 @@ export function TaskDetailContent({ id }: { id: string }) {
             Live
           </Text>
         )}
+        {task.status.state === 'failed' && (
+          <Text
+            as="span"
+            typography="body-xs-regular"
+            className="flex items-center gap-1 text-red-500"
+          >
+            <AlertCircle size={14} />
+            실패
+          </Text>
+        )}
       </Flex>
 
       {/* Messages */}
@@ -229,6 +241,64 @@ export function TaskDetailContent({ id }: { id: string }) {
               index={i}
             />
           ))
+        )}
+
+        {/* Error banner */}
+        {task.status.state === 'failed' && (
+          <div
+            className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950"
+            data-test-id="task-error-banner"
+          >
+            <AlertCircle
+              size={18}
+              className="mt-0.5 shrink-0 text-red-500"
+            />
+            <div>
+              <Text
+                as="p"
+                typography="body-sm-bold"
+                className="text-red-700 dark:text-red-400"
+              >
+                작업이 실패했습니다
+              </Text>
+              <Text
+                as="p"
+                typography="body-xs-regular"
+                className="mt-1 text-red-600 dark:text-red-400"
+              >
+                {((task.status.message as unknown as Record<string, unknown>)?.error as string) ??
+                  '알 수 없는 오류가 발생했습니다. 다시 시도해주세요.'}
+              </Text>
+            </div>
+          </div>
+        )}
+
+        {/* Artifacts */}
+        {task.artifacts && task.artifacts.length > 0 && (
+          <div
+            className="space-y-2 pt-4"
+            data-test-id="task-detail-artifacts"
+          >
+            <Text
+              as="p"
+              typography="body-xs-bold"
+              className="text-muted-foreground"
+            >
+              산출물
+            </Text>
+            {task.artifacts.map((artifact) => (
+              <ArtifactPreviewCard
+                key={artifact.index}
+                artifact={artifact}
+                onClick={() =>
+                  navigate({
+                    to: '/activity/$id/artifact/$artifactIndex',
+                    params: { id, artifactIndex: String(artifact.index) },
+                  })
+                }
+              />
+            ))}
+          </div>
         )}
       </div>
     </Flex>

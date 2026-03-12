@@ -1,13 +1,15 @@
 import { type FormEvent, useState } from 'react';
 import { Button, Input } from '@orka/ui';
-import { Send } from 'lucide-react';
+import { Send, Square } from 'lucide-react';
 
 interface ChatInputProps {
   onSend: (text: string) => void;
+  onStop?: () => void;
   disabled?: boolean;
+  isSending?: boolean;
 }
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, onStop, disabled, isSending }: ChatInputProps) {
   const [text, setText] = useState('');
 
   function handleSubmit(e: FormEvent) {
@@ -32,21 +34,35 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="메시지를 입력하세요..."
-        disabled={disabled}
+        disabled={disabled || isSending}
         className="flex-1 rounded-2xl"
         data-test-id="chat-input"
       />
-      <Button
-        type="submit"
-        disabled={disabled || !text.trim()}
-        variant="primary"
-        size="sm"
-        rounded="full"
-        className="shrink-0 px-3"
-        data-test-id="chat-send"
-      >
-        <Send size={18} />
-      </Button>
+      {isSending ? (
+        <Button
+          type="button"
+          onClick={onStop}
+          variant="outline"
+          size="sm"
+          rounded="full"
+          className="shrink-0 px-3"
+          data-test-id="chat-stop"
+        >
+          <Square size={16} />
+        </Button>
+      ) : (
+        <Button
+          type="submit"
+          disabled={disabled || !text.trim()}
+          variant="primary"
+          size="sm"
+          rounded="full"
+          className="shrink-0 px-3"
+          data-test-id="chat-send"
+        >
+          <Send size={18} />
+        </Button>
+      )}
     </form>
   );
 }

@@ -4,6 +4,16 @@ import { TaskState } from '@orka/prisma';
 import { DatabaseService } from '../database/database.service';
 import { RedisService } from '../redis/redis.service';
 
+function serializeState(state: string): string {
+  return state.toLowerCase().replaceAll('_', '-');
+}
+
+function extractTextFromParts(parts: unknown): string {
+  if (!Array.isArray(parts)) return '';
+  const textPart = parts.find((p: Record<string, unknown>) => p.type === 'text');
+  return ((textPart as Record<string, unknown>)?.text as string) ?? '';
+}
+
 const VALID_TRANSITIONS: Record<TaskState, TaskState[]> = {
   SUBMITTED: [TaskState.WORKING, TaskState.CANCELED, TaskState.FAILED],
   WORKING: [TaskState.COMPLETED, TaskState.FAILED, TaskState.CANCELED, TaskState.INPUT_REQUIRED],
@@ -191,6 +201,10 @@ export class TasksService {
     return artifact;
   }
 
+  async updateSessionId(id: string, sessionId: string) {
+    await this.db.task.update({ where: { id }, data: { sessionId } });
+  }
+
   async cancel(id: string) {
     return this.transition(id, TaskState.CANCELED);
   }
@@ -213,6 +227,103 @@ export class TasksService {
   async deleteAllByUser(userId: string) {
     const { count } = await this.db.task.deleteMany({ where: { userId } });
     return count;
+  }
+
+  async findSessionsByUser(userId: string, limit = 20, cursor?: string) {
+    const tasks = await this.db.task.findMany({
+      where: { userId },
+      include: {
+        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
+        messages: { orderBy: { createdAt: 'asc' }, take: 1 },
+        _count: {
+          select: {
+            artifacts: true,
+            messages: { where: { role: 'user' } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    // Group by sessionId (fallback to task.id if null)
+    const sessionMap = new Map<string, typeof tasks>();
+    for (const task of tasks) {
+      const key = task.sessionId ?? task.id;
+      const group = sessionMap.get(key);
+      if (group) {
+        group.push(task);
+      } else {
+        sessionMap.set(key, [task]);
+      }
+    }
+
+    // Convert to session summaries
+    const sessions = [...sessionMap.entries()].map(([sessionId, group]) => {
+      const latest = group[0]; // most recent task in session (already sorted by createdAt DESC)
+      const oldest = group[group.length - 1]; // first task in session
+      const totalArtifacts = group.reduce((sum, t) => sum + t._count.artifacts, 0);
+      const usageCount = group.reduce((sum, t) => sum + t._count.messages, 0);
+      const firstMessage = oldest.messages?.[0];
+
+      return {
+        sessionId,
+        taskId: latest.id,
+        preview: firstMessage ? extractTextFromParts(firstMessage.parts) : '',
+        status: serializeState(latest.state),
+        timestamp:
+          latest.statusHistory?.[0]?.timestamp?.toISOString() ?? latest.updatedAt.toISOString(),
+        createdAt: oldest.createdAt.toISOString(),
+        taskCount: group.length,
+        artifactCount: totalArtifacts,
+        usageCount,
+      };
+    });
+
+    // Apply cursor-based pagination on sessions
+    let startIndex = 0;
+    if (cursor) {
+      const cursorIndex = sessions.findIndex((s) => s.sessionId === cursor);
+      if (cursorIndex >= 0) startIndex = cursorIndex + 1;
+    }
+
+    const page = sessions.slice(startIndex, startIndex + limit + 1);
+    const hasMore = page.length > limit;
+    const items = hasMore ? page.slice(0, limit) : page;
+    const nextCursor = hasMore ? items[items.length - 1].sessionId : null;
+
+    return { data: items, nextCursor };
+  }
+
+  async findArtifactsByUser(userId: string, limit = 20, cursor?: string) {
+    const artifacts = await this.db.taskArtifact.findMany({
+      where: { task: { userId } },
+      include: {
+        task: {
+          select: { id: true, sessionId: true, createdAt: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+
+    const hasMore = artifacts.length > limit;
+    const items = hasMore ? artifacts.slice(0, limit) : artifacts;
+    const nextCursor = hasMore ? items[items.length - 1].id : null;
+
+    return {
+      data: items.map((a) => ({
+        id: a.id,
+        name: a.name,
+        description: a.description,
+        parts: a.parts,
+        index: a.index,
+        taskId: a.task.id,
+        sessionId: a.task.sessionId,
+        createdAt: a.createdAt.toISOString(),
+      })),
+      nextCursor,
+    };
   }
 
   private async publishEvent(agentId: string, taskId: string, event: string, data: unknown) {

@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_main/chat/$id')({
 
 function ChatResumeContent() {
   const { id } = Route.useParams();
-  const { messages, isSending, isLoadingHistory, agentId, handleSend } = useChat({
+  const { messages, isSending, isLoadingHistory, agentId, handleSend, handleStop } = useChat({
     resumeTaskId: id,
   });
 
@@ -19,8 +19,9 @@ function ChatResumeContent() {
     <ChatView
       messages={messages}
       isSending={isSending}
-      disabled={isSending || isLoadingHistory || !agentId}
+      disabled={isLoadingHistory || !agentId}
       onSend={handleSend}
+      onStop={handleStop}
       backTo="/activity"
     />
   );

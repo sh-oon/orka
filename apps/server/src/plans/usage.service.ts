@@ -37,6 +37,26 @@ export class UsageService {
     }
   }
 
+  async checkAgentAccess(userId: string, agentId: string): Promise<void> {
+    const user = await this.db.user.findUnique({
+      where: { id: userId },
+      include: {
+        plan: {
+          include: { agents: { select: { agentId: true } } },
+        },
+      },
+    });
+    if (!user?.plan) return;
+
+    const allowedAgents = user.plan.agents;
+    if (allowedAgents.length === 0) return;
+
+    const isAllowed = allowedAgents.some((pa) => pa.agentId === agentId);
+    if (!isAllowed) {
+      throw new ForbiddenException('현재 플랜에서 이 에이전트를 사용할 수 없습니다.');
+    }
+  }
+
   async getUsage(userId: string): Promise<{
     dailyCount: number;
     monthlyCount: number;

@@ -1,3 +1,5 @@
+import type { Artifact } from '@orka/types';
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'agent';
@@ -7,4 +9,5 @@ export interface ChatMessage {
   statusStep?: string;
   statusPhase?: 'start' | 'end';
   isError?: boolean;
+  artifact?: Artifact;
 }

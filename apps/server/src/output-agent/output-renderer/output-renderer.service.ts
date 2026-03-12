@@ -1,27 +1,36 @@
-import { Injectable, Logger } from '@nestjs/common';
-import type { CompositeContent, FileContent, HandlerResult, RenderTarget } from '../types';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { RenderTarget } from '@orka/types';
+import type { CompositeContent, FileContent, HandlerResult } from '../types';
 import { HtmlSanitizerService } from './html-sanitizer.service';
+import type { OutputRenderer } from './renderer.interface';
+import { OUTPUT_RENDERERS } from './renderer.interface';
 
-/**
- * OutputRendererService는 LLM 기반 리치 렌더링을 담당한다.
- * Phase 2에서 각 RichRenderer (presentation, styled-document, chart 등)를 구현한다.
- * Phase 1에서는 인터페이스만 정의하고, renderAs 요청 시 폴백 처리한다.
- */
 @Injectable()
 export class OutputRendererService {
   private readonly logger = new Logger(OutputRendererService.name);
+  private readonly rendererMap: Map<RenderTarget['type'], OutputRenderer>;
 
-  constructor(private readonly sanitizer: HtmlSanitizerService) {}
+  constructor(
+    private readonly sanitizer: HtmlSanitizerService,
+    @Inject(OUTPUT_RENDERERS)
+    renderers: OutputRenderer[]
+  ) {
+    this.rendererMap = new Map(renderers.map((r) => [r.targetType, r]));
+    this.logger.log(`Registered renderers: [${[...this.rendererMap.keys()].join(', ')}]`);
+  }
 
   async render(result: HandlerResult): Promise<HandlerResult> {
     const target = result.renderAs as RenderTarget;
-    this.logger.warn(
-      `Rich renderer for "${target.type}" is not yet implemented. Falling back to default output.`
-    );
+    const renderer = this.rendererMap.get(target.type);
 
-    // Phase 1 폴백: renderAs를 제거하고 기본 파이프라인으로 처리
-    const { renderAs: _, ...fallback } = result;
-    return fallback;
+    if (!renderer) {
+      this.logger.warn(`No renderer for "${target.type}". Falling back to default output.`);
+      const { renderAs: _, ...fallback } = result;
+      return fallback;
+    }
+
+    this.logger.log(`Rendering with "${target.type}" renderer`);
+    return renderer.render(result);
   }
 
   sanitizeHtmlInResult(result: HandlerResult): HandlerResult {

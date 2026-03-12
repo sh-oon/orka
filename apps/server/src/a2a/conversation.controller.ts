@@ -21,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
+import { randomUUID } from 'crypto';
 import type { Response } from 'express';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentsService } from '../agents/agents.service';
@@ -64,7 +65,7 @@ export class ConversationController {
   @ApiResponse({ status: 404, description: 'Agent or task not found' })
   async sendMessage(
     @Param('agentId') agentId: string,
-    @Body() body: { message: string; taskId?: string },
+    @Body() body: { message: string; taskId?: string; sessionId?: string },
     @UploadedFile() file: Express.Multer.File | undefined,
     @Req() req: AuthenticatedRequest,
     @Res() res: Response
@@ -72,15 +73,21 @@ export class ConversationController {
     await this.agentsService.findOne(agentId);
 
     const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
-    const taskId = await this.resolveOrCreateTask(agentId, req.user.id, body.taskId, messageParts);
+    const result = await this.resolveOrCreateTask(
+      agentId,
+      req.user.id,
+      body.taskId,
+      body.sessionId,
+      messageParts
+    );
 
     // Record usage
     await this.usageService.recordUsage(req.user.id);
 
-    // Set up SSE and send taskId as first event
+    // Set up SSE and send taskId + sessionId as first event
     setupSseStream({
       res,
-      channel: `orka:${agentId}:${taskId}`,
+      channel: `orka:${agentId}:${result.taskId}`,
       redis: this.redis,
       logger: this.logger,
       onMessage: (parsed: unknown) => {
@@ -95,11 +102,13 @@ export class ConversationController {
       },
     });
 
-    // Send taskId as first event after SSE setup
-    res.write(`event: task:init\ndata: ${JSON.stringify({ id: taskId })}\n\n`);
+    // Send taskId + sessionId as first event after SSE setup
+    res.write(
+      `event: task:init\ndata: ${JSON.stringify({ id: result.taskId, sessionId: result.sessionId })}\n\n`
+    );
 
     // Execute handler — all events will be captured since we subscribed first
-    this.agentExecutor.executeAsync(agentId, taskId, userMessage, messageParts);
+    this.agentExecutor.executeAsync(agentId, result.taskId, userMessage, messageParts);
   }
 
   /**
@@ -138,26 +147,33 @@ export class ConversationController {
   }
 
   /**
-   * Resume an existing task or create a new one, returning the resolved task ID.
+   * Resume an existing task or create a new one, returning the resolved task ID and sessionId.
    * When the existing task is in a terminal state, a new task is created with the same sessionId.
    */
   private async resolveOrCreateTask(
     agentId: string,
     userId: string,
     existingTaskId: string | undefined,
+    clientSessionId: string | undefined,
     messageParts: Prisma.InputJsonValue
-  ): Promise<string> {
+  ): Promise<{ taskId: string; sessionId: string }> {
     if (existingTaskId) {
       const task = await this.tasksService.findOne(existingTaskId);
+      const sessionId = task.sessionId ?? clientSessionId ?? randomUUID();
       const isTerminal = TERMINAL_STATES.includes(task.state);
 
       if (isTerminal) {
         const created = await this.tasksService.create(agentId, {
           userId,
-          sessionId: task.sessionId ?? undefined,
+          sessionId,
           message: { role: 'user', parts: messageParts },
         });
-        return created.id;
+        return { taskId: created.id, sessionId };
+      }
+
+      // Backfill sessionId if the existing task doesn't have one
+      if (!task.sessionId && sessionId) {
+        await this.tasksService.updateSessionId(task.id, sessionId);
       }
 
       await this.tasksService.addMessage(task.id, 'user', messageParts);
@@ -166,13 +182,15 @@ export class ConversationController {
         await this.tasksService.transition(task.id, TaskState.WORKING);
       }
 
-      return task.id;
+      return { taskId: task.id, sessionId };
     }
 
+    const sessionId = clientSessionId ?? randomUUID();
     const created = await this.tasksService.create(agentId, {
       userId,
+      sessionId,
       message: { role: 'user', parts: messageParts },
     });
-    return created.id;
+    return { taskId: created.id, sessionId };
   }
 }

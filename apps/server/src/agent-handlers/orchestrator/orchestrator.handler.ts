@@ -114,7 +114,7 @@ export class OrchestratorHandler implements AgentHandler {
       let pipeline: PipelineDefinition | null = null;
 
       try {
-        pipeline = await this.pipelinePlanner.plan(userMessage, handlerId);
+        pipeline = await this.pipelinePlanner.plan(userMessage, handlerId, decision.outputFormat);
       } catch (err) {
         this.logger.warn(`Dynamic planning failed: ${err}`);
       }
@@ -130,7 +130,11 @@ export class OrchestratorHandler implements AgentHandler {
       }
 
       const state: SharedState = {
-        context: { topic: userMessage, userMessage },
+        context: {
+          topic: userMessage,
+          userMessage,
+          outputFormat: decision.outputFormat ?? null,
+        },
         history: [],
         nextStep: null,
         isFinished: false,

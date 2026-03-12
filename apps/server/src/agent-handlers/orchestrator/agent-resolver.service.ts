@@ -30,6 +30,7 @@ export class AgentResolverService {
         agentName: '',
         reason: '사용 가능한 에이전트가 없습니다.',
         confidence: 0,
+        outputFormat: null,
       };
     }
 

@@ -1,28 +1,24 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Button,
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   EmptyState,
-  Flex,
   Icon,
   motionPreset,
-  presencePreset,
   Spinner,
   staggeredFadeUp,
+  TabContent,
+  TabList,
+  Tabs,
+  TabTrigger,
   Text,
   TextField,
-  toast,
 } from '@orka/ui';
 import { debounce } from '@orka/utils';
 import { createFileRoute } from '@tanstack/react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { TaskListItem } from '@/features/activity/task-list-item';
-import { getTaskPreview } from '@/features/activity/utils';
-import { useDeleteTasks, useMyTasks } from '@/queries/use-tasks';
+import { ArtifactListItem } from '@/features/activity/artifact-list-item';
+import { SessionListItem } from '@/features/activity/session-list-item';
+import { UsageSummaryCard } from '@/features/activity/usage-summary-card';
+import { useSessions, useUserArtifacts } from '@/queries/use-tasks';
 import { ErrorBoundary } from '@/shared/error-boundary';
 import { PageLayout } from '@/shared/ui/page-layout';
 import { PageLoading } from '@/shared/ui/page-loading';
@@ -31,16 +27,15 @@ export const Route = createFileRoute('/_main/activity/')({
   component: ActivityPage,
 });
 
-function ActivityContent() {
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useMyTasks();
-  const deleteMutation = useDeleteTasks();
+// ── Sessions Tab ──
+
+function SessionsContent() {
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useSessions();
   const observerRef = useRef<HTMLDivElement>(null);
-  const tasks = useMemo(() => data.pages.flatMap((page) => page.data), [data]);
+  const sessions = useMemo(() => data.pages.flatMap((page) => page.data), [data]);
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [deleteTargetIds, setDeleteTargetIds] = useState<string[] | null>(null);
 
   const applyDebounce = useMemo(
     () => debounce((value: string) => setDebouncedQuery(value), 300),
@@ -55,21 +50,11 @@ function ActivityContent() {
     [applyDebounce]
   );
 
-  const filteredTasks = useMemo(() => {
+  const filteredSessions = useMemo(() => {
     const q = debouncedQuery.trim().toLowerCase();
-    if (!q) return tasks;
-    return tasks.filter((task) => getTaskPreview(task).toLowerCase().includes(q));
-  }, [tasks, debouncedQuery]);
-
-  const hasSelection = selectedIds.size > 0;
-
-  useEffect(() => {
-    setSelectedIds((prev) => {
-      const visibleIds = new Set(filteredTasks.map((t) => t.id));
-      const next = new Set([...prev].filter((id) => visibleIds.has(id)));
-      return next.size === prev.size ? prev : next;
-    });
-  }, [filteredTasks]);
+    if (!q) return sessions;
+    return sessions.filter((s) => s.preview.toLowerCase().includes(q));
+  }, [sessions, debouncedQuery]);
 
   const handleObserver = useCallback(
     (entries: IntersectionObserverEntry[]) => {
@@ -89,53 +74,20 @@ function ActivityContent() {
     return () => observer.disconnect();
   }, [handleObserver]);
 
-  const toggleSelect = useCallback((id: string, checked: boolean) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (checked) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-      return next;
-    });
-  }, []);
-
-  const handleConfirmDelete = useCallback(() => {
-    if (!deleteTargetIds) return;
-    const ids = deleteTargetIds;
-    deleteMutation.mutate(ids, {
-      onSuccess: () => {
-        setSelectedIds((prev) => {
-          const next = new Set(prev);
-          for (const id of ids) next.delete(id);
-          return next;
-        });
-        setDeleteTargetIds(null);
-        toast.success(`${ids.length}개 활동이 삭제되었습니다.`);
-      },
-      onError: () => {
-        toast.error('삭제에 실패했습니다. 다시 시도해주세요.');
-      },
-    });
-  }, [deleteTargetIds, deleteMutation]);
-
-  const deleteCount = deleteTargetIds?.length ?? 0;
-
-  if (tasks.length === 0) {
+  if (sessions.length === 0) {
     return (
       <motion.div {...motionPreset.fadeUp}>
         <EmptyState
           icon={
             <div className="rounded-2xl bg-muted p-4">
               <Icon
-                name="Clock"
+                name="MessageSquare"
                 size={32}
                 className="text-muted-foreground"
               />
             </div>
           }
-          title="아직 활동 내역이 없습니다"
+          title="아직 대화 내역이 없습니다"
           description="에이전트에게 작업을 요청해보세요"
           className="py-20"
         />
@@ -145,19 +97,13 @@ function ActivityContent() {
 
   return (
     <>
-      <Flex
-        as={motion.div}
-        direction="column"
-        justify="between"
-        align="end"
-        gap={3}
-        className="mb-3 w-full"
-        data-test-id="activity-toolbar"
+      <motion.div
         {...motionPreset.fadeDown}
+        className="mb-3"
       >
         <TextField
           variant="filled"
-          placeholder="검색"
+          placeholder="대화 검색"
           size="sm"
           value={searchInput}
           onChange={handleSearchChange}
@@ -169,34 +115,17 @@ function ActivityContent() {
           }
           clearable
           stretch
-          data-test-id="activity-search"
+          data-test-id="session-search"
         />
-        <AnimatePresence>
-          {hasSelection && (
-            <motion.div {...presencePreset.pop}>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setDeleteTargetIds([...selectedIds])}
-                disabled={deleteMutation.isPending}
-                data-test-id="activity-delete-btn"
-              >
-                <Icon
-                  name="Trash2"
-                  size={14}
-                />
-                {selectedIds.size}개 삭제
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Flex>
+      </motion.div>
 
       <AnimatePresence mode="wait">
-        {filteredTasks.length === 0 ? (
+        {filteredSessions.length === 0 ? (
           <motion.div
             key="empty"
-            {...presencePreset.fade}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
           >
             <Text
               as="p"
@@ -209,24 +138,18 @@ function ActivityContent() {
         ) : (
           <motion.div
             key="list"
-            className="divide-y divide-border"
-            data-test-id="activity-list"
+            className="space-y-1"
+            data-test-id="session-list"
           >
             <AnimatePresence>
-              {filteredTasks.map((task, index) => (
+              {filteredSessions.map((session, index) => (
                 <motion.div
-                  key={task.id}
+                  key={session.sessionId}
                   {...staggeredFadeUp(index)}
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
                   layout
                 >
-                  <TaskListItem
-                    task={task}
-                    selectable
-                    selected={selectedIds.has(task.id)}
-                    onSelectChange={(checked) => toggleSelect(task.id, checked)}
-                    onDelete={() => setDeleteTargetIds([task.id])}
-                  />
+                  <SessionListItem session={session} />
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -242,45 +165,87 @@ function ActivityContent() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <Dialog
-        isOpen={deleteTargetIds !== null}
-        onClose={() => setDeleteTargetIds(null)}
-        size="sm"
-      >
-        <DialogHeader>
-          <DialogTitle>
-            {deleteCount === 1 ? '활동 삭제' : `${deleteCount}개 활동 삭제`}
-          </DialogTitle>
-          <DialogDescription>
-            {deleteCount === 1
-              ? '이 활동과 관련된 메시지, 결과물이 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.'
-              : '선택한 활동과 관련된 메시지, 결과물이 모두 삭제됩니다. 이 작업은 되돌릴 수 없습니다.'}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setDeleteTargetIds(null)}
-            data-test-id="activity-delete-cancel"
-          >
-            취소
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleConfirmDelete}
-            disabled={deleteMutation.isPending}
-            data-test-id="activity-delete-confirm"
-          >
-            {deleteMutation.isPending ? <Spinner size="sm" /> : '삭제'}
-          </Button>
-        </DialogFooter>
-      </Dialog>
     </>
   );
 }
+
+// ── Artifacts Tab ──
+
+function ArtifactsContent() {
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useUserArtifacts();
+  const observerRef = useRef<HTMLDivElement>(null);
+  const artifacts = useMemo(() => data.pages.flatMap((page) => page.data), [data]);
+
+  const handleObserver = useCallback(
+    (entries: IntersectionObserverEntry[]) => {
+      const [entry] = entries;
+      if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
+        fetchNextPage();
+      }
+    },
+    [hasNextPage, isFetchingNextPage, fetchNextPage]
+  );
+
+  useEffect(() => {
+    const el = observerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(handleObserver, { threshold: 0.1 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [handleObserver]);
+
+  if (artifacts.length === 0) {
+    return (
+      <motion.div {...motionPreset.fadeUp}>
+        <EmptyState
+          icon={
+            <div className="rounded-2xl bg-muted p-4">
+              <Icon
+                name="FileText"
+                size={32}
+                className="text-muted-foreground"
+              />
+            </div>
+          }
+          title="아직 생성된 파일이 없습니다"
+          description="보고서, 프레젠테이션, 스프레드시트 등을 만들어보세요"
+          className="py-20"
+        />
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      className="space-y-1"
+      data-test-id="artifact-list"
+    >
+      <AnimatePresence>
+        {artifacts.map((artifact, index) => (
+          <motion.div
+            key={artifact.id}
+            {...staggeredFadeUp(index)}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
+            layout
+          >
+            <ArtifactListItem artifact={artifact} />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      {isFetchingNextPage && (
+        <div className="flex justify-center py-4">
+          <Spinner size="sm" />
+        </div>
+      )}
+      <div
+        ref={observerRef}
+        aria-hidden="true"
+      />
+    </motion.div>
+  );
+}
+
+// ── Activity Page ──
 
 function ActivityPage() {
   return (
@@ -294,11 +259,30 @@ function ActivityPage() {
         활동
       </Text>
 
-      <ErrorBoundary>
-        <Suspense fallback={<PageLoading />}>
-          <ActivityContent />
-        </Suspense>
-      </ErrorBoundary>
+      <UsageSummaryCard />
+
+      <Tabs defaultValue="sessions">
+        <TabList className="mb-4">
+          <TabTrigger value="sessions">대화</TabTrigger>
+          <TabTrigger value="artifacts">파일</TabTrigger>
+        </TabList>
+
+        <TabContent value="sessions">
+          <ErrorBoundary>
+            <Suspense fallback={<PageLoading />}>
+              <SessionsContent />
+            </Suspense>
+          </ErrorBoundary>
+        </TabContent>
+
+        <TabContent value="artifacts">
+          <ErrorBoundary>
+            <Suspense fallback={<PageLoading />}>
+              <ArtifactsContent />
+            </Suspense>
+          </ErrorBoundary>
+        </TabContent>
+      </Tabs>
     </PageLayout>
   );
 }

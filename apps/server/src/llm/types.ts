@@ -14,8 +14,11 @@ export interface LlmChatOptions {
   provider?: LlmProviderName;
 }
 
+export type LlmFinishReason = 'stop' | 'length' | 'content_filter' | 'tool_calls' | 'unknown';
+
 export interface LlmResult {
   content: string;
+  finishReason: LlmFinishReason;
   usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
 }
 

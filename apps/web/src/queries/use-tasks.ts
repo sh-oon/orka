@@ -1,4 +1,4 @@
-import type { Task } from '@orka/types';
+import type { Artifact, Task } from '@orka/types';
 import {
   useMutation,
   useQueryClient,
@@ -12,8 +12,43 @@ interface TaskListResponse {
   nextCursor: string | null;
 }
 
+export interface SessionSummary {
+  sessionId: string;
+  taskId: string;
+  preview: string;
+  status: string;
+  timestamp: string;
+  createdAt: string;
+  taskCount: number;
+  artifactCount: number;
+  usageCount: number;
+}
+
+interface SessionListResponse {
+  data: SessionSummary[];
+  nextCursor: string | null;
+}
+
+export interface ArtifactSummary {
+  id: string;
+  name: string | null;
+  description: string | null;
+  parts: Artifact['parts'];
+  index: number;
+  taskId: string;
+  sessionId: string | null;
+  createdAt: string;
+}
+
+interface ArtifactListResponse {
+  data: ArtifactSummary[];
+  nextCursor: string | null;
+}
+
 export const taskKeys = {
   all: ['tasks'] as const,
+  sessions: ['tasks', 'sessions'] as const,
+  artifacts: ['tasks', 'artifacts'] as const,
   byAgent: (agentId: string) => ['tasks', 'agent', agentId] as const,
   detail: (id: string) => ['tasks', id] as const,
 };
@@ -52,6 +87,32 @@ export function useTask(id: string) {
   });
 }
 
+export function useSessions() {
+  return useSuspenseInfiniteQuery({
+    queryKey: taskKeys.sessions,
+    queryFn: async ({ pageParam }) => {
+      const searchParams: Record<string, string> = {};
+      if (pageParam) searchParams.cursor = pageParam;
+      return apiClient.get('tasks/sessions', { searchParams }).json<SessionListResponse>();
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+  });
+}
+
+export function useUserArtifacts() {
+  return useSuspenseInfiniteQuery({
+    queryKey: taskKeys.artifacts,
+    queryFn: async ({ pageParam }) => {
+      const searchParams: Record<string, string> = {};
+      if (pageParam) searchParams.cursor = pageParam;
+      return apiClient.get('tasks/artifacts', { searchParams }).json<ArtifactListResponse>();
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+  });
+}
+
 export function useDeleteTasks() {
   const queryClient = useQueryClient();
 
@@ -61,6 +122,8 @@ export function useDeleteTasks() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
+      queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+      queryClient.invalidateQueries({ queryKey: taskKeys.artifacts });
     },
   });
 }

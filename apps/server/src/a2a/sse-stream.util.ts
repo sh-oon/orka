@@ -46,11 +46,13 @@ export function setupSseStream(options: SseStreamOptions): void {
     logger,
   } = options;
 
-  // 1. SSE headers
+  // 1. SSE headers — status 200 overrides NestJS @Post() default 201
+  res.status(200);
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders();
 
   let isClosed = false;
 

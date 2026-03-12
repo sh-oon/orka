@@ -1,8 +1,10 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import type { Artifact } from '@orka/types';
 import { Flex, Text } from '@orka/ui';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { ArtifactRenderer } from '@/features/artifact-editor/artifact-renderer';
 import type { ChatMessage } from '@/types/chat';
 import { ChatInput } from './chat-input';
 import { ChatMessageBubble } from './chat-message-bubble';
@@ -181,6 +183,7 @@ interface ChatViewProps {
   isSending: boolean;
   disabled: boolean;
   onSend: (text: string) => void;
+  onStop?: () => void;
   backTo?: string;
   headerExtra?: ReactNode;
 }
@@ -190,141 +193,199 @@ export function ChatView({
   isSending,
   disabled,
   onSend,
+  onStop,
   backTo = '/',
   headerExtra,
 }: ChatViewProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [activeArtifact, setActiveArtifact] = useState<Artifact | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: messages.length triggers scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
 
+  const handleArtifactClick = (artifact: Artifact) => {
+    setActiveArtifact(artifact);
+  };
+
   return (
-    <Flex
-      direction="column"
-      className="h-full bg-background"
-    >
-      {/* Header */}
+    <Flex className="h-full bg-background">
+      {/* Chat Panel */}
       <Flex
-        as="header"
-        align="center"
-        gap={3}
-        className="shrink-0 border-b border-border bg-background px-4 py-3 lg:px-6"
+        direction="column"
+        className={activeArtifact ? 'w-[420px] shrink-0' : 'flex-1'}
       >
-        <Link
-          to={backTo}
-          className="rounded-xl p-2 text-muted-foreground hover:bg-muted lg:hidden"
-          data-test-id="chat-back"
-        >
-          <ArrowLeft size={20} />
-        </Link>
+        {/* Header */}
         <Flex
+          as="header"
           align="center"
-          gap={2}
-          className="flex-1"
+          gap={3}
+          className="shrink-0 border-b border-border bg-background px-4 py-3 lg:px-6"
         >
+          <Link
+            to={backTo}
+            className="rounded-xl p-2 text-muted-foreground hover:bg-muted lg:hidden"
+            data-test-id="chat-back"
+          >
+            <ArrowLeft size={20} />
+          </Link>
           <Flex
             align="center"
-            justify="center"
-            className="h-8 w-8 rounded-xl bg-muted"
+            gap={2}
+            className="flex-1"
           >
-            <Sparkles
-              size={16}
-              className="text-primary"
-            />
+            <Flex
+              align="center"
+              justify="center"
+              className="h-8 w-8 rounded-xl bg-muted"
+            >
+              <Sparkles
+                size={16}
+                className="text-primary"
+              />
+            </Flex>
+            <div>
+              <Text
+                as="h1"
+                typography="body-sm-bold"
+              >
+                A2A 비서
+              </Text>
+              <Text
+                as="p"
+                typography="body-xs-regular"
+                className={isSending ? 'text-amber-500' : 'text-emerald-500'}
+              >
+                {isSending ? '응답 중...' : '온라인'}
+              </Text>
+            </div>
           </Flex>
-          <div>
-            <Text
-              as="h1"
-              typography="body-sm-bold"
-            >
-              A2A 비서
-            </Text>
-            <Text
-              as="p"
-              typography="body-xs-regular"
-              className={isSending ? 'text-amber-500' : 'text-emerald-500'}
-            >
-              {isSending ? '응답 중...' : '온라인'}
-            </Text>
-          </div>
+          {headerExtra}
         </Flex>
-        {headerExtra}
-      </Flex>
 
-      {/* Messages */}
-      <div
-        className="flex-1 overflow-y-auto px-4 py-6 lg:px-0"
-        data-test-id="chat-messages"
-      >
-        <div className="mx-auto w-full max-w-3xl space-y-4 lg:px-6">
-          {(() => {
-            const segs = groupChatMessages(messages);
-            return segs.map((seg, i) => {
-              if (seg.kind === 'thinking') {
+        {/* Messages */}
+        <div
+          className="flex-1 overflow-y-auto px-4 py-6 lg:px-0"
+          data-test-id="chat-messages"
+        >
+          <div
+            className={`mx-auto w-full space-y-4 ${activeArtifact ? 'px-4' : 'max-w-3xl lg:px-6'}`}
+          >
+            {(() => {
+              const segs = groupChatMessages(messages);
+              return segs.map((seg, i) => {
+                if (seg.kind === 'thinking') {
+                  return (
+                    <ThinkingBlock
+                      key={`thinking-${seg.messages[0].id}`}
+                      messages={seg.messages}
+                      isLast={i === segs.length - 1}
+                      isSending={isSending}
+                    />
+                  );
+                }
                 return (
-                  <ThinkingBlock
-                    key={`thinking-${seg.messages[0].id}`}
-                    messages={seg.messages}
-                    isLast={i === segs.length - 1}
-                    isSending={isSending}
+                  <ChatMessageBubble
+                    key={seg.message.id}
+                    message={seg.message}
+                    onArtifactClick={handleArtifactClick}
                   />
                 );
-              }
-              return (
-                <ChatMessageBubble
-                  key={seg.message.id}
-                  message={seg.message}
-                />
-              );
-            });
-          })()}
-          {isSending && !messages[messages.length - 1]?.isStatus && (
-            <Flex
-              align="start"
-              gap={3}
-            >
+              });
+            })()}
+            {isSending && !messages[messages.length - 1]?.isStatus && (
               <Flex
-                align="center"
-                justify="center"
-                className="h-7 w-7 shrink-0 rounded-full bg-muted"
+                align="start"
+                gap={3}
               >
-                <Sparkles
-                  size={14}
-                  className="text-primary"
-                />
+                <Flex
+                  align="center"
+                  justify="center"
+                  className="h-7 w-7 shrink-0 rounded-full bg-muted"
+                >
+                  <Sparkles
+                    size={14}
+                    className="text-primary"
+                  />
+                </Flex>
+                <Flex
+                  align="center"
+                  className="gap-1.5 pt-2"
+                >
+                  <div
+                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                    style={{ animationDelay: '0ms' }}
+                  />
+                  <div
+                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                    style={{ animationDelay: '150ms' }}
+                  />
+                  <div
+                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
+                    style={{ animationDelay: '300ms' }}
+                  />
+                </Flex>
               </Flex>
-              <Flex
-                align="center"
-                className="gap-1.5 pt-2"
-              >
-                <div
-                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
-                  style={{ animationDelay: '0ms' }}
-                />
-                <div
-                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
-                  style={{ animationDelay: '150ms' }}
-                />
-                <div
-                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground"
-                  style={{ animationDelay: '300ms' }}
-                />
-              </Flex>
-            </Flex>
-          )}
-          <div ref={messagesEndRef} />
+            )}
+            <div ref={messagesEndRef} />
+          </div>
         </div>
-      </div>
 
-      {/* Input */}
-      <div className="mx-auto w-full max-w-3xl">
-        <ChatInput
-          onSend={onSend}
-          disabled={disabled}
-        />
-      </div>
+        {/* Input */}
+        <div className={`mx-auto w-full ${activeArtifact ? 'px-4' : 'max-w-3xl'}`}>
+          <ChatInput
+            onSend={onSend}
+            onStop={onStop}
+            disabled={disabled}
+            isSending={isSending}
+          />
+        </div>
+      </Flex>
+
+      {/* Editor Panel (Canvas-style) */}
+      <AnimatePresence>
+        {activeArtifact && (
+          <motion.div
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: '100%', opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="flex min-w-0 flex-1 flex-col border-l border-border bg-background"
+            data-test-id="artifact-editor-panel"
+          >
+            {/* Editor Header */}
+            <Flex
+              as="header"
+              align="center"
+              className="shrink-0 border-b border-border px-4 py-3"
+            >
+              <Text
+                as="h2"
+                typography="body-sm-bold"
+                className="flex-1 truncate"
+              >
+                {activeArtifact.name ?? 'Untitled'}
+              </Text>
+              <button
+                type="button"
+                onClick={() => setActiveArtifact(null)}
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+                data-test-id="artifact-editor-close"
+              >
+                <X size={18} />
+              </button>
+            </Flex>
+
+            {/* Editor Content */}
+            <div className="flex-1 overflow-hidden">
+              <ArtifactRenderer
+                artifact={activeArtifact}
+                onArtifactChange={setActiveArtifact}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Flex>
   );
 }

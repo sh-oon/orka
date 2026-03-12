@@ -14,7 +14,11 @@ export class PipelinePlannerService {
     private registry: PipelineRegistryService
   ) {}
 
-  async plan(userMessage: string, handlerId: string): Promise<PipelineDefinition | null> {
+  async plan(
+    userMessage: string,
+    handlerId: string,
+    outputFormat?: string | null
+  ): Promise<PipelineDefinition | null> {
     const catalog = this.registry.getStepCatalog(handlerId);
 
     if (catalog.length === 0) {
@@ -22,7 +26,7 @@ export class PipelinePlannerService {
       return null;
     }
 
-    const messages = buildPipelinePlannerMessages(catalog, userMessage);
+    const messages = buildPipelinePlannerMessages(catalog, userMessage, outputFormat);
     const config = this.llm.resolveStepConfig('orchestrator');
 
     this.logger.log(`Planning pipeline for "${handlerId}" with ${catalog.length} available steps`);

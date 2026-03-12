@@ -17,7 +17,7 @@ export const Route = createFileRoute('/_main/chat/')({
 
 function ChatContent() {
   const { q: initialQuery } = Route.useSearch();
-  const { messages, isSending, agentId, handleSend } = useChat();
+  const { messages, isSending, agentId, handleSend, handleStop } = useChat();
   const autoSentRef = useRef(false);
 
   // Auto-send from ?q= search param
@@ -33,8 +33,9 @@ function ChatContent() {
     <ChatView
       messages={messages}
       isSending={isSending}
-      disabled={isSending || !agentId}
+      disabled={!agentId}
       onSend={handleSend}
+      onStop={handleStop}
     />
   );
 }

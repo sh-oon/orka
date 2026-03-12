@@ -27,7 +27,6 @@ export function HomeComposer({ className }: HomeComposerProps) {
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: text triggers textarea resize
   useEffect(() => {
     resizeTextarea();
   }, [text, resizeTextarea]);

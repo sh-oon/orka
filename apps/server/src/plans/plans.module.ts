@@ -2,15 +2,25 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { DatabaseModule } from '../database/database.module';
 import { RedisModule } from '../redis/redis.module';
-import { UsageLimitGuard } from './guards/usage-limit.guard';
-import { PlansController } from './plans.controller';
-import { PlansService } from './plans.service';
-import { UsageService } from './usage.service';
+import { PlansService } from './application/plans.service';
+import { UsageService } from './application/usage.service';
+import { PLAN_REPOSITORY } from './domain/ports/plan.repository.port';
+import { USAGE_REPOSITORY } from './domain/ports/usage.repository.port';
+import { PrismaPlanRepository } from './infrastructure/prisma-plan.repository';
+import { PrismaUsageRepository } from './infrastructure/prisma-usage.repository';
+import { UsageLimitGuard } from './presentation/guards/usage-limit.guard';
+import { PlansController } from './presentation/plans.controller';
 
 @Module({
   imports: [DatabaseModule, RedisModule, AuthModule],
   controllers: [PlansController],
-  providers: [PlansService, UsageService, UsageLimitGuard],
+  providers: [
+    PlansService,
+    UsageService,
+    UsageLimitGuard,
+    { provide: PLAN_REPOSITORY, useClass: PrismaPlanRepository },
+    { provide: USAGE_REPOSITORY, useClass: PrismaUsageRepository },
+  ],
   exports: [PlansService, UsageService, UsageLimitGuard],
 })
 export class PlansModule {}

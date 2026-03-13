@@ -11,7 +11,7 @@ import {
 } from '@orka/types';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentQueryService } from '../agents/application/agent-query.service';
-import { SessionsService } from '../sessions/sessions.service';
+import { SessionsService } from '../sessions/application/sessions.service';
 import { TaskCommandService } from '../tasks/application/task-command.service';
 import { TaskQueryService } from '../tasks/application/task-query.service';
 import type { TaskEntity } from '../tasks/domain/task.entity';

@@ -8,6 +8,8 @@
 - **완료:** Agents 모듈 — 클린 아키텍처 (domain/application/infrastructure/presentation), Repository Port 패턴 적용
 - **완료:** Tasks 모듈 — 클린 아키텍처, CQRS (TaskQueryService/TaskCommandService), Repository Port 패턴 적용
 - **완료:** Auth 모듈 — 클린 아키텍처, AuthRepositoryPort, JwtStrategy→infrastructure, Guards/Decorators→presentation
+- **완료:** Plans 모듈 — 클린 아키텍처, PlanRepositoryPort + UsageRepositoryPort, Guards→presentation
+- **완료:** Sessions 모듈 — 클린 아키텍처, SessionRepositoryPort, 순수 함수(serializer)→domain
 
 ## 플랫폼 개요
 

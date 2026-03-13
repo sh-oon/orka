@@ -1,7 +1,7 @@
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../../auth/domain/auth.types';
-import { UsageService } from '../usage.service';
+import type { AuthenticatedRequest } from '../../../auth/domain/auth.types';
+import { UsageService } from '../../application/usage.service';
 
 @Injectable()
 export class UsageLimitGuard implements CanActivate {

@@ -12,13 +12,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { AuthenticatedRequest } from '../auth/domain/auth.types';
-import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../../auth/domain/auth.types';
+import { JwtAuthGuard } from '../../auth/presentation/guards/jwt-auth.guard';
+import { PlansService } from '../application/plans.service';
+import { UsageService } from '../application/usage.service';
 import { ChangeUserPlanDto } from './dto/change-user-plan.dto';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
-import { PlansService } from './plans.service';
-import { UsageService } from './usage.service';
 
 @ApiTags('Plans')
 @ApiBearerAuth('jwt')

@@ -17,6 +17,20 @@ auth/
 - 외부 모듈은 `auth/presentation/guards/jwt-auth.guard`, `auth/domain/auth.types` 사용
 - Barrel export: AuthService, AuthModule, JwtAuthGuard, Public, type들
 
+### Plans 모듈 (Phase 1 적용 완료)
+
+```
+plans/
+├── domain/          # 순수 TS — PlanRepositoryPort, UsageRepositoryPort
+├── application/     # PlansService (CRUD), UsageService (사용량 추적 + Redis 캐싱)
+├── infrastructure/  # PrismaPlanRepository, PrismaUsageRepository
+└── presentation/    # PlansController, UsageLimitGuard, DTOs
+```
+
+- Repository Port: `PLAN_REPOSITORY`, `USAGE_REPOSITORY` (Symbol)
+- UsageService는 RedisService 직접 주입 (캐싱 전략은 application 레벨)
+- 외부 모듈은 `plans/presentation/guards/usage-limit.guard`, `plans/application/usage.service` 사용
+
 ## 엔티티
 
 ### User

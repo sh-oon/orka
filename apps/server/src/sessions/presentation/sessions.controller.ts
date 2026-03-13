@@ -19,11 +19,11 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { AuthenticatedRequest } from '../auth/domain/auth.types';
-import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from '../../auth/domain/auth.types';
+import { JwtAuthGuard } from '../../auth/presentation/guards/jwt-auth.guard';
+import { SessionsService } from '../application/sessions.service';
 import { DeleteSessionsDto } from './dto/delete-sessions.dto';
 import { UpdateSessionDto } from './dto/update-session.dto';
-import { SessionsService } from './sessions.service';
 
 @ApiTags('Sessions')
 @ApiBearerAuth('jwt')

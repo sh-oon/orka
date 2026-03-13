@@ -1,29 +1,24 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
-import { RedisService } from '../redis/redis.service';
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { RedisService } from '../../redis/redis.service';
+import type { UsageRepositoryPort } from '../domain/ports/usage.repository.port';
+import { USAGE_REPOSITORY } from '../domain/ports/usage.repository.port';
 
 @Injectable()
 export class UsageService {
   constructor(
-    private db: DatabaseService,
-    private redis: RedisService
+    @Inject(USAGE_REPOSITORY)
+    private readonly usageRepository: UsageRepositoryPort,
+    private readonly redis: RedisService
   ) {}
 
   async recordUsage(userId: string): Promise<void> {
     const today = this.todayDate();
-    await this.db.usageRecord.upsert({
-      where: { userId_date: { userId, date: today } },
-      create: { userId, date: today, count: 1 },
-      update: { count: { increment: 1 } },
-    });
+    await this.usageRepository.upsertUsage(userId, today);
     await this.invalidateCache(userId);
   }
 
   async checkLimit(userId: string): Promise<void> {
-    const user = await this.db.user.findUnique({
-      where: { id: userId },
-      include: { plan: true },
-    });
+    const user = await this.usageRepository.findUserWithPlan(userId);
     if (!user?.plan) return;
 
     const { dailyCount, monthlyCount } = await this.getUsage(userId);
@@ -38,14 +33,7 @@ export class UsageService {
   }
 
   async checkAgentAccess(userId: string, agentId: string): Promise<void> {
-    const user = await this.db.user.findUnique({
-      where: { id: userId },
-      include: {
-        plan: {
-          include: { agents: { select: { agentId: true } } },
-        },
-      },
-    });
+    const user = await this.usageRepository.findUserWithPlanAgents(userId);
     if (!user?.plan) return;
 
     const allowedAgents = user.plan.agents;
@@ -68,31 +56,20 @@ export class UsageService {
     const today = this.todayDate();
     const monthStart = this.monthStartDate();
 
-    const [dailyRecord, monthlyAgg] = await Promise.all([
-      this.db.usageRecord.findUnique({
-        where: { userId_date: { userId, date: today } },
-      }),
-      this.db.usageRecord.aggregate({
-        where: { userId, date: { gte: monthStart } },
-        _sum: { count: true },
-      }),
+    const [dailyCount, monthlyCount] = await Promise.all([
+      this.usageRepository.findDailyUsage(userId, today),
+      this.usageRepository.aggregateMonthlyUsage(userId, monthStart),
     ]);
 
-    const result = {
-      dailyCount: dailyRecord?.count ?? 0,
-      monthlyCount: monthlyAgg._sum.count ?? 0,
-    };
-
+    const result = { dailyCount, monthlyCount };
     await this.redis.getClient().set(cacheKey, JSON.stringify(result), 'EX', 60);
     return result;
   }
 
   async getMyUsage(userId: string) {
-    const user = await this.db.user.findUnique({
-      where: { id: userId },
-      include: { plan: true },
-    });
+    const user = await this.usageRepository.findUserWithPlanFull(userId);
     const { dailyCount, monthlyCount } = await this.getUsage(userId);
+
     return {
       plan: user?.plan ?? null,
       dailyCount,
@@ -108,27 +85,7 @@ export class UsageService {
   async getUsageOverview() {
     const today = this.todayDate();
     const monthStart = this.monthStartDate();
-
-    const [todayAgg, monthAgg, activeUsers] = await Promise.all([
-      this.db.usageRecord.aggregate({
-        where: { date: today },
-        _sum: { count: true },
-      }),
-      this.db.usageRecord.aggregate({
-        where: { date: { gte: monthStart } },
-        _sum: { count: true },
-      }),
-      this.db.usageRecord.groupBy({
-        by: ['userId'],
-        where: { date: { gte: monthStart } },
-      }),
-    ]);
-
-    return {
-      todayRequests: todayAgg._sum.count ?? 0,
-      monthlyRequests: monthAgg._sum.count ?? 0,
-      activeUsers: activeUsers.length,
-    };
+    return this.usageRepository.getUsageOverview(today, monthStart);
   }
 
   private todayDate(): Date {

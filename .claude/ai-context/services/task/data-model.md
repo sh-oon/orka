@@ -18,6 +18,20 @@ tasks/
 - 혼합 소비자(A2A, Conversation): `TaskQueryService` + `TaskCommandService` 모두 주입
 - 도메인: `VALID_TRANSITIONS`, `TERMINAL_STATES` → `domain/task-state.ts`
 
+### Sessions 모듈 (Phase 1 적용 완료)
+
+```
+sessions/
+├── domain/          # 순수 TS — SessionRepositoryPort, session.serializer (extractTextFromParts, serializeState)
+├── application/     # SessionsService (create, findOne, findByUser, findOrCreate, updateTitle, delete 등)
+├── infrastructure/  # PrismaSessionRepository
+└── presentation/    # SessionsController, DTOs (UpdateSessionDto, DeleteSessionsDto)
+```
+
+- Repository Port: `SESSION_REPOSITORY` (Symbol)
+- 외부 모듈: A2AService, ConversationController → `sessions/application/sessions.service` 사용
+- findByUser 응답 직렬화는 도메인 순수 함수 활용
+
 ## 엔티티
 
 ### Task

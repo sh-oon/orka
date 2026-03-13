@@ -10,7 +10,8 @@ import {
   type TaskSendParams,
 } from '@orka/types';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
-import { AgentsService } from '../agents/agents.service';
+import { AgentQueryService } from '../agents/application/agent-query.service';
+import { SessionsService } from '../sessions/sessions.service';
 import { serializeTaskDetail } from '../tasks/task-serializer';
 import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
 
@@ -20,7 +21,8 @@ export class A2AService {
 
   constructor(
     private tasksService: TasksService,
-    private agentsService: AgentsService,
+    private sessionsService: SessionsService,
+    private agentQueryService: AgentQueryService,
     private agentExecutor: AgentExecutorService
   ) {}
 
@@ -64,7 +66,7 @@ export class A2AService {
     }
 
     // Validate agent exists (findOne throws NotFoundException if absent)
-    const agent = await this.agentsService.findOne(agentId);
+    const agent = await this.agentQueryService.findOneEntity(agentId);
     this.logger.debug(`Handling message/send for agent "${agent.name}" (${agentId})`);
 
     const userText = this.extractText(params.message.parts);
@@ -75,11 +77,12 @@ export class A2AService {
       const existing = await this.tasksService.findOne(params.id);
 
       if (TERMINAL_STATES.includes(existing.state)) {
-        // Terminal state → create a new task with the same sessionId
+        // Terminal state → create a new task within the same session
+        const sessionId = existing.sessionId;
         task = await this.tasksService.findOne(
           (
             await this.tasksService.create(agentId, {
-              sessionId: existing.sessionId ?? undefined,
+              sessionId,
               message: {
                 role: params.message.role,
                 parts: messageParts,
@@ -105,10 +108,18 @@ export class A2AService {
         task = await this.tasksService.findOne(existing.id);
       }
     } else {
+      // Create a new session (or find existing one if sessionId provided)
+      const session = params.sessionId
+        ? await this.sessionsService.findOrCreate(params.sessionId, {
+            userId: '',
+            agentId,
+          })
+        : await this.sessionsService.create({ userId: '', agentId });
+
       task = await this.tasksService.findOne(
         (
           await this.tasksService.create(agentId, {
-            sessionId: params.sessionId,
+            sessionId: session.id,
             message: params.message
               ? {
                   role: params.message.role,

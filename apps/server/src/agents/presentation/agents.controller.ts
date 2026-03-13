@@ -7,17 +7,21 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../auth/decorators/public.decorator';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { OptionalAuthRequest } from '../auth/types';
-import { AgentsService } from './agents.service';
+import { Public } from '../../auth/decorators/public.decorator';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import type { OptionalAuthRequest } from '../../auth/types';
+import { AgentCommandService } from '../application/agent-command.service';
+import { AgentQueryService } from '../application/agent-query.service';
 
 @ApiTags('Agents')
 @ApiBearerAuth('jwt')
 @Controller('agents')
 @UseGuards(JwtAuthGuard)
 export class AgentsController {
-  constructor(private agentsService: AgentsService) {}
+  constructor(
+    private agentQueryService: AgentQueryService,
+    private agentCommandService: AgentCommandService
+  ) {}
 
   @Get()
   @Public()
@@ -41,7 +45,7 @@ export class AgentsController {
     @Query('search') search?: string
   ) {
     if (all === 'true') {
-      return this.agentsService.findAllPaginated({
+      return this.agentQueryService.findAllPaginated({
         cursor,
         limit: Math.min(Number(limit) || 20, 100),
         search,
@@ -50,9 +54,9 @@ export class AgentsController {
     }
     // Non-authenticated requests only get public agents
     if (!req.user) {
-      return this.agentsService.findAll(true);
+      return this.agentQueryService.findAll(true);
     }
-    return this.agentsService.findAllByUserWithPlan(req.user.id, onlyPublic === 'true');
+    return this.agentQueryService.findAllByUserWithPlan(req.user.id, onlyPublic === 'true');
   }
 
   @Get(':id')
@@ -61,9 +65,8 @@ export class AgentsController {
   @ApiParam({ name: 'id', description: 'Agent ID' })
   @ApiResponse({ status: 200, description: 'Agent details' })
   @ApiResponse({ status: 404, description: 'Agent not found' })
-  async findOne(@Param('id') id: string) {
-    const agent = await this.agentsService.findOne(id);
-    return this.agentsService.serialize(agent);
+  findOne(@Param('id') id: string) {
+    return this.agentQueryService.findOne(id);
   }
 
   @Patch(':id/public')
@@ -72,7 +75,7 @@ export class AgentsController {
   @ApiResponse({ status: 200, description: 'Updated' })
   @ApiResponse({ status: 404, description: 'Agent not found' })
   updatePublic(@Param('id') id: string, @Body('isPublic') isPublic: boolean) {
-    return this.agentsService.updatePublic(id, isPublic);
+    return this.agentCommandService.updatePublic(id, isPublic);
   }
 
   @Patch(':id/system-prompt')
@@ -81,6 +84,6 @@ export class AgentsController {
   @ApiResponse({ status: 200, description: 'Updated' })
   @ApiResponse({ status: 404, description: 'Agent not found' })
   updateSystemPrompt(@Param('id') id: string, @Body('systemPrompt') systemPrompt: string | null) {
-    return this.agentsService.updateSystemPrompt(id, systemPrompt);
+    return this.agentCommandService.updateSystemPrompt(id, systemPrompt);
   }
 }

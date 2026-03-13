@@ -4,12 +4,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../../auth/types';
-import { ApiKeysService } from '../api-keys.service';
+import type { AuthenticatedRequest } from '../../../auth/types';
+import { ApiKeyService } from '../../application/api-key.service';
 
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
-  constructor(private apiKeysService: ApiKeysService) {}
+  constructor(private apiKeyService: ApiKeyService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -20,7 +20,7 @@ export class ApiKeyGuard implements CanActivate {
     }
 
     const apiKey = authHeader.slice(7);
-    const user = await this.apiKeysService.validateKey(apiKey);
+    const user = await this.apiKeyService.validateKey(apiKey);
     request.user = user;
     return true;
   }

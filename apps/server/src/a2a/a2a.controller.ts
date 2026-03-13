@@ -12,7 +12,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { JSONRPCRequest } from '@orka/types';
 import type { Response } from 'express';
-import { ApiKeyGuard } from '../agents/guards/api-key.guard';
+import { ApiKeyGuard } from '../agents/presentation/guards/api-key.guard';
 import { RedisService } from '../redis/redis.service';
 import { A2AService } from './a2a.service';
 import { setupSseStream } from './sse-stream.util';

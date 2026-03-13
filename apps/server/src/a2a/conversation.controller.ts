@@ -21,10 +21,9 @@ import {
 } from '@nestjs/swagger';
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
-import { randomUUID } from 'crypto';
 import type { Response } from 'express';
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
-import { AgentsService } from '../agents/agents.service';
+import { AgentQueryService } from '../agents/application/agent-query.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/types';
 import { FileParserService } from '../file-upload/file-parser.service';
@@ -32,6 +31,7 @@ import { MinioService } from '../file-upload/minio.service';
 import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
 import { UsageService } from '../plans/usage.service';
 import { RedisService } from '../redis/redis.service';
+import { SessionsService } from '../sessions/sessions.service';
 import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
 import { setupSseStream } from './sse-stream.util';
 
@@ -47,7 +47,8 @@ export class ConversationController {
 
   constructor(
     private tasksService: TasksService,
-    private agentsService: AgentsService,
+    private sessionsService: SessionsService,
+    private agentQueryService: AgentQueryService,
     private agentExecutor: AgentExecutorService,
     private redis: RedisService,
     private minioService: MinioService,
@@ -70,7 +71,7 @@ export class ConversationController {
     @Req() req: AuthenticatedRequest,
     @Res() res: Response
   ) {
-    await this.agentsService.findOne(agentId);
+    await this.agentQueryService.findOneEntity(agentId);
 
     const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
     const result = await this.resolveOrCreateTask(
@@ -148,7 +149,7 @@ export class ConversationController {
 
   /**
    * Resume an existing task or create a new one, returning the resolved task ID and sessionId.
-   * When the existing task is in a terminal state, a new task is created with the same sessionId.
+   * When the existing task is in a terminal state, a new task is created within the same session.
    */
   private async resolveOrCreateTask(
     agentId: string,
@@ -159,7 +160,7 @@ export class ConversationController {
   ): Promise<{ taskId: string; sessionId: string }> {
     if (existingTaskId) {
       const task = await this.tasksService.findOne(existingTaskId);
-      const sessionId = task.sessionId ?? clientSessionId ?? randomUUID();
+      const sessionId = task.sessionId;
       const isTerminal = TERMINAL_STATES.includes(task.state);
 
       if (isTerminal) {
@@ -171,11 +172,6 @@ export class ConversationController {
         return { taskId: created.id, sessionId };
       }
 
-      // Backfill sessionId if the existing task doesn't have one
-      if (!task.sessionId && sessionId) {
-        await this.tasksService.updateSessionId(task.id, sessionId);
-      }
-
       await this.tasksService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
@@ -185,12 +181,16 @@ export class ConversationController {
       return { taskId: task.id, sessionId };
     }
 
-    const sessionId = clientSessionId ?? randomUUID();
+    // Create a new session + task
+    const session = clientSessionId
+      ? await this.sessionsService.findOrCreate(clientSessionId, { userId, agentId })
+      : await this.sessionsService.create({ userId, agentId });
+
     const created = await this.tasksService.create(agentId, {
       userId,
-      sessionId,
+      sessionId: session.id,
       message: { role: 'user', parts: messageParts },
     });
-    return { taskId: created.id, sessionId };
+    return { taskId: created.id, sessionId: session.id };
   }
 }

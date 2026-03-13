@@ -1,55 +1,47 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { CryptoService } from '../crypto/crypto.service';
-import { DatabaseService } from '../database/database.service';
-import type { LoginDto } from './dto/login.dto';
-import type { RegisterDto } from './dto/register.dto';
-
-interface OAuthProfile {
-  providerId: string;
-  email: string;
-  name?: string;
-  accessToken?: string;
-  refreshToken?: string;
-}
+import { CryptoService } from '../../crypto/crypto.service';
+import type { AuthResult, OAuthProfile } from '../domain/auth.types';
+import { AUTH_REPOSITORY, type AuthRepositoryPort } from '../domain/ports/auth.repository.port';
+import type { LoginDto } from '../presentation/dto/login.dto';
+import type { RegisterDto } from '../presentation/dto/register.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private db: DatabaseService,
+    @Inject(AUTH_REPOSITORY) private authRepository: AuthRepositoryPort,
     private jwtService: JwtService,
     private crypto: CryptoService
   ) {}
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthResult> {
     const emailHash = this.crypto.hash(dto.email);
-    const existing = await this.db.user.findUnique({ where: { emailHash } });
+    const existing = await this.authRepository.findUserByEmailHash(emailHash);
     if (existing) {
       throw new ConflictException('Email already registered');
     }
 
     this.validatePasswordStrength(dto.password);
 
-    const defaultPlan = await this.getDefaultPlan();
+    const defaultPlanId = await this.getDefaultPlanId();
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     const encryptedEmail = this.crypto.encrypt(dto.email);
     const encryptedName = dto.name ? this.crypto.encrypt(dto.name) : null;
 
-    const user = await this.db.user.create({
-      data: {
-        email: encryptedEmail,
-        emailHash,
-        password: hashedPassword,
-        name: encryptedName,
-        planId: defaultPlan.id,
-      },
+    const user = await this.authRepository.createUser({
+      email: encryptedEmail,
+      emailHash,
+      password: hashedPassword,
+      name: encryptedName,
+      planId: defaultPlanId,
     });
 
     const token = this.generateToken(user.id);
@@ -60,9 +52,9 @@ export class AuthService {
     };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthResult> {
     const emailHash = this.crypto.hash(dto.email);
-    const user = await this.db.user.findUnique({ where: { emailHash } });
+    const user = await this.authRepository.findUserByEmailHash(emailHash);
     if (!user || !user.password) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -82,20 +74,18 @@ export class AuthService {
     };
   }
 
-  async validateOAuthUser(provider: string, profile: OAuthProfile) {
-    const existingAccount = await this.db.oAuthAccount.findUnique({
-      where: { provider_providerId: { provider, providerId: profile.providerId } },
-      include: { user: true },
-    });
+  async validateOAuthUser(provider: string, profile: OAuthProfile): Promise<AuthResult> {
+    const existingAccount = await this.authRepository.findOAuthAccount(
+      provider,
+      profile.providerId
+    );
 
     if (existingAccount) {
-      await this.db.oAuthAccount.update({
-        where: { id: existingAccount.id },
-        data: {
-          accessToken: profile.accessToken ?? null,
-          refreshToken: profile.refreshToken ?? null,
-        },
-      });
+      await this.authRepository.updateOAuthTokens(
+        existingAccount.id,
+        profile.accessToken ?? null,
+        profile.refreshToken ?? null
+      );
       const user = existingAccount.user;
       const decryptedEmail = this.crypto.decrypt(user.email);
       const decryptedName = user.name ? this.crypto.decrypt(user.name) : null;
@@ -107,17 +97,15 @@ export class AuthService {
     }
 
     const emailHash = this.crypto.hash(profile.email);
-    const existingUser = await this.db.user.findUnique({ where: { emailHash } });
+    const existingUser = await this.authRepository.findUserByEmailHash(emailHash);
 
     if (existingUser) {
-      await this.db.oAuthAccount.create({
-        data: {
-          provider,
-          providerId: profile.providerId,
-          userId: existingUser.id,
-          accessToken: profile.accessToken ?? null,
-          refreshToken: profile.refreshToken ?? null,
-        },
+      await this.authRepository.createOAuthAccount({
+        provider,
+        providerId: profile.providerId,
+        userId: existingUser.id,
+        accessToken: profile.accessToken ?? null,
+        refreshToken: profile.refreshToken ?? null,
       });
       const decryptedEmail = this.crypto.decrypt(existingUser.email);
       const decryptedName = existingUser.name ? this.crypto.decrypt(existingUser.name) : null;
@@ -128,24 +116,20 @@ export class AuthService {
       };
     }
 
-    const defaultPlan = await this.getDefaultPlan();
+    const defaultPlanId = await this.getDefaultPlanId();
     const encryptedEmail = this.crypto.encrypt(profile.email);
     const encryptedName = profile.name ? this.crypto.encrypt(profile.name) : null;
 
-    const newUser = await this.db.user.create({
-      data: {
-        email: encryptedEmail,
-        emailHash,
-        name: encryptedName,
-        planId: defaultPlan.id,
-        oauthAccounts: {
-          create: {
-            provider,
-            providerId: profile.providerId,
-            accessToken: profile.accessToken ?? null,
-            refreshToken: profile.refreshToken ?? null,
-          },
-        },
+    const newUser = await this.authRepository.createUserWithOAuth({
+      email: encryptedEmail,
+      emailHash,
+      name: encryptedName,
+      planId: defaultPlanId,
+      oauth: {
+        provider,
+        providerId: profile.providerId,
+        accessToken: profile.accessToken ?? null,
+        refreshToken: profile.refreshToken ?? null,
       },
     });
 
@@ -157,17 +141,7 @@ export class AuthService {
   }
 
   async getProfile(userId: string) {
-    const user = await this.db.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        createdAt: true,
-        plan: true,
-        oauthAccounts: { select: { provider: true, createdAt: true } },
-      },
-    });
+    const user = await this.authRepository.getUserProfile(userId);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
@@ -186,12 +160,12 @@ export class AuthService {
     };
   }
 
-  private async getDefaultPlan() {
-    const plan = await this.db.plan.findFirst({ where: { isDefault: true } });
-    if (!plan) {
+  private async getDefaultPlanId(): Promise<string> {
+    const planId = await this.authRepository.findDefaultPlanId();
+    if (!planId) {
       throw new BadRequestException('No default plan configured. Please run database seed first.');
     }
-    return plan;
+    return planId;
   }
 
   private validatePasswordStrength(password: string) {

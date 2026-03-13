@@ -1,6 +1,6 @@
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../../auth/types';
+import type { AuthenticatedRequest } from '../../auth/domain/auth.types';
 import { UsageService } from '../usage.service';
 
 @Injectable()

@@ -4,7 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { AuthenticatedRequest } from '../../../auth/types';
+import type { AuthenticatedRequest } from '../../../auth/domain/auth.types';
 import { ApiKeyService } from '../../application/api-key.service';
 
 @Injectable()

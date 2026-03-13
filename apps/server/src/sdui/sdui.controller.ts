@@ -1,7 +1,7 @@
 import { Controller, Get, NotFoundException, Param, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { AuthenticatedRequest } from '../auth/types';
+import type { AuthenticatedRequest } from '../auth/domain/auth.types';
+import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
 import { SDUIService } from './sdui.service';
 
 @ApiTags('SDUI')

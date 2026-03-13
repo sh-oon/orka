@@ -7,9 +7,9 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../../auth/decorators/public.decorator';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import type { OptionalAuthRequest } from '../../auth/types';
+import type { OptionalAuthRequest } from '../../auth/domain/auth.types';
+import { Public } from '../../auth/presentation/decorators/public.decorator';
+import { JwtAuthGuard } from '../../auth/presentation/guards/jwt-auth.guard';
 import { AgentCommandService } from '../application/agent-command.service';
 import { AgentQueryService } from '../application/agent-query.service';
 

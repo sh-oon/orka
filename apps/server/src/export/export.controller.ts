@@ -1,6 +1,6 @@
 import { Body, Controller, Post, Res, UseGuards } from '@nestjs/common';
 import type { Response } from 'express';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
 import { ExportRequestDto } from './dto/export-request.dto';
 import type { ExportFormat } from './export.service';
 import { ExportService } from './export.service';

@@ -12,8 +12,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { AuthenticatedRequest } from '../auth/types';
+import type { AuthenticatedRequest } from '../auth/domain/auth.types';
+import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
 import { ChangeUserPlanDto } from './dto/change-user-plan.dto';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';

@@ -19,8 +19,8 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import type { AuthenticatedRequest } from '../../auth/types';
+import type { AuthenticatedRequest } from '../../auth/domain/auth.types';
+import { JwtAuthGuard } from '../../auth/presentation/guards/jwt-auth.guard';
 import { TaskCommandService } from '../application/task-command.service';
 import { TaskQueryService } from '../application/task-query.service';
 import { serializeTaskDetail, serializeTaskSummary } from '../domain/task.serializer';

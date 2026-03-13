@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { JwtStrategy } from './jwt.strategy';
-import { GoogleStrategy } from './strategies/google.strategy';
+import { AuthService } from './application/auth.service';
+import { AUTH_REPOSITORY } from './domain/ports/auth.repository.port';
+import { JwtStrategy } from './infrastructure/jwt.strategy';
+import { PrismaAuthRepository } from './infrastructure/prisma-auth.repository';
+import { GoogleStrategy } from './infrastructure/strategies/google.strategy';
+import { AuthController } from './presentation/auth.controller';
 
 const googleStrategyProvider = {
   provide: GoogleStrategy,
@@ -32,7 +34,12 @@ const googleStrategyProvider = {
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, googleStrategyProvider],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    googleStrategyProvider,
+    { provide: AUTH_REPOSITORY, useClass: PrismaAuthRepository },
+  ],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

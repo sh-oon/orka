@@ -1,10 +1,10 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import type { Request } from 'express';
 import { Strategy } from 'passport-jwt';
-import { DatabaseService } from '../database/database.service';
-import { AuthService } from './auth.service';
+import { AuthService } from '../application/auth.service';
+import { AUTH_REPOSITORY, type AuthRepositoryPort } from '../domain/ports/auth.repository.port';
 
 interface JwtPayload {
   sub: string;
@@ -26,7 +26,7 @@ function extractJwtFromCookieOrHeader(req: Request): string | null {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
-    private db: DatabaseService,
+    @Inject(AUTH_REPOSITORY) private authRepository: AuthRepositoryPort,
     private authService: AuthService
   ) {
     super({
@@ -37,10 +37,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.db.user.findUnique({
-      where: { id: payload.sub },
-      select: { id: true, email: true, name: true },
-    });
+    const user = await this.authRepository.findUserById(payload.sub);
     if (!user) {
       throw new UnauthorizedException();
     }

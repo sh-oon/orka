@@ -7,6 +7,7 @@
 **Phase 0 → Phase 1 전환 중:** 모놀리식 NestJS 서버, 단일 Prisma 스키마
 - **완료:** Agents 모듈 — 클린 아키텍처 (domain/application/infrastructure/presentation), Repository Port 패턴 적용
 - **완료:** Tasks 모듈 — 클린 아키텍처, CQRS (TaskQueryService/TaskCommandService), Repository Port 패턴 적용
+- **완료:** Auth 모듈 — 클린 아키텍처, AuthRepositoryPort, JwtStrategy→infrastructure, Guards/Decorators→presentation
 
 ## 플랫폼 개요
 

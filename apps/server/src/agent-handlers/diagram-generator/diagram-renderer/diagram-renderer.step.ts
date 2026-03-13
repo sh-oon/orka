@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@orka/prisma';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -23,7 +23,7 @@ export class DiagramRendererStep implements PipelineStep {
   private readonly logger = new Logger(DiagramRendererStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private sduiService: DiagramSduiService
   ) {}
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { SDUIConverterService } from '../sdui-converter/sdui-converter.service';
 import type { DataContent, HandlerResult, OutputType } from '../types';
 import type { OutputProcessor } from './processor.interface';
@@ -11,7 +11,7 @@ export class DataProcessor implements OutputProcessor {
   readonly type: OutputType = 'data';
 
   constructor(
-    private readonly tasks: TasksService,
+    private readonly tasks: TaskCommandService,
     private readonly sduiConverter: SDUIConverterService
   ) {}
 

@@ -1,7 +1,4 @@
-import { TasksService } from './tasks.service';
-
-type TaskDetail = Awaited<ReturnType<TasksService['findOne']>>;
-type TaskSummary = Awaited<ReturnType<TasksService['findByAgent']>>[number];
+import type { TaskEntity, TaskSummaryEntity } from './task.entity';
 
 function serializeState(state: string): string {
   return state.toLowerCase().replaceAll('_', '-');
@@ -19,7 +16,7 @@ function serializeStatus(task: {
   };
 }
 
-export function serializeTaskDetail(task: TaskDetail, historyLength?: number) {
+export function serializeTaskDetail(task: TaskEntity, historyLength?: number) {
   const history = task.messages ?? [];
   const limitedHistory = historyLength != null ? history.slice(-historyLength) : history;
 
@@ -46,7 +43,7 @@ export function serializeTaskDetail(task: TaskDetail, historyLength?: number) {
 }
 
 export function serializeTaskSummary(
-  task: TaskSummary & { messages?: { role: string; parts: unknown; metadata: unknown }[] }
+  task: TaskSummaryEntity & { messages?: { role: string; parts: unknown; metadata: unknown }[] }
 ) {
   return {
     id: task.id,

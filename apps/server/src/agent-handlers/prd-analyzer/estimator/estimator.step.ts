@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@orka/prisma';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -24,7 +24,7 @@ export class EstimatorStep implements PipelineStep {
   private readonly logger = new Logger(EstimatorStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private estimatorService: EstimatorService,
     private sduiService: TaskTreeSduiService
   ) {}

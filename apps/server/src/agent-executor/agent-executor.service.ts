@@ -3,7 +3,7 @@ import type { Agent, Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
 import { DatabaseService } from '../database/database.service';
 import { OutputAgentService } from '../output-agent/output-agent.service';
-import { TasksService } from '../tasks/tasks.service';
+import { TaskCommandService } from '../tasks/application/task-command.service';
 import { AGENT_HANDLERS, type AgentHandler } from './agent-handler.interface';
 
 interface ResolvedAgent {
@@ -17,7 +17,7 @@ export class AgentExecutorService implements OnModuleInit {
   private readonly handlerMap = new Map<string, AgentHandler>();
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private db: DatabaseService,
     private outputAgent: OutputAgentService,
     @Optional() @Inject(AGENT_HANDLERS) handlers: AgentHandler[] = []

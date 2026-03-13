@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { ParsedTestRequirements, TestSuite } from '../types/test-case.types';
 import { CoverageAnalyzerService } from './coverage-analyzer.service';
 
@@ -17,7 +17,7 @@ export class CoverageAnalyzerHandler implements AgentHandler {
   private readonly logger = new Logger(CoverageAnalyzerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private analyzerService: CoverageAnalyzerService
   ) {}
 

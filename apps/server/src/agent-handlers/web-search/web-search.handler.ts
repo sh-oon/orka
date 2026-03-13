@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { SynthesizerService } from './services/synthesizer.service';
 import { TavilySearchService } from './services/tavily-search.service';
 
@@ -16,7 +16,7 @@ export class WebSearchHandler implements AgentHandler {
   private readonly logger = new Logger(WebSearchHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private tavilySearch: TavilySearchService,
     private synthesizer: SynthesizerService
   ) {}

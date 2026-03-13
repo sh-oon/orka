@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 
 @Injectable()
 export class PrdAnalyzerHandler implements AgentHandler {
@@ -13,7 +13,7 @@ export class PrdAnalyzerHandler implements AgentHandler {
   readonly description = 'PRD 문서를 분석하여 Jira 티켓 계층 구조로 변환합니다';
   private readonly logger = new Logger(PrdAnalyzerHandler.name);
 
-  constructor(private tasksService: TasksService) {}
+  constructor(private tasksService: TaskCommandService) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
     const { taskId } = context;

@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { CoverageReport, TestSuite } from '../types/test-case.types';
 import { TestReportExporterService } from './test-report-exporter.service';
 import { TestReportSduiService } from './test-report-sdui.service';
@@ -18,7 +18,7 @@ export class TestReportExporterHandler implements AgentHandler {
   private readonly logger = new Logger(TestReportExporterHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private csvService: TestReportExporterService,
     private sduiService: TestReportSduiService
   ) {}

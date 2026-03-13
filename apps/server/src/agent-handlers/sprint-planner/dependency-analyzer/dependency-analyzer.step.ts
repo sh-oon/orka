@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -22,7 +22,7 @@ export class DependencyAnalyzerStep implements PipelineStep {
   private readonly logger = new Logger(DependencyAnalyzerStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private analyzerService: DependencyAnalyzerService
   ) {}
 

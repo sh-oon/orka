@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { EstimatedTaskTree } from '../types/prd.types';
 import { CsvExporterService } from './csv-exporter.service';
 
@@ -17,7 +17,7 @@ export class CsvExporterHandler implements AgentHandler {
   private readonly logger = new Logger(CsvExporterHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private csvService: CsvExporterService
   ) {}
 

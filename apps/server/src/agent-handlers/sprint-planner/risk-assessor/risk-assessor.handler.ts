@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { SprintAllocationPlan } from '../types/sprint.types';
 import { RiskAssessorService } from './risk-assessor.service';
 
@@ -17,7 +17,7 @@ export class RiskAssessorHandler implements AgentHandler {
   private readonly logger = new Logger(RiskAssessorHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private assessorService: RiskAssessorService
   ) {}
 

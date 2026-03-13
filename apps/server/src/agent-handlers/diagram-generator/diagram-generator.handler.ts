@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 
 @Injectable()
 export class DiagramGeneratorHandler implements AgentHandler {
@@ -13,7 +13,7 @@ export class DiagramGeneratorHandler implements AgentHandler {
   readonly description = '텍스트 설명으로부터 Mermaid 다이어그램을 생성합니다';
   private readonly logger = new Logger(DiagramGeneratorHandler.name);
 
-  constructor(private tasksService: TasksService) {}
+  constructor(private tasksService: TaskCommandService) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
     const { taskId } = context;

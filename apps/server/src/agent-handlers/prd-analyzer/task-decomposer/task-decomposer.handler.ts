@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { TaskTree } from '../types/prd.types';
 import { TaskDecomposerService } from './task-decomposer.service';
 import { TaskTreeSduiService } from './task-tree-sdui.service';
@@ -18,7 +18,7 @@ export class TaskDecomposerHandler implements AgentHandler {
   private readonly logger = new Logger(TaskDecomposerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private decomposerService: TaskDecomposerService,
     private sduiService: TaskTreeSduiService
   ) {}

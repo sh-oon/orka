@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { ApiDocumentation, ApiExamples, NormalizedApiSpec } from '../types/api-doc.types';
 import { ApiDocSduiService } from './api-doc-sdui.service';
 
@@ -17,7 +17,7 @@ export class ApiDocRendererHandler implements AgentHandler {
   private readonly logger = new Logger(ApiDocRendererHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private sduiService: ApiDocSduiService
   ) {}
 

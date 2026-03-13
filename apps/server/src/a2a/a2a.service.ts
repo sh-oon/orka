@@ -12,15 +12,19 @@ import {
 import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentQueryService } from '../agents/application/agent-query.service';
 import { SessionsService } from '../sessions/sessions.service';
-import { serializeTaskDetail } from '../tasks/task-serializer';
-import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
+import { TaskCommandService } from '../tasks/application/task-command.service';
+import { TaskQueryService } from '../tasks/application/task-query.service';
+import type { TaskEntity } from '../tasks/domain/task.entity';
+import { serializeTaskDetail } from '../tasks/domain/task.serializer';
+import { TERMINAL_STATES } from '../tasks/domain/task-state';
 
 @Injectable()
 export class A2AService {
   private readonly logger = new Logger(A2AService.name);
 
   constructor(
-    private tasksService: TasksService,
+    private taskQueryService: TaskQueryService,
+    private taskCommandService: TaskCommandService,
     private sessionsService: SessionsService,
     private agentQueryService: AgentQueryService,
     private agentExecutor: AgentExecutorService
@@ -65,36 +69,32 @@ export class A2AService {
       );
     }
 
-    // Validate agent exists (findOne throws NotFoundException if absent)
+    // Validate agent exists (findOneEntity throws NotFoundException if absent)
     const agent = await this.agentQueryService.findOneEntity(agentId);
     this.logger.debug(`Handling message/send for agent "${agent.name}" (${agentId})`);
 
     const userText = this.extractText(params.message.parts);
     const messageParts = params.message.parts as unknown as Prisma.InputJsonValue;
 
-    let task: Awaited<ReturnType<TasksService['findOne']>>;
+    let task: TaskEntity;
     if (params.id) {
-      const existing = await this.tasksService.findOne(params.id);
+      const existing = await this.taskQueryService.findOne(params.id);
 
       if (TERMINAL_STATES.includes(existing.state)) {
         // Terminal state → create a new task within the same session
         const sessionId = existing.sessionId;
-        task = await this.tasksService.findOne(
-          (
-            await this.tasksService.create(agentId, {
-              sessionId,
-              message: {
-                role: params.message.role,
-                parts: messageParts,
-                metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
-              },
-              metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
-            })
-          ).id
-        );
+        task = await this.taskCommandService.create(agentId, {
+          sessionId,
+          message: {
+            role: params.message.role,
+            parts: messageParts,
+            metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
+          },
+          metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+        });
         this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
       } else {
-        await this.tasksService.addMessage(
+        await this.taskCommandService.addMessage(
           existing.id,
           params.message.role,
           messageParts,
@@ -102,10 +102,10 @@ export class A2AService {
         );
 
         if (existing.state === TaskState.INPUT_REQUIRED) {
-          await this.tasksService.transition(existing.id, TaskState.WORKING);
+          await this.taskCommandService.transition(existing.id, TaskState.WORKING);
           this.agentExecutor.executeAsync(agentId, existing.id, userText, messageParts);
         }
-        task = await this.tasksService.findOne(existing.id);
+        task = await this.taskQueryService.findOne(existing.id);
       }
     } else {
       // Create a new session (or find existing one if sessionId provided)
@@ -116,21 +116,17 @@ export class A2AService {
           })
         : await this.sessionsService.create({ userId: '', agentId });
 
-      task = await this.tasksService.findOne(
-        (
-          await this.tasksService.create(agentId, {
-            sessionId: session.id,
-            message: params.message
-              ? {
-                  role: params.message.role,
-                  parts: messageParts,
-                  metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
-                }
-              : undefined,
-            metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
-          })
-        ).id
-      );
+      task = await this.taskCommandService.create(agentId, {
+        sessionId: session.id,
+        message: params.message
+          ? {
+              role: params.message.role,
+              parts: messageParts,
+              metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
+            }
+          : undefined,
+        metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+      });
       this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
     }
 
@@ -143,7 +139,7 @@ export class A2AService {
       return this.errorResponse(request.id, A2AErrorCodes.INVALID_PARAMS, 'Missing task id');
     }
 
-    const task = await this.tasksService.findOne(params.id);
+    const task = await this.taskQueryService.findOne(params.id);
     return this.successResponse(request.id, serializeTaskDetail(task, params.historyLength));
   }
 
@@ -153,8 +149,8 @@ export class A2AService {
       return this.errorResponse(request.id, A2AErrorCodes.INVALID_PARAMS, 'Missing task id');
     }
 
-    await this.tasksService.cancel(params.id);
-    const task = await this.tasksService.findOne(params.id);
+    await this.taskCommandService.cancel(params.id);
+    const task = await this.taskQueryService.findOne(params.id);
     return this.successResponse(request.id, serializeTaskDetail(task));
   }
 

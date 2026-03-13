@@ -5,7 +5,7 @@ import type {
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
 import { DatabaseService } from '../../database/database.service';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { AgentResolverService } from './agent-resolver.service';
 import { DelegationService } from './delegation.service';
 import type { PipelineDefinition, SharedState } from './pipeline/pipeline.types';
@@ -24,7 +24,7 @@ export class OrchestratorHandler implements AgentHandler {
     private resolver: AgentResolverService,
     private delegation: DelegationService,
     private db: DatabaseService,
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private pipelineExecutor: PipelineExecutorService,
     private pipelineRegistry: PipelineRegistryService,
     private pipelinePlanner: PipelinePlannerService

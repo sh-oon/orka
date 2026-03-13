@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { IntentAnalyzerService } from './intent-analyzer.service';
 
 @Injectable()
@@ -16,7 +16,7 @@ export class IntentAnalyzerHandler implements AgentHandler {
   private readonly logger = new Logger(IntentAnalyzerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private analyzerService: IntentAnalyzerService
   ) {}
 

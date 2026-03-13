@@ -3,7 +3,7 @@ import type { Prisma } from '@orka/prisma';
 import type { RenderTarget } from '@orka/types';
 import { OutputRendererService } from '../../../output-agent/output-renderer/output-renderer.service';
 import type { HandlerResult } from '../../../output-agent/types/handler-result';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -40,7 +40,7 @@ export class OutputFormatterStep implements PipelineStep {
   private readonly logger = new Logger(OutputFormatterStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private outputRenderer: OutputRendererService
   ) {}
 

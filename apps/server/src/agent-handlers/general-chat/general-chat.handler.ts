@@ -5,7 +5,7 @@ import type {
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
 import { LlmService } from '../../llm/llm.service';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { TavilySearchService } from '../web-search/services/tavily-search.service';
 import { buildChatMessages } from './prompts/chat.prompt';
 import { buildClassifyMessages, type ClassifyResult } from './prompts/classify.prompt';
@@ -18,7 +18,7 @@ export class GeneralChatHandler implements AgentHandler {
   private readonly logger = new Logger(GeneralChatHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private llm: LlmService,
     private tavilySearch: TavilySearchService
   ) {}

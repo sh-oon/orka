@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { EndpointDocumenterService } from '../endpoint-documenter/endpoint-documenter.service';
 import { SpecParserService } from '../spec-parser/spec-parser.service';
 import { ExampleGeneratorService } from './example-generator.service';
@@ -18,7 +18,7 @@ export class ExampleGeneratorHandler implements AgentHandler {
   private readonly logger = new Logger(ExampleGeneratorHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private generatorService: ExampleGeneratorService,
     private parserService: SpecParserService,
     private documenterService: EndpointDocumenterService

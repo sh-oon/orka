@@ -32,7 +32,9 @@ import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
 import { UsageService } from '../plans/usage.service';
 import { RedisService } from '../redis/redis.service';
 import { SessionsService } from '../sessions/sessions.service';
-import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
+import { TaskCommandService } from '../tasks/application/task-command.service';
+import { TaskQueryService } from '../tasks/application/task-query.service';
+import { TERMINAL_STATES } from '../tasks/domain/task-state';
 import { setupSseStream } from './sse-stream.util';
 
 /** Maximum file upload size in bytes (20 MB). */
@@ -46,7 +48,8 @@ export class ConversationController {
   private readonly logger = new Logger(ConversationController.name);
 
   constructor(
-    private tasksService: TasksService,
+    private taskQueryService: TaskQueryService,
+    private taskCommandService: TaskCommandService,
     private sessionsService: SessionsService,
     private agentQueryService: AgentQueryService,
     private agentExecutor: AgentExecutorService,
@@ -159,12 +162,12 @@ export class ConversationController {
     messageParts: Prisma.InputJsonValue
   ): Promise<{ taskId: string; sessionId: string }> {
     if (existingTaskId) {
-      const task = await this.tasksService.findOne(existingTaskId);
+      const task = await this.taskQueryService.findOne(existingTaskId);
       const sessionId = task.sessionId;
       const isTerminal = TERMINAL_STATES.includes(task.state);
 
       if (isTerminal) {
-        const created = await this.tasksService.create(agentId, {
+        const created = await this.taskCommandService.create(agentId, {
           userId,
           sessionId,
           message: { role: 'user', parts: messageParts },
@@ -172,10 +175,10 @@ export class ConversationController {
         return { taskId: created.id, sessionId };
       }
 
-      await this.tasksService.addMessage(task.id, 'user', messageParts);
+      await this.taskCommandService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
-        await this.tasksService.transition(task.id, TaskState.WORKING);
+        await this.taskCommandService.transition(task.id, TaskState.WORKING);
       }
 
       return { taskId: task.id, sessionId };
@@ -186,7 +189,7 @@ export class ConversationController {
       ? await this.sessionsService.findOrCreate(clientSessionId, { userId, agentId })
       : await this.sessionsService.create({ userId, agentId });
 
-    const created = await this.tasksService.create(agentId, {
+    const created = await this.taskCommandService.create(agentId, {
       userId,
       sessionId: session.id,
       message: { role: 'user', parts: messageParts },

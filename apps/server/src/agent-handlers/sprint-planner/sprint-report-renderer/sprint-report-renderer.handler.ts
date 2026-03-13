@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { RiskAssessment, SprintAllocationPlan } from '../types/sprint.types';
 import { SprintReportSduiService } from './sprint-report-sdui.service';
 
@@ -17,7 +17,7 @@ export class SprintReportRendererHandler implements AgentHandler {
   private readonly logger = new Logger(SprintReportRendererHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private sduiService: SprintReportSduiService
   ) {}
 

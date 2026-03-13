@@ -1,14 +1,16 @@
 import { Inject, Injectable, Logger, type OnModuleInit, Optional } from '@nestjs/common';
-import type { Agent, Prisma } from '@orka/prisma';
+import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
-import { DatabaseService } from '../database/database.service';
+import { AgentCommandService } from '../agents/application/agent-command.service';
+import { AgentQueryService } from '../agents/application/agent-query.service';
+import type { AgentEntity } from '../agents/domain/agent.entity';
 import { OutputAgentService } from '../output-agent/output-agent.service';
 import { TaskCommandService } from '../tasks/application/task-command.service';
 import { AGENT_HANDLERS, type AgentHandler } from './agent-handler.interface';
 
 interface ResolvedAgent {
   handler: AgentHandler;
-  agent: Agent;
+  agent: AgentEntity;
 }
 
 @Injectable()
@@ -18,7 +20,8 @@ export class AgentExecutorService implements OnModuleInit {
 
   constructor(
     private tasksService: TaskCommandService,
-    private db: DatabaseService,
+    private agentQueryService: AgentQueryService,
+    private agentCommandService: AgentCommandService,
     private outputAgent: OutputAgentService,
     @Optional() @Inject(AGENT_HANDLERS) handlers: AgentHandler[] = []
   ) {
@@ -34,55 +37,12 @@ export class AgentExecutorService implements OnModuleInit {
 
   private async syncHandlersToAgents(): Promise<void> {
     const handlers = Array.from(this.handlerMap.values());
-    const handlerIds = handlers.map((h) => h.handlerId);
-
-    // Fetch all agents matching any handler tag in a single query
-    const existingAgents = await this.db.agent.findMany({
-      where: {
-        skills: { some: { tags: { hasSome: handlerIds } } },
-      },
-      include: { skills: true },
-    });
-
-    // Build a lookup: handlerId → existing agent
-    const agentByHandlerId = new Map<string, (typeof existingAgents)[number]>();
-    for (const agent of existingAgents) {
-      for (const skill of agent.skills) {
-        for (const tag of skill.tags) {
-          if (this.handlerMap.has(tag)) {
-            agentByHandlerId.set(tag, agent);
-          }
-        }
-      }
-    }
-
-    // Upsert all handlers in parallel
     await Promise.all(
       handlers.map(async (handler) => {
-        const { handlerId } = handler;
-        const name = handler.name ?? handlerId;
+        const name = handler.name ?? handler.handlerId;
         const description = handler.description ?? '';
-        const existing = agentByHandlerId.get(handlerId);
-
-        if (existing) {
-          await this.db.agent.update({
-            where: { id: existing.id },
-            data: { name, description, userId: null },
-          });
-          this.logger.log(`Synced agent: ${name} (updated)`);
-        } else {
-          await this.db.agent.create({
-            data: {
-              name,
-              description,
-              userId: null,
-              skills: {
-                create: [{ name, description, tags: [handlerId] }],
-              },
-            },
-          });
-          this.logger.log(`Synced agent: ${name} (created)`);
-        }
+        await this.agentCommandService.syncHandler(handler.handlerId, name, description);
+        this.logger.log(`Synced agent: ${name}`);
       })
     );
   }
@@ -158,20 +118,19 @@ export class AgentExecutorService implements OnModuleInit {
   }
 
   private async resolveHandler(agentId: string): Promise<ResolvedAgent | undefined> {
-    const agent = await this.db.agent.findUnique({
-      where: { id: agentId },
-      include: { skills: true },
-    });
-    if (!agent) return undefined;
-
-    for (const skill of agent.skills) {
-      for (const tag of skill.tags) {
-        const handler = this.handlerMap.get(tag);
-        if (handler) {
-          return { handler, agent };
+    try {
+      const agent = await this.agentQueryService.findOneEntity(agentId);
+      for (const skill of agent.skills) {
+        for (const tag of skill.tags) {
+          const handler = this.handlerMap.get(tag);
+          if (handler) {
+            return { handler, agent };
+          }
         }
       }
+      return undefined;
+    } catch {
+      return undefined;
     }
-    return undefined;
   }
 }

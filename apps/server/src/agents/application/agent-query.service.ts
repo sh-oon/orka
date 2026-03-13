@@ -66,6 +66,18 @@ export class AgentQueryService {
     return agent;
   }
 
+  async findOneOrNull(id: string): Promise<AgentEntity | null> {
+    return this.agentRepository.findOne(id);
+  }
+
+  async findAllActive(): Promise<AgentEntity[]> {
+    return this.agentRepository.findAllActive();
+  }
+
+  async findBySkillTag(tag: string): Promise<AgentEntity | null> {
+    return this.agentRepository.findBySkillTag(tag);
+  }
+
   getAgentCard(agent: AgentEntity, baseUrl: string): AgentCard {
     return buildAgentCard(agent, baseUrl);
   }

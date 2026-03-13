@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AgentsModule } from '../../agents/agents.module';
 import { TasksModule } from '../../tasks/tasks.module';
 import { ApiDocGeneratorModule } from '../api-doc-generator/api-doc-generator.module';
 import { ApiDocRendererStep } from '../api-doc-generator/api-doc-renderer/api-doc-renderer.step';
@@ -118,6 +119,7 @@ const DIAGRAM_GENERATOR_PIPELINE: PipelineDefinition = {
 @Module({
   imports: [
     TasksModule,
+    AgentsModule,
     DocGeneratorModule,
     PrdAnalyzerModule,
     TestCaseGeneratorModule,

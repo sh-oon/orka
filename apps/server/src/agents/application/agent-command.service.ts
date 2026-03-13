@@ -18,4 +18,8 @@ export class AgentCommandService {
     await this.agentRepository.updateSystemPrompt(id, systemPrompt);
     return { id, systemPrompt };
   }
+
+  async syncHandler(handlerId: string, name: string, description: string): Promise<void> {
+    await this.agentRepository.syncHandler({ handlerId, name, description });
+  }
 }

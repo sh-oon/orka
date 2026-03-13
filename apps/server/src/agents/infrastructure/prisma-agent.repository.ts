@@ -76,6 +76,53 @@ export class PrismaAgentRepository implements AgentRepositoryPort {
     return ids.length > 0 ? ids : null;
   }
 
+  async findAllActive(): Promise<AgentEntity[]> {
+    return this.db.agent.findMany({
+      where: { isActive: true },
+      include: { skills: true },
+      orderBy: AGENT_ORDER_BY,
+    });
+  }
+
+  async findBySkillTag(tag: string): Promise<AgentEntity | null> {
+    return this.db.agent.findFirst({
+      where: { skills: { some: { tags: { has: tag } } } },
+      include: { skills: true },
+    });
+  }
+
+  async findManyBySkillTags(tags: string[]): Promise<AgentEntity[]> {
+    return this.db.agent.findMany({
+      where: { skills: { some: { tags: { hasSome: tags } } } },
+      include: { skills: true },
+    });
+  }
+
+  async syncHandler(data: { handlerId: string; name: string; description: string }): Promise<void> {
+    const existing = await this.db.agent.findFirst({
+      where: { skills: { some: { tags: { has: data.handlerId } } } },
+      include: { skills: true },
+    });
+
+    if (existing) {
+      await this.db.agent.update({
+        where: { id: existing.id },
+        data: { name: data.name, description: data.description, userId: null },
+      });
+    } else {
+      await this.db.agent.create({
+        data: {
+          name: data.name,
+          description: data.description,
+          userId: null,
+          skills: {
+            create: [{ name: data.name, description: data.description, tags: [data.handlerId] }],
+          },
+        },
+      });
+    }
+  }
+
   private buildWhere(filter?: AgentFilter): Prisma.AgentWhereInput {
     const where: Prisma.AgentWhereInput = {};
 

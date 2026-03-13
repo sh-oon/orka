@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { DatabaseService } from '../../database/database.service';
+import { AgentQueryService } from '../../agents/application/agent-query.service';
 import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { AgentResolverService } from './agent-resolver.service';
 import { DelegationService } from './delegation.service';
@@ -23,7 +23,7 @@ export class OrchestratorHandler implements AgentHandler {
   constructor(
     private resolver: AgentResolverService,
     private delegation: DelegationService,
-    private db: DatabaseService,
+    private agentQueryService: AgentQueryService,
     private tasksService: TaskCommandService,
     private pipelineExecutor: PipelineExecutorService,
     private pipelineRegistry: PipelineRegistryService,
@@ -53,9 +53,7 @@ export class OrchestratorHandler implements AgentHandler {
     if (!decision.agentId) {
       this.logger.log(`No specific agent matched, falling back to general-chat`);
 
-      const fallbackAgent = await this.db.agent.findFirst({
-        where: { skills: { some: { tags: { has: 'general-chat' } } } },
-      });
+      const fallbackAgent = await this.agentQueryService.findBySkillTag('general-chat');
 
       if (fallbackAgent) {
         await this.tasksService.addMessage(
@@ -77,10 +75,7 @@ export class OrchestratorHandler implements AgentHandler {
     }
 
     // 4. Look up target agent
-    const targetAgent = await this.db.agent.findUnique({
-      where: { id: decision.agentId },
-      include: { skills: true },
-    });
+    const targetAgent = await this.agentQueryService.findOneOrNull(decision.agentId);
 
     if (!targetAgent) {
       await this.tasksService.addMessage(taskId, 'agent', [

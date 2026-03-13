@@ -18,4 +18,8 @@ export interface AgentRepositoryPort {
   updatePublic(id: string, isPublic: boolean): Promise<void>;
   updateSystemPrompt(id: string, systemPrompt: string | null): Promise<void>;
   findUserPlanAgentIds(userId: string): Promise<string[] | null>;
+  findAllActive(): Promise<AgentEntity[]>;
+  findBySkillTag(tag: string): Promise<AgentEntity | null>;
+  findManyBySkillTags(tags: string[]): Promise<AgentEntity[]>;
+  syncHandler(data: { handlerId: string; name: string; description: string }): Promise<void>;
 }

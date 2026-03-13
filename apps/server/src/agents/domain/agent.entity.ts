@@ -21,6 +21,7 @@ export interface AgentEntity {
   authSchemes: string[];
   defaultInputModes: string[];
   defaultOutputModes: string[];
+  isActive: boolean;
   systemPrompt: string | null;
   isPublic: boolean;
   createdAt: Date;

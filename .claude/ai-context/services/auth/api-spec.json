@@ -1,0 +1,36 @@
+{
+  "service": "auth",
+  "baseUrl": "http://localhost:4000",
+  "auth": {
+    "type": "JWT + Session Cookie",
+    "cookie": "orka_session",
+    "header": "Authorization: Bearer {token}"
+  },
+  "endpoints": {
+    "POST /auth/register": {
+      "description": "사용자 회원가입",
+      "body": { "email": "string", "password": "string", "name": "string?" },
+      "response": "User + JWT"
+    },
+    "POST /auth/login": {
+      "description": "로그인 (JWT 발급, 세션 쿠키 설정)",
+      "body": { "email": "string", "password": "string" },
+      "response": "User + JWT"
+    },
+    "POST /auth/logout": {
+      "description": "로그아웃 (세션 쿠키 삭제)",
+      "guard": "JwtAuthGuard"
+    },
+    "GET /auth/me": {
+      "description": "현재 사용자 정보 조회",
+      "guard": "JwtAuthGuard",
+      "response": "User"
+    },
+    "GET /auth/google": {
+      "description": "Google OAuth 시작"
+    },
+    "GET /auth/google/callback": {
+      "description": "Google OAuth 콜백"
+    }
+  }
+}

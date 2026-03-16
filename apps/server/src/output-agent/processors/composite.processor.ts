@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { SDUIConverterService } from '../sdui-converter/sdui-converter.service';
 import type {
   CompositeContent,
@@ -19,7 +19,7 @@ export class CompositeProcessor implements OutputProcessor {
   readonly type: OutputType = 'composite';
 
   constructor(
-    private readonly tasks: TasksService,
+    private readonly tasks: TaskCommandService,
     private readonly sduiConverter: SDUIConverterService
   ) {}
 

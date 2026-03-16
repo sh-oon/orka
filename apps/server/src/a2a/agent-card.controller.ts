@@ -1,12 +1,12 @@
 import { Controller, Get, Param, Req } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { AgentsService } from '../agents/agents.service';
+import { AgentQueryService } from '../agents/application/agent-query.service';
 
 @ApiTags('Agent Discovery')
 @Controller()
 export class AgentCardController {
-  constructor(private agentsService: AgentsService) {}
+  constructor(private agentQueryService: AgentQueryService) {}
 
   @Get('.well-known/agent.json')
   @ApiOperation({ summary: 'Get platform-level agent card' })
@@ -35,8 +35,8 @@ export class AgentCardController {
   @ApiResponse({ status: 200, description: 'Agent card (A2A discovery)' })
   @ApiResponse({ status: 404, description: 'Agent not found' })
   async getAgentCard(@Param('id') id: string, @Req() req: Request) {
-    const agent = await this.agentsService.findOne(id);
+    const agent = await this.agentQueryService.findOneEntity(id);
     const baseUrl = `${req.protocol}://${req.get('host')}`;
-    return this.agentsService.buildAgentCard(agent, baseUrl);
+    return this.agentQueryService.getAgentCard(agent, baseUrl);
   }
 }

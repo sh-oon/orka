@@ -1,0 +1,19 @@
+{
+  "service": "auth",
+  "subscribes": [
+    {
+      "event": "TaskCompletedEvent",
+      "source": "task",
+      "action": "UsageRecord에 사용량 +1 기록",
+      "phase": "Phase 2+"
+    }
+  ],
+  "publishes": [],
+  "external": {
+    "Google OAuth 2.0": {
+      "용도": "소셜 로그인",
+      "라이브러리": "passport-google-oauth20",
+      "콜백": "GET /auth/google/callback"
+    }
+  }
+}

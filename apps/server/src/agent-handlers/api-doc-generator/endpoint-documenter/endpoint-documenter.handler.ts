@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { SpecParserService } from '../spec-parser/spec-parser.service';
 import type { NormalizedApiSpec } from '../types/api-doc.types';
 import { EndpointDocumenterService } from './endpoint-documenter.service';
@@ -18,7 +18,7 @@ export class EndpointDocumenterHandler implements AgentHandler {
   private readonly logger = new Logger(EndpointDocumenterHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private documenterService: EndpointDocumenterService,
     private parserService: SpecParserService
   ) {}

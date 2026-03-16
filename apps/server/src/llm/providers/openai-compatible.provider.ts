@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import OpenAI from 'openai';
 import type {
   LlmChatOptions,
+  LlmFinishReason,
   LlmMessage,
   LlmProviderName,
   LlmResult,
@@ -47,8 +48,10 @@ export abstract class OpenAICompatibleProvider extends BaseLlmProvider {
     });
 
     const choice = response.choices[0];
+    const finishReason: LlmFinishReason = (choice.finish_reason as LlmFinishReason) ?? 'unknown';
     return {
       content: choice.message.content ?? '',
+      finishReason,
       usage: response.usage
         ? {
             promptTokens: response.usage.prompt_tokens,
@@ -77,12 +80,17 @@ export abstract class OpenAICompatibleProvider extends BaseLlmProvider {
     });
 
     let content = '';
+    let finishReason: LlmFinishReason = 'unknown';
     let usage: LlmResult['usage'];
     for await (const chunk of stream) {
       const delta = chunk.choices[0]?.delta?.content ?? '';
       if (delta) {
         content += delta;
         onChunk(delta);
+      }
+      const chunkFinish = chunk.choices[0]?.finish_reason;
+      if (chunkFinish) {
+        finishReason = chunkFinish as LlmFinishReason;
       }
       if (chunk.usage) {
         usage = {
@@ -93,6 +101,6 @@ export abstract class OpenAICompatibleProvider extends BaseLlmProvider {
       }
     }
 
-    return { content, usage };
+    return { content, finishReason, usage };
   }
 }

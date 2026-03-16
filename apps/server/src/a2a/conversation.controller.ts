@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Inject,
   Logger,
   Param,
   Post,
@@ -22,16 +23,17 @@ import {
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
 import type { Response } from 'express';
-import { AgentExecutorService } from '../agent-executor/agent-executor.service';
-import { AgentsService } from '../agents/agents.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { AuthenticatedRequest } from '../auth/types';
+import { AgentQueryService } from '../agents/application/agent-query.service';
+import type { AuthenticatedRequest } from '../auth/domain/auth.types';
+import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
 import { FileParserService } from '../file-upload/file-parser.service';
 import { MinioService } from '../file-upload/minio.service';
-import { UsageLimitGuard } from '../plans/guards/usage-limit.guard';
-import { UsageService } from '../plans/usage.service';
-import { RedisService } from '../redis/redis.service';
-import { TasksService, TERMINAL_STATES } from '../tasks/tasks.service';
+import { UsageLimitGuard } from '../plans/presentation/guards/usage-limit.guard';
+import { SessionsService } from '../sessions/application/sessions.service';
+import { EVENT_SUBSCRIBER, type EventSubscriberPort } from '../shared/ports/event-subscriber.port';
+import { TaskCommandService } from '../tasks/application/task-command.service';
+import { TaskQueryService } from '../tasks/application/task-query.service';
+import { TERMINAL_STATES } from '../tasks/domain/task-state';
 import { setupSseStream } from './sse-stream.util';
 
 /** Maximum file upload size in bytes (20 MB). */
@@ -45,13 +47,13 @@ export class ConversationController {
   private readonly logger = new Logger(ConversationController.name);
 
   constructor(
-    private tasksService: TasksService,
-    private agentsService: AgentsService,
-    private agentExecutor: AgentExecutorService,
-    private redis: RedisService,
+    private taskQueryService: TaskQueryService,
+    private taskCommandService: TaskCommandService,
+    private sessionsService: SessionsService,
+    private agentQueryService: AgentQueryService,
+    @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort,
     private minioService: MinioService,
-    private fileParserService: FileParserService,
-    private usageService: UsageService
+    private fileParserService: FileParserService
   ) {}
 
   @Post(':agentId')
@@ -64,24 +66,30 @@ export class ConversationController {
   @ApiResponse({ status: 404, description: 'Agent or task not found' })
   async sendMessage(
     @Param('agentId') agentId: string,
-    @Body() body: { message: string; taskId?: string },
+    @Body() body: { message: string; taskId?: string; sessionId?: string },
     @UploadedFile() file: Express.Multer.File | undefined,
     @Req() req: AuthenticatedRequest,
     @Res() res: Response
   ) {
-    await this.agentsService.findOne(agentId);
+    await this.agentQueryService.findOneEntity(agentId);
 
     const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
-    const taskId = await this.resolveOrCreateTask(agentId, req.user.id, body.taskId, messageParts);
 
-    // Record usage
-    await this.usageService.recordUsage(req.user.id);
+    // Create/resolve task — fires domain events, but executeAsync runs via setImmediate (next tick)
+    const result = await this.resolveOrCreateTask(
+      agentId,
+      req.user.id,
+      body.taskId,
+      body.sessionId,
+      userMessage,
+      messageParts
+    );
 
-    // Set up SSE and send taskId as first event
+    // Set up SSE and subscribe to the task channel
     setupSseStream({
       res,
-      channel: `orka:${agentId}:${taskId}`,
-      redis: this.redis,
+      channel: `orka:${agentId}:${result.taskId}`,
+      eventSubscriber: this.eventSubscriber,
       logger: this.logger,
       onMessage: (parsed: unknown) => {
         const event = parsed as { event: string; data: Record<string, unknown> };
@@ -95,11 +103,10 @@ export class ConversationController {
       },
     });
 
-    // Send taskId as first event after SSE setup
-    res.write(`event: task:init\ndata: ${JSON.stringify({ id: taskId })}\n\n`);
-
-    // Execute handler — all events will be captured since we subscribed first
-    this.agentExecutor.executeAsync(agentId, taskId, userMessage, messageParts);
+    // Send taskId + sessionId as first event — executeAsync hasn't started yet (setImmediate)
+    res.write(
+      `event: task:init\ndata: ${JSON.stringify({ id: result.taskId, sessionId: result.sessionId })}\n\n`
+    );
   }
 
   /**
@@ -138,41 +145,57 @@ export class ConversationController {
   }
 
   /**
-   * Resume an existing task or create a new one, returning the resolved task ID.
-   * When the existing task is in a terminal state, a new task is created with the same sessionId.
+   * Resume an existing task or create a new one, returning the resolved task ID and sessionId.
+   * When the existing task is in a terminal state, a new task is created within the same session.
    */
   private async resolveOrCreateTask(
     agentId: string,
     userId: string,
     existingTaskId: string | undefined,
+    clientSessionId: string | undefined,
+    userMessage: string,
     messageParts: Prisma.InputJsonValue
-  ): Promise<string> {
+  ): Promise<{ taskId: string; sessionId: string }> {
     if (existingTaskId) {
-      const task = await this.tasksService.findOne(existingTaskId);
+      const task = await this.taskQueryService.findOne(existingTaskId);
+      const sessionId = task.sessionId;
       const isTerminal = TERMINAL_STATES.includes(task.state);
 
       if (isTerminal) {
-        const created = await this.tasksService.create(agentId, {
+        const created = await this.taskCommandService.create(agentId, {
           userId,
-          sessionId: task.sessionId ?? undefined,
+          sessionId,
           message: { role: 'user', parts: messageParts },
+          userMessage,
+          messageParts,
         });
-        return created.id;
+        return { taskId: created.id, sessionId };
       }
 
-      await this.tasksService.addMessage(task.id, 'user', messageParts);
+      await this.taskCommandService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
-        await this.tasksService.transition(task.id, TaskState.WORKING);
+        await this.taskCommandService.transition(task.id, TaskState.WORKING, undefined, {
+          userMessage,
+          messageParts,
+        });
       }
 
-      return task.id;
+      return { taskId: task.id, sessionId };
     }
 
-    const created = await this.tasksService.create(agentId, {
+    // Create a new session + task
+    const session = clientSessionId
+      ? await this.sessionsService.findOrCreate(clientSessionId, { userId, agentId })
+      : await this.sessionsService.create({ userId, agentId });
+
+    const created = await this.taskCommandService.create(agentId, {
       userId,
+      sessionId: session.id,
       message: { role: 'user', parts: messageParts },
+      userMessage,
+      messageParts,
     });
-    return created.id;
+    return { taskId: created.id, sessionId: session.id };
   }
 }

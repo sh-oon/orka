@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TaskState } from '@orka/prisma';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import type { HandlerResult, OutputType, TextContent } from '../types';
 import type { OutputProcessor } from './processor.interface';
 
@@ -8,7 +8,7 @@ import type { OutputProcessor } from './processor.interface';
 export class TextProcessor implements OutputProcessor {
   readonly type: OutputType = 'text';
 
-  constructor(private readonly tasks: TasksService) {}
+  constructor(private readonly tasks: TaskCommandService) {}
 
   async process(taskId: string, result: HandlerResult): Promise<void> {
     const content = result.content as TextContent;

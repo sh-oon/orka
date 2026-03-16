@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import type { SSEEvent } from '@orka/chat-kit';
+import { parseSSEChunk } from '@orka/chat-kit';
 import type { Artifact, Message, Part, Task, TaskState } from '@orka/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
@@ -19,34 +21,6 @@ function createErrorMessage(text: string): Message {
     parts: [{ type: 'text', text }],
     metadata: { type: 'error' },
   };
-}
-
-// ---------------------------------------------------------------------------
-// SSE parser
-// ---------------------------------------------------------------------------
-
-interface SSEEvent {
-  event: string;
-  data: string;
-}
-
-function parseSSEChunk(buffer: string): { events: SSEEvent[]; remaining: string } {
-  const events: SSEEvent[] = [];
-  const blocks = buffer.split('\n\n');
-  const remaining = blocks.pop() ?? '';
-
-  for (const block of blocks) {
-    if (!block.trim()) continue;
-    let event = 'message';
-    let data = '';
-    for (const line of block.split('\n')) {
-      if (line.startsWith('event: ')) event = line.slice(7);
-      else if (line.startsWith('data: ')) data = line.slice(6);
-    }
-    if (data) events.push({ event, data });
-  }
-
-  return { events, remaining };
 }
 
 // ---------------------------------------------------------------------------

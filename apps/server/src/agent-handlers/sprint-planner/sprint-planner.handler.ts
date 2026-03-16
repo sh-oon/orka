@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 
 @Injectable()
 export class SprintPlannerHandler implements AgentHandler {
@@ -13,7 +13,7 @@ export class SprintPlannerHandler implements AgentHandler {
   readonly description = '백로그를 분석하여 스프린트 배분 계획을 생성합니다';
   private readonly logger = new Logger(SprintPlannerHandler.name);
 
-  constructor(private tasksService: TasksService) {}
+  constructor(private tasksService: TaskCommandService) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
     const { taskId } = context;

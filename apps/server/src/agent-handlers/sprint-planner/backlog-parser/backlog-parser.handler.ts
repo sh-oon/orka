@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { BacklogParserService } from './backlog-parser.service';
 
 @Injectable()
@@ -16,7 +16,7 @@ export class BacklogParserHandler implements AgentHandler {
   private readonly logger = new Logger(BacklogParserHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private parserService: BacklogParserService
   ) {}
 

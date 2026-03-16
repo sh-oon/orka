@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   LlmChatOptions,
+  LlmFinishReason,
   LlmMessage,
   LlmProviderName,
   LlmResult,
@@ -25,14 +26,16 @@ export class GeminiProvider extends BaseLlmProvider {
   async chat(messages: LlmMessage[], options?: LlmChatOptions): Promise<LlmResult> {
     const prepared = this.prepareChat(messages, options);
     if (!prepared) {
-      return { content: '' };
+      return { content: '', finishReason: 'unknown' };
     }
 
     const result = await prepared.chat.sendMessage(prepared.lastMessage);
     const response = result.response;
+    const finishReason = this.mapFinishReason(response.candidates?.[0]?.finishReason);
 
     return {
       content: response.text(),
+      finishReason,
       usage: response.usageMetadata
         ? {
             promptTokens: response.usageMetadata.promptTokenCount ?? 0,
@@ -50,7 +53,7 @@ export class GeminiProvider extends BaseLlmProvider {
   ): Promise<LlmResult> {
     const prepared = this.prepareChat(messages, options);
     if (!prepared) {
-      return { content: '' };
+      return { content: '', finishReason: 'unknown' };
     }
 
     const result = await prepared.chat.sendMessageStream(prepared.lastMessage);
@@ -64,8 +67,10 @@ export class GeminiProvider extends BaseLlmProvider {
     }
 
     const response = await result.response;
+    const finishReason = this.mapFinishReason(response.candidates?.[0]?.finishReason);
     return {
       content,
+      finishReason,
       usage: response.usageMetadata
         ? {
             promptTokens: response.usageMetadata.promptTokenCount ?? 0,
@@ -74,6 +79,14 @@ export class GeminiProvider extends BaseLlmProvider {
           }
         : undefined,
     };
+  }
+
+  private mapFinishReason(reason?: string): LlmFinishReason {
+    if (!reason) return 'unknown';
+    if (reason === 'STOP') return 'stop';
+    if (reason === 'MAX_TOKENS') return 'length';
+    if (reason === 'SAFETY') return 'content_filter';
+    return 'unknown';
   }
 
   private prepareChat(

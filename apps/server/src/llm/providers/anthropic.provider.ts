@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type {
   LlmChatOptions,
+  LlmFinishReason,
   LlmMessage,
   LlmProviderName,
   LlmResult,
@@ -42,8 +43,10 @@ export class AnthropicProvider extends BaseLlmProvider {
     });
 
     const textBlock = response.content.find((b) => b.type === 'text');
+    const finishReason: LlmFinishReason = response.stop_reason === 'max_tokens' ? 'length' : 'stop';
     return {
       content: textBlock?.text ?? '',
+      finishReason,
       usage: {
         promptTokens: response.usage.input_tokens,
         completionTokens: response.usage.output_tokens,
@@ -82,8 +85,11 @@ export class AnthropicProvider extends BaseLlmProvider {
     }
 
     const finalMessage = await stream.finalMessage();
+    const finishReason: LlmFinishReason =
+      finalMessage.stop_reason === 'max_tokens' ? 'length' : 'stop';
     return {
       content,
+      finishReason,
       usage: {
         promptTokens: finalMessage.usage.input_tokens,
         completionTokens: finalMessage.usage.output_tokens,

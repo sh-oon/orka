@@ -4,8 +4,8 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { DatabaseService } from '../../database/database.service';
-import { TasksService } from '../../tasks/tasks.service';
+import { AgentQueryService } from '../../agents/application/agent-query.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { AgentResolverService } from './agent-resolver.service';
 import { DelegationService } from './delegation.service';
 import type { PipelineDefinition, SharedState } from './pipeline/pipeline.types';
@@ -23,8 +23,8 @@ export class OrchestratorHandler implements AgentHandler {
   constructor(
     private resolver: AgentResolverService,
     private delegation: DelegationService,
-    private db: DatabaseService,
-    private tasksService: TasksService,
+    private agentQueryService: AgentQueryService,
+    private tasksService: TaskCommandService,
     private pipelineExecutor: PipelineExecutorService,
     private pipelineRegistry: PipelineRegistryService,
     private pipelinePlanner: PipelinePlannerService
@@ -53,9 +53,7 @@ export class OrchestratorHandler implements AgentHandler {
     if (!decision.agentId) {
       this.logger.log(`No specific agent matched, falling back to general-chat`);
 
-      const fallbackAgent = await this.db.agent.findFirst({
-        where: { skills: { some: { tags: { has: 'general-chat' } } } },
-      });
+      const fallbackAgent = await this.agentQueryService.findBySkillTag('general-chat');
 
       if (fallbackAgent) {
         await this.tasksService.addMessage(
@@ -77,10 +75,7 @@ export class OrchestratorHandler implements AgentHandler {
     }
 
     // 4. Look up target agent
-    const targetAgent = await this.db.agent.findUnique({
-      where: { id: decision.agentId },
-      include: { skills: true },
-    });
+    const targetAgent = await this.agentQueryService.findOneOrNull(decision.agentId);
 
     if (!targetAgent) {
       await this.tasksService.addMessage(taskId, 'agent', [
@@ -114,7 +109,7 @@ export class OrchestratorHandler implements AgentHandler {
       let pipeline: PipelineDefinition | null = null;
 
       try {
-        pipeline = await this.pipelinePlanner.plan(userMessage, handlerId);
+        pipeline = await this.pipelinePlanner.plan(userMessage, handlerId, decision.outputFormat);
       } catch (err) {
         this.logger.warn(`Dynamic planning failed: ${err}`);
       }
@@ -130,7 +125,11 @@ export class OrchestratorHandler implements AgentHandler {
       }
 
       const state: SharedState = {
-        context: { topic: userMessage, userMessage },
+        context: {
+          topic: userMessage,
+          userMessage,
+          outputFormat: decision.outputFormat ?? null,
+        },
         history: [],
         nextStep: null,
         isFinished: false,

@@ -4,7 +4,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 
 @Injectable()
 export class TestCaseGeneratorHandler implements AgentHandler {
@@ -13,7 +13,7 @@ export class TestCaseGeneratorHandler implements AgentHandler {
   readonly description = '요구사항을 분석하여 테스트 케이스를 자동 생성하고 커버리지를 분석합니다';
   private readonly logger = new Logger(TestCaseGeneratorHandler.name);
 
-  constructor(private tasksService: TasksService) {}
+  constructor(private tasksService: TaskCommandService) {}
 
   async handle(context: AgentHandlerContext): Promise<void> {
     const { taskId } = context;

@@ -1,9 +1,13 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import type { Prisma } from '@orka/prisma';
 import { AgentExecutorService } from '../../agent-executor/agent-executor.service';
-import { RedisService } from '../../redis/redis.service';
-import { TasksService } from '../../tasks/tasks.service';
+import {
+  EVENT_SUBSCRIBER,
+  type EventSubscriberPort,
+} from '../../shared/ports/event-subscriber.port';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
+import { TaskQueryService } from '../../tasks/application/task-query.service';
 import type { DelegationResult } from './types';
 
 const DELEGATION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -17,8 +21,9 @@ export class DelegationService implements OnModuleInit {
 
   constructor(
     private moduleRef: ModuleRef,
-    private tasksService: TasksService,
-    private redis: RedisService
+    private taskQueryService: TaskQueryService,
+    private taskCommandService: TaskCommandService,
+    @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort
   ) {}
 
   onModuleInit() {
@@ -32,7 +37,9 @@ export class DelegationService implements OnModuleInit {
     userMessage: string,
     messageParts: Prisma.InputJsonValue
   ): Promise<DelegationResult> {
-    const subTask = await this.tasksService.create(targetAgentId, {
+    const parentTask = await this.taskQueryService.findOne(parentTaskId);
+    const subTask = await this.taskCommandService.create(targetAgentId, {
+      sessionId: parentTask.sessionId,
       message: { role: 'user', parts: messageParts },
     });
 
@@ -45,7 +52,7 @@ export class DelegationService implements OnModuleInit {
 
     return new Promise<DelegationResult>((resolve) => {
       const timeout = setTimeout(async () => {
-        await this.redis.unsubscribe(channel);
+        await this.eventSubscriber.unsubscribe(channel);
         this.logger.warn(`Delegation timeout for sub-task ${subTask.id}`);
         resolve(result);
       }, DELEGATION_TIMEOUT_MS);
@@ -60,7 +67,7 @@ export class DelegationService implements OnModuleInit {
 
             // Relay agent messages to parent task
             if (parsed.event === 'task:message' && parsed.data?.role === 'agent') {
-              await this.tasksService.addMessage(
+              await this.taskCommandService.addMessage(
                 parentTaskId,
                 'agent',
                 parsed.data.parts,
@@ -72,7 +79,7 @@ export class DelegationService implements OnModuleInit {
             // Relay artifacts to parent task
             if (parsed.event === 'task:artifact' && parsed.data?.artifact) {
               const artifact = parsed.data.artifact;
-              await this.tasksService.addArtifact(parentTaskId, {
+              await this.taskCommandService.addArtifact(parentTaskId, {
                 name: artifact.name,
                 description: artifact.description,
                 parts: artifact.parts,
@@ -85,7 +92,7 @@ export class DelegationService implements OnModuleInit {
             // Sub-task reached terminal state
             if (parsed.data?.final) {
               clearTimeout(timeout);
-              await this.redis.unsubscribe(channel);
+              await this.eventSubscriber.unsubscribe(channel);
               result.success = parsed.data.status?.state === 'COMPLETED';
               resolve(result);
             }
@@ -96,7 +103,7 @@ export class DelegationService implements OnModuleInit {
       };
 
       // Subscribe BEFORE executing handler (no race condition)
-      this.redis.subscribe(channel, onMessage).then(() => {
+      this.eventSubscriber.subscribe(channel, onMessage).then(() => {
         this.agentExecutor.executeAsync(targetAgentId, subTask.id, userMessage, messageParts);
       });
     });
@@ -138,7 +145,7 @@ export class DelegationService implements OnModuleInit {
         if (state === 'completed' || state === 'failed' || state === 'canceled') {
           if (current.artifacts) {
             for (const artifact of current.artifacts) {
-              await this.tasksService.addArtifact(parentTaskId, {
+              await this.taskCommandService.addArtifact(parentTaskId, {
                 name: artifact.name,
                 parts: artifact.parts as unknown as Prisma.InputJsonValue,
                 index: artifact.index ?? 0,

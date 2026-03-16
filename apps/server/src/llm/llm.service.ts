@@ -39,8 +39,64 @@ export class LlmService {
   }
 
   async chatJson<T>(messages: LlmMessage[], options?: LlmChatOptions): Promise<T> {
-    const result = await this.chat(messages, options);
-    return this.parseJson<T>(result.content);
+    const maxRetries = 2;
+    let currentMaxTokens = options?.maxTokens;
+
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      const attemptOptions = { ...options, maxTokens: currentMaxTokens };
+
+      // Final attempt: use streaming to accumulate full response
+      const result =
+        attempt === maxRetries
+          ? await this.chatStreamAccumulate(messages, attemptOptions)
+          : await this.chat(messages, attemptOptions);
+
+      // Detect token limit truncation
+      const truncatedByLimit = result.finishReason === 'length';
+      if (truncatedByLimit) {
+        this.logger.warn(
+          `Response truncated by token limit (finish_reason=length, ` +
+            `maxTokens=${currentMaxTokens ?? 'default'}, ` +
+            `completionTokens=${result.usage?.completionTokens ?? '?'})`
+        );
+      }
+
+      try {
+        return this.parseJson<T>(result.content);
+      } catch (err) {
+        const isLast = attempt === maxRetries;
+        this.logger.warn(
+          `JSON parse failed (attempt ${attempt + 1}/${maxRetries + 1}): ${
+            err instanceof Error ? err.message : err
+          }${isLast ? '' : ', retrying...'}`
+        );
+
+        if (isLast) {
+          throw new Error(
+            `LLM returned invalid JSON after ${maxRetries + 1} attempts. ` +
+              `finishReason=${result.finishReason}, ` +
+              `Raw response (first 500 chars): ${result.content.slice(0, 500)}`
+          );
+        }
+
+        // Escalate maxTokens on retry when truncated
+        if (truncatedByLimit && currentMaxTokens) {
+          currentMaxTokens = Math.min(currentMaxTokens * 2, 32768);
+          this.logger.log(`Escalating maxTokens to ${currentMaxTokens} for retry`);
+        }
+      }
+    }
+
+    // unreachable, but TypeScript needs it
+    throw new Error('chatJson: unexpected state');
+  }
+
+  private async chatStreamAccumulate(
+    messages: LlmMessage[],
+    options?: LlmChatOptions
+  ): Promise<LlmResult> {
+    this.logger.log('Using streaming accumulation for JSON response');
+    return this.chatStream(messages, () => {}, options);
   }
 
   async chatStream(
@@ -160,10 +216,52 @@ export class LlmService {
 
   private parseJson<T>(content: string): T {
     let cleaned = content.trim();
+
+    // Strip markdown code fences
     const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/);
     if (fenceMatch) {
       cleaned = fenceMatch[1].trim();
     }
-    return JSON.parse(cleaned) as T;
+
+    // Strip leading text before first { or [
+    const firstBrace = cleaned.search(/[[{]/);
+    if (firstBrace > 0) {
+      cleaned = cleaned.slice(firstBrace);
+    }
+
+    try {
+      return JSON.parse(cleaned) as T;
+    } catch {
+      // Attempt to repair truncated JSON by closing open braces/brackets
+      const repaired = this.repairTruncatedJson(cleaned);
+      return JSON.parse(repaired) as T;
+    }
+  }
+
+  private repairTruncatedJson(json: string): string {
+    let repaired = json;
+    const openBraces = (repaired.match(/{/g) || []).length;
+    const closeBraces = (repaired.match(/}/g) || []).length;
+    const openBrackets = (repaired.match(/\[/g) || []).length;
+    const closeBrackets = (repaired.match(/]/g) || []).length;
+
+    // Remove trailing comma if present
+    repaired = repaired.replace(/,\s*$/, '');
+
+    // Close unclosed strings (rough heuristic)
+    const quotes = (repaired.match(/(?<!\\)"/g) || []).length;
+    if (quotes % 2 !== 0) {
+      repaired += '"';
+    }
+
+    // Close brackets and braces
+    for (let i = 0; i < openBrackets - closeBrackets; i++) {
+      repaired += ']';
+    }
+    for (let i = 0; i < openBraces - closeBraces; i++) {
+      repaired += '}';
+    }
+
+    return repaired;
   }
 }

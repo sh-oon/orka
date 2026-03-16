@@ -1,11 +1,9 @@
+import { taskKeys } from '@orka/query-core';
 import type { Task } from '@orka/types';
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
-export const taskKeys = {
-  byAgent: (agentId: string) => ['tasks', 'agent', agentId] as const,
-  detail: (id: string) => ['tasks', id] as const,
-};
+export { taskKeys };
 
 export function useTasksByAgent(agentId: string | undefined) {
   return useSuspenseQuery({

@@ -1,0 +1,100 @@
+{
+  "service": "task",
+  "broker": "Redis Pub/Sub",
+  "channelPatterns": {
+    "a2a:{agentId}:{taskId}": {
+      "description": "A2A 프로토콜 태스크 실시간 업데이트 → SSE",
+      "publisher": "TasksService, AgentExecutor",
+      "subscriber": "A2AController"
+    },
+    "orka:{agentId}:{taskId}": {
+      "description": "Orka 내부 태스크 업데이트",
+      "publisher": "TasksService",
+      "subscriber": "ConversationsController"
+    }
+  },
+  "publishes": [
+    {
+      "event": "task:status",
+      "payload": { "id": "string", "state": "TaskState", "message": "object?" },
+      "description": "태스크 상태 변경"
+    },
+    {
+      "event": "task:message",
+      "payload": { "role": "agent", "parts": "Part[]" },
+      "description": "에이전트 메시지 생성"
+    },
+    {
+      "event": "task:artifact",
+      "payload": {
+        "name": "string?",
+        "parts": "Part[]",
+        "index": "number",
+        "lastChunk": "boolean"
+      },
+      "description": "아티팩트 청크 생성"
+    },
+    {
+      "event": "TaskCreatedEvent",
+      "payload": {
+        "taskId": "string",
+        "agentId": "string",
+        "userId": "string?",
+        "sessionId": "string",
+        "userMessage": "string",
+        "messageParts": "unknown"
+      },
+      "description": "태스크 생성 → ExecuteOnTaskEventHandler가 실행 트리거",
+      "subscribers": ["agent-executor(ExecuteOnTaskEventHandler)"],
+      "phase": "Phase 2"
+    },
+    {
+      "event": "TaskResumedEvent",
+      "payload": {
+        "taskId": "string",
+        "agentId": "string",
+        "userMessage": "string",
+        "messageParts": "unknown"
+      },
+      "description": "INPUT_REQUIRED→WORKING 전환 시 실행 재개",
+      "subscribers": ["agent-executor(ExecuteOnTaskEventHandler)"],
+      "phase": "Phase 2"
+    },
+    {
+      "event": "TaskCompletedEvent",
+      "payload": {
+        "taskId": "string",
+        "agentId": "string",
+        "userId": "string?",
+        "sessionId": "string"
+      },
+      "description": "태스크 완료 → 사용량 기록",
+      "subscribers": ["plans(TaskCompletedHandler → UsageService.recordUsage)"],
+      "phase": "Phase 2"
+    },
+    {
+      "event": "TaskFailedEvent",
+      "payload": {
+        "taskId": "string",
+        "agentId": "string",
+        "userId": "string?",
+        "error": "string?"
+      },
+      "description": "태스크 실패 → 로깅/관찰성",
+      "subscribers": ["plans(TaskFailedHandler)"],
+      "phase": "Phase 2"
+    },
+    {
+      "event": "TaskCanceledEvent",
+      "payload": { "taskId": "string", "agentId": "string", "userId": "string?" },
+      "description": "태스크 취소 → 로깅/관찰성",
+      "subscribers": ["plans(TaskCanceledHandler)"],
+      "phase": "Phase 2"
+    }
+  ],
+  "subscribes": [],
+  "migrationPlan": {
+    "phase2": "Redis Pub/Sub → Redis Streams 또는 NATS, 이벤트 영속화",
+    "phase3": "서비스 간 비동기 통신용 이벤트 버스로 확장"
+  }
+}

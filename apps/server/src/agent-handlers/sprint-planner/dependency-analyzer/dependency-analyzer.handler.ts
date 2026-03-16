@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { BacklogParserService } from '../backlog-parser/backlog-parser.service';
 import type { ParsedBacklog } from '../types/sprint.types';
 import { DependencyAnalyzerService } from './dependency-analyzer.service';
@@ -18,7 +18,7 @@ export class DependencyAnalyzerHandler implements AgentHandler {
   private readonly logger = new Logger(DependencyAnalyzerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private analyzerService: DependencyAnalyzerService,
     private parserService: BacklogParserService
   ) {}

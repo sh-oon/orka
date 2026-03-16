@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AgentsModule } from '../../agents/agents.module';
 import { TasksModule } from '../../tasks/tasks.module';
 import { ApiDocGeneratorModule } from '../api-doc-generator/api-doc-generator.module';
 import { ApiDocRendererStep } from '../api-doc-generator/api-doc-renderer/api-doc-renderer.step';
@@ -14,6 +15,7 @@ import { IntentAnalyzerStep } from '../diagram-generator/intent-analyzer/intent-
 import { MermaidGeneratorStep } from '../diagram-generator/mermaid-generator/mermaid-generator.step';
 import { DocGeneratorModule } from '../doc-generator/doc-generator.module';
 import { CriticStep } from '../doc-generator/steps/critic.step';
+import { OutputFormatterStep } from '../doc-generator/steps/output-formatter.step';
 import { PlannerStep } from '../doc-generator/steps/planner.step';
 import { StylerStep } from '../doc-generator/steps/styler.step';
 import { WebSearchStep } from '../doc-generator/steps/web-search.step';
@@ -117,6 +119,7 @@ const DIAGRAM_GENERATOR_PIPELINE: PipelineDefinition = {
 @Module({
   imports: [
     TasksModule,
+    AgentsModule,
     DocGeneratorModule,
     PrdAnalyzerModule,
     TestCaseGeneratorModule,
@@ -149,6 +152,7 @@ const DIAGRAM_GENERATOR_PIPELINE: PipelineDefinition = {
         writer: WriterStep,
         critic: CriticStep,
         styler: StylerStep,
+        outputFormatter: OutputFormatterStep,
         // prd-analyzer
         documentParser: DocumentParserStep,
         requirementExtractor: RequirementExtractorStep,
@@ -186,6 +190,7 @@ const DIAGRAM_GENERATOR_PIPELINE: PipelineDefinition = {
         writer,
         critic,
         styler,
+        outputFormatter,
         // prd-analyzer
         documentParser,
         requirementExtractor,
@@ -224,6 +229,7 @@ const DIAGRAM_GENERATOR_PIPELINE: PipelineDefinition = {
         WriterStep,
         CriticStep,
         StylerStep,
+        OutputFormatterStep,
         // prd-analyzer
         DocumentParserStep,
         RequirementExtractorStep,

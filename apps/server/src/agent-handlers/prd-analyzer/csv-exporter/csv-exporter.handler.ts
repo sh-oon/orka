@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { EstimatedTaskTree } from '../types/prd.types';
 import { CsvExporterService } from './csv-exporter.service';
 
@@ -17,7 +17,7 @@ export class CsvExporterHandler implements AgentHandler {
   private readonly logger = new Logger(CsvExporterHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private csvService: CsvExporterService
   ) {}
 
@@ -35,7 +35,31 @@ export class CsvExporterHandler implements AgentHandler {
       { type: 'status', step: 'csv-exporter', phase: 'start' }
     );
 
-    const taskTree = JSON.parse(userMessage) as EstimatedTaskTree;
+    let taskTree: EstimatedTaskTree;
+    try {
+      taskTree = JSON.parse(userMessage) as EstimatedTaskTree;
+    } catch {
+      this.logger.warn(
+        `Invalid JSON input for task ${taskId}, message: "${userMessage.slice(0, 100)}"`
+      );
+      await this.tasksService.addMessage(taskId, 'agent', [
+        {
+          type: 'text',
+          text: 'CSV 내보내기를 위해서는 먼저 PRD 분석이 필요합니다. PRD 문서를 입력해주세요.',
+        },
+      ]);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
+      return;
+    }
+
+    if (!taskTree.projectName || !taskTree.projectKey || !taskTree.epics?.length) {
+      this.logger.warn(`Incomplete task tree for task ${taskId}`);
+      await this.tasksService.addMessage(taskId, 'agent', [
+        { type: 'text', text: '태스크 트리 데이터가 불완전합니다. PRD 분석을 먼저 진행해주세요.' },
+      ]);
+      await this.tasksService.transition(taskId, TaskState.COMPLETED);
+      return;
+    }
     const csv = this.csvService.export(taskTree);
     const csvBase64 = Buffer.from(csv, 'utf-8').toString('base64');
 

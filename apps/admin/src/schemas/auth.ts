@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export { type User, userSchema } from '@orka/auth-kit';
+
 export const loginSchema = z.object({
   email: z.string().email('Valid email is required'),
   password: z.string().min(1, 'Password is required'),
@@ -20,11 +22,3 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
-
-export const userSchema = z.object({
-  id: z.string(),
-  email: z.string(),
-  name: z.string().optional(),
-});
-
-export type User = z.infer<typeof userSchema>;

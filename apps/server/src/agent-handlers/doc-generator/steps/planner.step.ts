@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LlmService } from '../../../llm/llm.service';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -24,7 +24,7 @@ export class PlannerStep implements PipelineStep {
   private readonly logger = new Logger(PlannerStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private llm: LlmService
   ) {}
 

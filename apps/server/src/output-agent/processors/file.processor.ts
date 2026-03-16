@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import type { FileContent, HandlerResult, OutputType } from '../types';
 import type { OutputProcessor } from './processor.interface';
 
@@ -9,7 +9,7 @@ import type { OutputProcessor } from './processor.interface';
 export class FileProcessor implements OutputProcessor {
   readonly type: OutputType = 'file';
 
-  constructor(private readonly tasks: TasksService) {}
+  constructor(private readonly tasks: TaskCommandService) {}
 
   async process(taskId: string, result: HandlerResult): Promise<void> {
     const content = result.content as FileContent;

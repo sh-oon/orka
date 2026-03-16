@@ -6,6 +6,10 @@ import { SelectStrategy } from './aggregator/strategies/select.strategy';
 import { OutputAgentService } from './output-agent.service';
 import { HtmlSanitizerService } from './output-renderer/html-sanitizer.service';
 import { OutputRendererService } from './output-renderer/output-renderer.service';
+import { OUTPUT_RENDERERS } from './output-renderer/renderer.interface';
+import { PresentationRenderer } from './output-renderer/renderers/presentation.renderer';
+import { SpreadsheetRenderer } from './output-renderer/renderers/spreadsheet.renderer';
+import { StyledDocumentRenderer } from './output-renderer/renderers/styled-document.renderer';
 import { PostProcessorService } from './post-processor/post-processor.service';
 import { EnrichStep } from './post-processor/steps/enrich.step';
 import { FormatStep } from './post-processor/steps/format.step';
@@ -49,8 +53,20 @@ import { SDUIConverterService } from './sdui-converter/sdui-converter.service';
     },
     PostProcessorService,
 
-    // Output renderer (Phase 2에서 확장)
+    // Output renderers
     HtmlSanitizerService,
+    PresentationRenderer,
+    StyledDocumentRenderer,
+    SpreadsheetRenderer,
+    {
+      provide: OUTPUT_RENDERERS,
+      useFactory: (
+        presentation: PresentationRenderer,
+        styledDocument: StyledDocumentRenderer,
+        spreadsheet: SpreadsheetRenderer
+      ) => [presentation, styledDocument, spreadsheet],
+      inject: [PresentationRenderer, StyledDocumentRenderer, SpreadsheetRenderer],
+    },
     OutputRendererService,
 
     // Aggregator
@@ -58,6 +74,6 @@ import { SDUIConverterService } from './sdui-converter/sdui-converter.service';
     SelectStrategy,
     AggregatorService,
   ],
-  exports: [OutputAgentService],
+  exports: [OutputAgentService, OutputRendererService],
 })
 export class OutputAgentModule {}

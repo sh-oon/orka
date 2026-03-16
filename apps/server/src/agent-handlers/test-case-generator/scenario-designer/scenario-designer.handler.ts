@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { RequirementParserService } from '../requirement-parser/requirement-parser.service';
 import type { ParsedTestRequirements } from '../types/test-case.types';
 import { ScenarioDesignerService } from './scenario-designer.service';
@@ -18,7 +18,7 @@ export class ScenarioDesignerHandler implements AgentHandler {
   private readonly logger = new Logger(ScenarioDesignerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private designerService: ScenarioDesignerService,
     private parserService: RequirementParserService
   ) {}

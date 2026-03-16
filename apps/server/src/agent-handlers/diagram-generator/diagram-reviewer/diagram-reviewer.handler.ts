@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { DiagramIntent, MermaidOutput } from '../types/diagram.types';
 import { DiagramReviewerService } from './diagram-reviewer.service';
 
@@ -17,7 +17,7 @@ export class DiagramReviewerHandler implements AgentHandler {
   private readonly logger = new Logger(DiagramReviewerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private reviewerService: DiagramReviewerService
   ) {}
 

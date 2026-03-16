@@ -1,0 +1,23 @@
+{
+  "service": "agent",
+  "subscribes": [
+    {
+      "event": "AgentStatsUpdateEvent",
+      "source": "task",
+      "action": "에이전트 통계 업데이트 (실행 횟수 등)",
+      "phase": "Phase 2+"
+    }
+  ],
+  "publishes": [
+    {
+      "event": "AgentCreatedEvent",
+      "payload": { "agentId": "string", "userId": "string" },
+      "phase": "Phase 2+"
+    },
+    {
+      "event": "AgentUpdatedEvent",
+      "payload": { "agentId": "string", "changes": "string[]" },
+      "phase": "Phase 2+"
+    }
+  ]
+}

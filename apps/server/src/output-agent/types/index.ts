@@ -1,3 +1,4 @@
+// Re-export shared types from @orka/types
 export type {
   ChartDisplayHint,
   ChartTarget,
@@ -10,16 +11,17 @@ export type {
   DocumentContent,
   DocumentSection,
   FileContent,
-  HandlerResult,
   ListDisplayHint,
   OutputContent,
-  OutputMetadata,
   OutputType,
   PresentationTarget,
   RenderHint,
   RenderTarget,
+  SpreadsheetTarget,
   StatDisplayHint,
   StyledDocumentTarget,
   TableDisplayHint,
   TextContent,
-} from './handler-result';
+} from '@orka/types';
+// Re-export server-only types
+export type { HandlerResult, OutputMetadata } from './handler-result';

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { LlmService } from '../../../llm/llm.service';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type {
   PipelineStep,
   PipelineStepContext,
@@ -10,6 +10,7 @@ import type {
 import { getStepOutput } from '../../orchestrator/pipeline/pipeline.types';
 import type { TavilySearchResult } from '../../web-search/types';
 import { buildWriterMessagesWithSearch } from '../prompts';
+import { buildPresentationWriterMessages } from '../prompts/writer-presentation.prompt';
 import type { CriticFeedback, DocumentOutline, WriterOutput } from '../types/pipeline.types';
 
 @Injectable()
@@ -24,7 +25,7 @@ export class WriterStep implements PipelineStep {
   private readonly logger = new Logger(WriterStep.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private llm: LlmService
   ) {}
 
@@ -56,12 +57,21 @@ export class WriterStep implements PipelineStep {
       return;
     }
 
-    const messages = buildWriterMessagesWithSearch(
-      state.context.userMessage,
-      outline,
-      searchResults,
-      criticFeedback
-    );
+    const isPresentation = state.context.outputFormat === 'presentation';
+
+    const messages = isPresentation
+      ? buildPresentationWriterMessages(
+          state.context.userMessage,
+          outline,
+          searchResults ?? undefined,
+          criticFeedback ?? undefined
+        )
+      : buildWriterMessagesWithSearch(
+          state.context.userMessage,
+          outline,
+          searchResults,
+          criticFeedback
+        );
 
     const config = this.llm.resolveStepConfig('writer');
     this.logger.log(
@@ -72,7 +82,7 @@ export class WriterStep implements PipelineStep {
       provider: config.provider,
       model: config.model,
       temperature: 0.7,
-      maxTokens: 8192,
+      maxTokens: 16384,
     });
 
     this.logger.log(

@@ -9,23 +9,29 @@ pnpm dev:server       # nest start --watch
 pnpm build            # nest build
 ```
 
-## Module Structure
+## Module Structure (Phase 1 — 클린 아키텍처 적용 완료)
+
+도메인 모듈은 4계층 구조: `domain/` → `application/` → `infrastructure/` → `presentation/`
 
 ```
 src/
+├── shared/ports/     # 크로스커팅 Port (EventPublisher, EventSubscriber, Cache)
+├── agents/           # 에이전트 CRUD + API keys (AgentRepositoryPort, ApiKeyRepositoryPort)
+├── auth/             # JWT + Google OAuth (AuthRepositoryPort)
+├── tasks/            # 태스크 관리 — CQRS (TaskQueryService/TaskCommandService, TaskRepositoryPort)
+├── sessions/         # 세션 관리 (SessionRepositoryPort)
+├── plans/            # 플랜/사용량 (PlanRepositoryPort, UsageRepositoryPort)
+├── sdui/             # Server-Driven UI (SDUIDataPort)
 ├── a2a/              # A2A 프로토콜 (JSON-RPC 2.0, SSE streaming)
 ├── agent-executor/   # 에이전트 실행 엔진
 ├── agent-handlers/   # 에이전트별 핸들러 (general-chat, doc-generator, sprint-planner 등)
-├── agents/           # 에이전트 CRUD + API keys
-├── auth/             # JWT + Google OAuth (Passport)
 ├── crypto/           # 암호화 유틸리티
-├── database/         # DatabaseService (Prisma wrapper)
+├── database/         # DatabaseService (Prisma wrapper — Repository에서만 사용)
+├── export/           # 문서 변환 (PPTX, DOCX, XLSX)
 ├── file-upload/      # Multer + MinIO
 ├── llm/              # LLM 프로바이더 (OpenAI, Anthropic, Google, OpenRouter, vLLM)
-├── plans/            # 플랜/구독/사용량 관리
-├── redis/            # Redis pub/sub
-├── sdui/             # Server-Driven UI
-├── tasks/            # 태스크 관리
+├── output-agent/     # 출력 파이프라인
+├── redis/            # Redis 서비스 + Port 어댑터
 ├── app.module.ts
 └── main.ts
 ```

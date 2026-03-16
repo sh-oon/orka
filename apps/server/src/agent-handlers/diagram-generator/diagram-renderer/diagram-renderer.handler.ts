@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { DiagramIntent, DiagramReview, MermaidOutput } from '../types/diagram.types';
 import { DiagramSduiService } from './diagram-sdui.service';
 
@@ -17,7 +17,7 @@ export class DiagramRendererHandler implements AgentHandler {
   private readonly logger = new Logger(DiagramRendererHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private sduiService: DiagramSduiService
   ) {}
 

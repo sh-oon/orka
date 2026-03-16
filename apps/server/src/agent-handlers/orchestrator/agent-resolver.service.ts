@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DatabaseService } from '../../database/database.service';
+import { AgentQueryService } from '../../agents/application/agent-query.service';
 import { LlmService } from '../../llm/llm.service';
 import { buildRoutingMessages } from './prompts/routing.prompt';
 import type { RouteDecision } from './types';
@@ -9,15 +9,12 @@ export class AgentResolverService {
   private readonly logger = new Logger(AgentResolverService.name);
 
   constructor(
-    private db: DatabaseService,
+    private agentQueryService: AgentQueryService,
     private llm: LlmService
   ) {}
 
   async resolve(userMessage: string, excludeHandlerId = 'orchestrator'): Promise<RouteDecision> {
-    const agents = await this.db.agent.findMany({
-      where: { isActive: true },
-      include: { skills: true },
-    });
+    const agents = await this.agentQueryService.findAllActive();
 
     // Filter out the orchestrator itself
     const candidates = agents.filter(
@@ -30,6 +27,7 @@ export class AgentResolverService {
         agentName: '',
         reason: '사용 가능한 에이전트가 없습니다.',
         confidence: 0,
+        outputFormat: null,
       };
     }
 

@@ -1,0 +1,41 @@
+{
+  "service": "task",
+  "endpoints": {
+    "GET /tasks": {
+      "description": "사용자 태스크 목록 (커서 페이지네이션)",
+      "guard": "JwtAuthGuard",
+      "query": { "cursor": "string?", "limit": "number?", "agentId": "string?" },
+      "response": "Task[]"
+    },
+    "GET /tasks/:id": {
+      "description": "태스크 상세 조회 (messages, artifacts 포함)",
+      "guard": "JwtAuthGuard",
+      "response": "Task"
+    },
+    "POST /tasks/:id/cancel": {
+      "description": "태스크 취소",
+      "guard": "JwtAuthGuard"
+    },
+    "DELETE /tasks/:id": {
+      "description": "태스크 삭제",
+      "guard": "JwtAuthGuard"
+    },
+    "GET /tasks/sessions": {
+      "description": "세션 목록 조회",
+      "guard": "JwtAuthGuard"
+    },
+    "GET /tasks/artifacts": {
+      "description": "아티팩트 목록 조회",
+      "guard": "JwtAuthGuard"
+    },
+    "POST /tasks/delete-batch": {
+      "description": "태스크 일괄 삭제",
+      "guard": "JwtAuthGuard",
+      "body": { "ids": "string[]" }
+    },
+    "DELETE /tasks": {
+      "description": "전체 태스크 삭제",
+      "guard": "JwtAuthGuard"
+    }
+  }
+}

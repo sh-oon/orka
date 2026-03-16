@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { IntentAnalyzerService } from '../intent-analyzer/intent-analyzer.service';
 import type { DiagramIntent } from '../types/diagram.types';
 import { DiagramPlannerService } from './diagram-planner.service';
@@ -18,7 +18,7 @@ export class DiagramPlannerHandler implements AgentHandler {
   private readonly logger = new Logger(DiagramPlannerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private plannerService: DiagramPlannerService,
     private analyzerService: IntentAnalyzerService
   ) {}

@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import { DocumentParserService } from '../document-parser/document-parser.service';
 import type { ParsedDocument } from '../types/prd.types';
 import { RequirementExtractorService } from './requirement-extractor.service';
@@ -18,7 +18,7 @@ export class RequirementExtractorHandler implements AgentHandler {
   private readonly logger = new Logger(RequirementExtractorHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private extractorService: RequirementExtractorService,
     private parserService: DocumentParserService
   ) {}

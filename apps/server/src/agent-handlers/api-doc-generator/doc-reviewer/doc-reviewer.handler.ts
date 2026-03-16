@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../../tasks/tasks.service';
+import { TaskCommandService } from '../../../tasks/application/task-command.service';
 import type { ApiDocumentation, ApiExamples } from '../types/api-doc.types';
 import { DocReviewerService } from './doc-reviewer.service';
 
@@ -17,7 +17,7 @@ export class DocReviewerHandler implements AgentHandler {
   private readonly logger = new Logger(DocReviewerHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private reviewerService: DocReviewerService
   ) {}
 

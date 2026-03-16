@@ -1,21 +1,3 @@
-import ky from 'ky';
+import { createApiClient } from '@orka/query-core';
 
-export const apiClient = ky.create({
-  credentials: 'include',
-  hooks: {
-    beforeError: [
-      async (error) => {
-        const { response } = error;
-        if (response) {
-          try {
-            const body: { message?: string } = await response.json();
-            error.message = body.message || `HTTP ${response.status}`;
-          } catch {
-            /* noop */
-          }
-        }
-        return error;
-      },
-    ],
-  },
-});
+export const apiClient = createApiClient();

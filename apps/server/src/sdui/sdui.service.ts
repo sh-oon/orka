@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { SDUIComponent, SDUIScreen } from '@orka/types';
-import { DatabaseService } from '../database/database.service';
+import { SDUI_DATA_PORT, type SDUIDataPort } from './domain/ports/sdui-data.port';
 
 /** All screen IDs recognised by this service. */
 const AVAILABLE_SCREENS = ['agent-overview', 'task-monitor'] as const;
@@ -9,7 +9,7 @@ type ScreenId = (typeof AVAILABLE_SCREENS)[number];
 
 @Injectable()
 export class SDUIService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(@Inject(SDUI_DATA_PORT) private readonly data: SDUIDataPort) {}
 
   /** Return the list of available screen identifiers. */
   getAvailableScreens(): string[] {
@@ -31,15 +31,11 @@ export class SDUIService {
   // ─── Screen Builders ────────────────────────────────────────────────────
 
   private async buildAgentOverview(userId: string): Promise<SDUIScreen> {
-    const agents = await this.db.agent.findMany({
-      where: { userId },
-      include: { _count: { select: { tasks: true } } },
-      orderBy: { createdAt: 'desc' },
-    });
+    const agents = await this.data.findAgentsByUserWithTaskCount(userId);
 
     const totalAgents = agents.length;
     const activeAgents = agents.filter((a) => a.isActive).length;
-    const totalTasks = agents.reduce((sum, a) => sum + a._count.tasks, 0);
+    const totalTasks = agents.reduce((sum, a) => sum + a.taskCount, 0);
 
     const recentAgents = agents.slice(0, 5);
 
@@ -147,20 +143,11 @@ export class SDUIService {
   }
 
   private async buildTaskMonitor(userId: string): Promise<SDUIScreen> {
-    // Fetch tasks belonging to the user's agents.
-    const tasks = await this.db.task.findMany({
-      where: { agent: { userId } },
-      include: {
-        agent: { select: { name: true } },
-        statusHistory: { orderBy: { timestamp: 'desc' }, take: 1 },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    const tasks = await this.data.findTasksByUserAgents(userId, 50);
 
     const rows = tasks.map((task) => ({
       id: task.id,
-      agent: task.agent.name,
+      agent: task.agentName,
       state: task.state,
       created: new Date(task.createdAt).toLocaleString(),
     }));

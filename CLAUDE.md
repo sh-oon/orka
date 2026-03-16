@@ -24,6 +24,9 @@ packages/prisma      # Prisma schema & generated client
 packages/a2a-types   # A2A 프로토콜 타입 (agent-card, json-rpc, message, task, streaming, sdui, error)
 packages/a2a-client  # A2A protocol client SDK (A2AClient class)
 packages/sdui-types  # SDUI 컴포넌트 트리 타입 (blocks, actions, schema, version)
+packages/query-core  # 공유 TanStack Query 인프라 (createApiClient, query keys, 타입, 무한 쿼리)
+packages/auth-kit    # 공유 인증 로직 (createAuthStore, userSchema, onAuthChange 콜백)
+packages/chat-kit    # 공유 SSE 파싱 (parseSSEChunk, useSSEStream, SSE 타입)
 packages/ui          # React UI 컴포넌트 라이브러리 (45+ components, Storybook)
 packages/utils       # 유틸리티 (cn, cva, debounce, formatDate)
 packages/tokens      # CSS 디자인 토큰 (tokens.css, semantic.css, typography.css)
@@ -58,6 +61,7 @@ pnpm db:studio        # Open Prisma Studio
 
 Internal packages use `@orka/` scope:
 - `@orka/types`, `@orka/ui`, `@orka/prisma`, `@orka/client`
+- `@orka/query-core`, `@orka/auth-kit`, `@orka/chat-kit`
 - `@orka/utils`, `@orka/sdui-types`, `@orka/tokens`
 - `@orka/tsconfig`
 
@@ -141,3 +145,48 @@ tasks/           # 태스크 관리
 - **LLM Integration:** Multi-provider (OpenAI, Anthropic, Google), agent-executor가 LLM 호출 관리
 - **File Storage:** MinIO (S3-compatible) for file uploads
 - **Design Tokens:** @orka/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)
+- **CQRS:** @nestjs/cqrs EventBus로 모듈 간 이벤트 기반 통신. TaskCreated/TaskResumed → 실행 트리거, TaskCompleted → PlansModule 사용량 기록 등
+- **현재 Phase:** Phase 2 완료. Phase 1(백엔드 클린 아키텍처) 완료, Phase 1.4(프론트엔드 공유 패키지: query-core, auth-kit, chat-kit) 완료, Phase 2(CQRS + 이벤트 기반 실행 디커플링) 완료. 상세: `docs/architecture/msa-clean-architecture-plan.md`
+
+## AI Context (`.claude/ai-context/`) — 역할별 컨텍스트 로딩
+
+지식 기반 컨텍스트. 역할에 따라 로딩 전략이 다르다. 상세 규칙은 `.claude/rules/ai-context.md` 참조.
+
+| 역할 | 로딩 전략 | 로딩 대상 | 목적 |
+|------|----------|----------|------|
+| **PO** | 선택적 지연로딩 | CLAUDE.md만 | 비즈니스 소통, 비개발자 답변 |
+| **TPM** | 선택적 지연로딩 | CLAUDE.md + `domain-overview.md` (9개 BC) | 아키텍처 파악, 필요시 지연로딩 |
+| **Backend** | 완전 로딩 | `domain-overview.md` + 대상 서비스의 모든 문서 | 깊은 기술 이해 기반 설계·개발 |
+| **Frontend** | 완전 로딩 | `frontend/*` | UI/UX 집중 설계·개발 |
+| **Infra** | 선택적 지연로딩 | `infra/*` + MCP API 인터페이스 | 개발팀 운영 효율화 |
+
+### 디렉토리 구조
+
+```
+.claude/ai-context/
+├── domain-overview.md              # 9개 바운디드 컨텍스트 전체 개요
+├── services/                       # 서비스별 상세 문서 (Backend 완전 로딩)
+│   ├── auth/                       #   data-model, api-spec, event-spec
+│   ├── agent/                      #   data-model, api-spec, event-spec
+│   ├── task/                       #   data-model, api-spec, event-spec
+│   ├── llm-gateway/                #   external-integration
+│   ├── export/                     #   external-integration
+│   ├── a2a/                        #   protocol-spec
+│   ├── agent-executor/             #   handler-spec
+│   ├── file-upload/                #   external-integration
+│   └── redis/                      #   event-spec
+├── frontend/                       # Frontend 전용
+│   ├── architecture.md
+│   ├── component-catalog.md
+│   └── state-management.md
+└── infra/                          # Infra 전용
+    ├── aws-spec.md
+    └── monitoring-spec.md
+```
+
+## Skills (`.claude/skills/`) — 행동 기반 워크플로우
+
+| 스킬 | 트리거 | 용도 |
+|------|--------|------|
+| `/develop` | `TICKET-123` | 티켓 기반 개발: 분석 → 개발 → 테스트 → PR |
+| `/deploy` | `v1.2.0` | 운영 배포: 태그 → 배포 요청서 → Slack 알림 |

@@ -5,7 +5,7 @@ import type {
   AgentHandler,
   AgentHandlerContext,
 } from '../../agent-executor/agent-handler.interface';
-import { TasksService } from '../../tasks/tasks.service';
+import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { CriticService } from './services/critic.service';
 import { PlannerService } from './services/planner.service';
 import { StylerService } from './services/styler.service';
@@ -23,7 +23,7 @@ export class DocGeneratorHandler implements AgentHandler {
   private readonly logger = new Logger(DocGeneratorHandler.name);
 
   constructor(
-    private tasksService: TasksService,
+    private tasksService: TaskCommandService,
     private planner: PlannerService,
     private writer: WriterService,
     private styler: StylerService,

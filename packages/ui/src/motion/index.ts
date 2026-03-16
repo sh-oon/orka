@@ -1,1 +1,8 @@
-export { motionPreset, staggerContainer, staggeredFadeUp, staggerItem } from './presets';
+export {
+  motionPreset,
+  presencePreset,
+  staggerContainer,
+  staggeredFadeUp,
+  staggerItem,
+  staggerItemWithExit,
+} from './presets';

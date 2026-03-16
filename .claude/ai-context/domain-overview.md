@@ -4,17 +4,26 @@
 
 ## 현재 아키텍처 Phase
 
-**Phase 0 → Phase 1 전환 중:** 모놀리식 NestJS 서버, 단일 Prisma 스키마
-- **완료:** Agents 모듈 — 클린 아키텍처 (domain/application/infrastructure/presentation), Repository Port 패턴 적용
-- **완료:** Tasks 모듈 — 클린 아키텍처, CQRS (TaskQueryService/TaskCommandService), Repository Port 패턴 적용
-- **완료:** Auth 모듈 — 클린 아키텍처, AuthRepositoryPort, JwtStrategy→infrastructure, Guards/Decorators→presentation
-- **완료:** Plans 모듈 — 클린 아키텍처, PlanRepositoryPort + UsageRepositoryPort, Guards→presentation
-- **완료:** Sessions 모듈 — 클린 아키텍처, SessionRepositoryPort, 순수 함수(serializer)→domain
-- **완료:** SDUI 모듈 — SDUIDataPort 추출, DatabaseService 제거
-- **완료:** Agent Executor — DatabaseService 제거, AgentQueryService/AgentCommandService 사용
-- **완료:** Orchestrator/Resolver — DatabaseService 제거, AgentQueryService 사용
+**Phase 1 완료 + Phase 1.4/Phase 2 진행 중**
+
+### Phase 1 — 백엔드 클린 아키텍처 (완료)
+- **완료:** 모든 도메인 모듈 — 4계층(domain/application/infrastructure/presentation), Repository Port 패턴 적용
+- **완료:** Tasks CQRS (TaskQueryService/TaskCommandService)
 - **완료:** RedisService → Port 추상화 (EventPublisherPort, EventSubscriberPort, CachePort)
-- **유지:** A2A, Export, LLM, File Upload — 이미 서비스 레이어 통해 접근하거나 인프라 모듈로 리팩토링 불필요
+- **완료:** Sessions 1차 클래스 엔티티 승격 (Session 모델, Task.sessionId 필수화)
+
+### Phase 1.4 — 프론트엔드 공유 패키지 추출 (완료)
+- **완료:** `@orka/query-core` — createApiClient 팩토리, 공유 query key, 타입, 커서 기반 무한 쿼리
+- **완료:** `@orka/auth-kit` — createAuthStore 팩토리, userSchema, onAuthChange 콜백 (WebView 지원)
+- **완료:** `@orka/chat-kit` — parseSSEChunk, useSSEStream 훅, SSE 타입
+
+### Phase 2 — CQRS + 이벤트 기반 통신 (진행 중)
+- **완료:** @nestjs/cqrs 설치, DomainEvent 베이스 클래스
+- **완료:** Task 도메인 이벤트 (Created, Completed, Canceled, Failed)
+- **완료:** Agent 도메인 이벤트 (Created, Updated)
+- **완료:** TaskCommandService/AgentCommandService → EventBus 발행
+- **완료:** TaskCompletedHandler (PlansModule) — 이벤트 기반 사용량 추적
+- **예정:** 나머지 모듈 CQRS 전환, 크로스모듈 직접 주입 제거
 
 ## 플랫폼 개요
 
@@ -107,9 +116,9 @@ Orka는 **A2A(Agent-to-Agent) 프로토콜 기반 SaaS 플랫폼**. 사용자가
 
 ```
 User ──┬── Agent ──── AgentSkill
-       │      └───── Task ──┬── TaskMessage
-       │                    ├── TaskArtifact
-       │                    └── TaskStatusHistory
+       │      └───── Session ── Task ──┬── TaskMessage
+       │                               ├── TaskArtifact
+       │                               └── TaskStatusHistory
        ├── Plan ──── PlanAgent
        ├── ApiKey
        ├── OAuthAccount

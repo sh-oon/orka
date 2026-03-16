@@ -24,6 +24,9 @@ packages/prisma      # Prisma schema & generated client
 packages/a2a-types   # A2A 프로토콜 타입 (agent-card, json-rpc, message, task, streaming, sdui, error)
 packages/a2a-client  # A2A protocol client SDK (A2AClient class)
 packages/sdui-types  # SDUI 컴포넌트 트리 타입 (blocks, actions, schema, version)
+packages/query-core  # 공유 TanStack Query 인프라 (createApiClient, query keys, 타입, 무한 쿼리)
+packages/auth-kit    # 공유 인증 로직 (createAuthStore, userSchema, onAuthChange 콜백)
+packages/chat-kit    # 공유 SSE 파싱 (parseSSEChunk, useSSEStream, SSE 타입)
 packages/ui          # React UI 컴포넌트 라이브러리 (45+ components, Storybook)
 packages/utils       # 유틸리티 (cn, cva, debounce, formatDate)
 packages/tokens      # CSS 디자인 토큰 (tokens.css, semantic.css, typography.css)
@@ -58,6 +61,7 @@ pnpm db:studio        # Open Prisma Studio
 
 Internal packages use `@orka/` scope:
 - `@orka/types`, `@orka/ui`, `@orka/prisma`, `@orka/client`
+- `@orka/query-core`, `@orka/auth-kit`, `@orka/chat-kit`
 - `@orka/utils`, `@orka/sdui-types`, `@orka/tokens`
 - `@orka/tsconfig`
 
@@ -141,7 +145,8 @@ tasks/           # 태스크 관리
 - **LLM Integration:** Multi-provider (OpenAI, Anthropic, Google), agent-executor가 LLM 호출 관리
 - **File Storage:** MinIO (S3-compatible) for file uploads
 - **Design Tokens:** @orka/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)
-- **현재 Phase:** Phase 1 (클린 아키텍처 — 백엔드 완료). 모든 도메인 모듈에 4계층(domain/application/infrastructure/presentation) + Repository Port 패턴 적용. DatabaseService/RedisService 직접 의존 제거 완료. 상세: `docs/architecture/msa-clean-architecture-plan.md`
+- **CQRS:** @nestjs/cqrs EventBus로 모듈 간 이벤트 기반 통신. TaskCompleted → PlansModule 사용량 기록 등
+- **현재 Phase:** Phase 1.4 + Phase 2 진행 중. Phase 1(백엔드 클린 아키텍처) 완료, Phase 1.4(프론트엔드 공유 패키지: query-core, auth-kit, chat-kit) 완료, Phase 2(CQRS 인프라 + 도메인 이벤트) 진행 중. 상세: `docs/architecture/msa-clean-architecture-plan.md`
 
 ## AI Context (`.claude/ai-context/`) — 역할별 컨텍스트 로딩
 

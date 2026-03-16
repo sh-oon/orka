@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { AgentCommandService } from './application/agent-command.service';
 import { AgentQueryService } from './application/agent-query.service';
 import { ApiKeyService } from './application/api-key.service';
@@ -10,6 +11,7 @@ import { AgentsController } from './presentation/agents.controller';
 import { ApiKeysController } from './presentation/api-keys.controller';
 
 @Module({
+  imports: [CqrsModule],
   controllers: [AgentsController, ApiKeysController],
   providers: [
     AgentQueryService,

@@ -1,6 +1,11 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { EventBus } from '@nestjs/cqrs';
 import type { TaskState } from '@orka/prisma';
 import { EVENT_PUBLISHER, type EventPublisherPort } from '../../shared/ports/event-publisher.port';
+import { TaskCanceledEvent } from '../domain/events/task-canceled.event';
+import { TaskCompletedEvent } from '../domain/events/task-completed.event';
+import { TaskCreatedEvent } from '../domain/events/task-created.event';
+import { TaskFailedEvent } from '../domain/events/task-failed.event';
 import {
   type CreateArtifactData,
   type CreateTaskData,
@@ -13,12 +18,16 @@ import { TERMINAL_STATES, VALID_TRANSITIONS } from '../domain/task-state';
 export class TaskCommandService {
   constructor(
     @Inject(TASK_REPOSITORY) private taskRepository: TaskRepositoryPort,
-    @Inject(EVENT_PUBLISHER) private eventPublisher: EventPublisherPort
+    @Inject(EVENT_PUBLISHER) private eventPublisher: EventPublisherPort,
+    private eventBus: EventBus
   ) {}
 
   async create(agentId: string, data: Omit<CreateTaskData, 'agentId'>) {
     const task = await this.taskRepository.create({ agentId, ...data });
     await this.publishEvent(agentId, task.id, 'task:created', task);
+    this.eventBus.publish(
+      new TaskCreatedEvent(task.id, agentId, data.userId ?? null, task.sessionId)
+    );
     return task;
   }
 
@@ -45,6 +54,15 @@ export class TaskCommandService {
       },
       final: TERMINAL_STATES.includes(newState),
     });
+
+    if (newState === 'COMPLETED') {
+      this.eventBus.publish(new TaskCompletedEvent(id, task.agentId, task.userId, task.sessionId));
+    } else if (newState === 'CANCELED') {
+      this.eventBus.publish(new TaskCanceledEvent(id, task.agentId, task.userId));
+    } else if (newState === 'FAILED') {
+      const errorMsg = typeof message === 'string' ? message : undefined;
+      this.eventBus.publish(new TaskFailedEvent(id, task.agentId, task.userId, errorMsg));
+    }
 
     return updated;
   }

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { AuthModule } from '../auth/auth.module';
 import { DatabaseModule } from '../database/database.module';
 import { RedisModule } from '../redis/redis.module';
+import { TaskCompletedHandler } from './application/handlers/task-completed.handler';
 import { PlansService } from './application/plans.service';
 import { UsageService } from './application/usage.service';
 import { PLAN_REPOSITORY } from './domain/ports/plan.repository.port';
@@ -12,12 +14,13 @@ import { UsageLimitGuard } from './presentation/guards/usage-limit.guard';
 import { PlansController } from './presentation/plans.controller';
 
 @Module({
-  imports: [DatabaseModule, RedisModule, AuthModule],
+  imports: [CqrsModule, DatabaseModule, RedisModule, AuthModule],
   controllers: [PlansController],
   providers: [
     PlansService,
     UsageService,
     UsageLimitGuard,
+    TaskCompletedHandler,
     { provide: PLAN_REPOSITORY, useClass: PrismaPlanRepository },
     { provide: USAGE_REPOSITORY, useClass: PrismaUsageRepository },
   ],

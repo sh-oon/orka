@@ -22,6 +22,7 @@ model User {
   agents        Agent[]
   apiKeys       ApiKey[]
   tasks         Task[]
+  sessions      Session[]
   usageRecords  UsageRecord[]
   oauthAccounts OAuthAccount[]
 
@@ -96,6 +97,7 @@ model Agent {
   user       User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
   skills     AgentSkill[]
   tasks      Task[]
+  sessions   Session[]
   planAgents PlanAgent[]
 
   @@index([userId])
@@ -131,9 +133,27 @@ enum TaskState {
   @@map("task_state")
 }
 
+model Session {
+  id             String   @id @default(cuid())
+  title          String?
+  userId         String   @map("user_id")
+  agentId        String   @map("agent_id")
+  lastActivityAt DateTime @default(now()) @map("last_activity_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent Agent  @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@index([userId, lastActivityAt])
+  @@index([userId, agentId])
+  @@map("sessions")
+}
+
 model Task {
   id        String    @id @default(cuid())
-  sessionId String?   @map("session_id")
+  sessionId String    @map("session_id")
   state     TaskState @default(SUBMITTED)
   agentId   String    @map("agent_id")
   userId    String?   @map("user_id")
@@ -141,6 +161,7 @@ model Task {
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
+  session       Session             @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   agent         Agent               @relation(fields: [agentId], references: [id], onDelete: Cascade)
   user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
   statusHistory TaskStatusHistory[]

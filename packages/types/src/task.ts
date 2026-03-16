@@ -31,8 +31,8 @@ export interface TaskStatus {
 export interface Task {
   /** Unique identifier for the task. */
   id: string;
-  /** Optional session identifier for grouping related tasks. */
-  sessionId?: string;
+  /** Session identifier for grouping related tasks. */
+  sessionId: string;
   /** The current status of the task. */
   status: TaskStatus;
   /** Optional history of messages exchanged during this task. */

@@ -144,7 +144,7 @@ function SessionsContent() {
             <AnimatePresence>
               {filteredSessions.map((session, index) => (
                 <motion.div
-                  key={session.sessionId}
+                  key={session.id}
                   {...staggeredFadeUp(index)}
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
                   layout

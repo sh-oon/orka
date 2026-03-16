@@ -44,7 +44,7 @@ function getArtifactTypeInfo(artifact: ArtifactSummary) {
 
 export function ArtifactListItem({ artifact }: ArtifactListItemProps) {
   const { icon, label, color } = getArtifactTypeInfo(artifact);
-  const linkId = artifact.sessionId ?? artifact.taskId;
+  const linkId = artifact.sessionId;
 
   return (
     <Link

@@ -46,6 +46,7 @@ import { WebSearchModule } from '../agent-handlers/web-search/web-search.module'
 import { AgentsModule } from '../agents/agents.module';
 import { AuthModule } from '../auth/auth.module';
 import { PlansModule } from '../plans/plans.module';
+import { SessionsModule } from '../sessions/sessions.module';
 import { TasksModule } from '../tasks/tasks.module';
 import { A2AController } from './a2a.controller';
 import { A2AService } from './a2a.service';
@@ -56,6 +57,7 @@ import { ConversationController } from './conversation.controller';
   imports: [
     AgentsModule,
     TasksModule,
+    SessionsModule,
     AuthModule,
     PlansModule,
     AgentExecutorModule.forRoot(

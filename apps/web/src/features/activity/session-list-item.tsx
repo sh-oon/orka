@@ -37,7 +37,7 @@ export function SessionListItem({ session }: SessionListItemProps) {
       to="/chat/$id"
       params={{ id: session.taskId }}
       className="flex items-center gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted/60"
-      data-test-id={`session-item-${session.sessionId}`}
+      data-test-id={`session-item-${session.id}`}
     >
       <Flex
         align="center"

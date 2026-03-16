@@ -12,6 +12,7 @@ import { LlmModule } from './llm/llm.module';
 import { PlansModule } from './plans/plans.module';
 import { RedisModule } from './redis/redis.module';
 import { SDUIModule } from './sdui/sdui.module';
+import { SessionsModule } from './sessions/sessions.module';
 import { TasksModule } from './tasks/tasks.module';
 
 @Module({
@@ -26,6 +27,7 @@ import { TasksModule } from './tasks/tasks.module';
     AuthModule,
     AgentsModule,
     TasksModule,
+    SessionsModule,
     A2AModule,
     SDUIModule,
     PlansModule,

@@ -1,38 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { SSEEvent } from '@orka/chat-kit';
+import { parseSSEChunk } from '@orka/chat-kit';
 import type { Artifact, Message, Part, Task, TaskStatus } from '@orka/types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRequireAuth } from '@/hooks/use-require-auth';
 import { API_URL, apiClient } from '@/lib/api-client';
-import { taskKeys, usageKeys, useAgents } from '@/queries';
+import { sessionKeys, taskKeys, usageKeys, useAgents } from '@/queries';
 import type { ChatMessage } from '@/types/chat';
-
-// ---------------------------------------------------------------------------
-// SSE parser
-// ---------------------------------------------------------------------------
-
-interface SSEEvent {
-  event: string;
-  data: string;
-}
-
-function parseSSEChunk(buffer: string): { events: SSEEvent[]; remaining: string } {
-  const events: SSEEvent[] = [];
-  const blocks = buffer.split('\n\n');
-  const remaining = blocks.pop() ?? '';
-
-  for (const block of blocks) {
-    if (!block.trim()) continue;
-    let event = 'message';
-    let data = '';
-    for (const line of block.split('\n')) {
-      if (line.startsWith('event: ')) event = line.slice(7);
-      else if (line.startsWith('data: ')) data = line.slice(6);
-    }
-    if (data) events.push({ event, data });
-  }
-
-  return { events, remaining };
-}
 
 // ---------------------------------------------------------------------------
 // History → ChatMessage conversion
@@ -147,7 +121,7 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
               setSessionId(data.sessionId as string);
             }
             queryClient.invalidateQueries({ queryKey: taskKeys.all });
-            queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+            queryClient.invalidateQueries({ queryKey: sessionKeys.all });
             break;
 
           case 'task:message':
@@ -208,7 +182,7 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
             if (data.final) {
               setIsSending(false);
               queryClient.invalidateQueries({ queryKey: taskKeys.all });
-              queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+              queryClient.invalidateQueries({ queryKey: sessionKeys.all });
               queryClient.invalidateQueries({ queryKey: usageKeys.me });
             }
             break;
@@ -217,7 +191,7 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
           case 'done':
             setIsSending(false);
             queryClient.invalidateQueries({ queryKey: taskKeys.all });
-            queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+            queryClient.invalidateQueries({ queryKey: sessionKeys.all });
             queryClient.invalidateQueries({ queryKey: usageKeys.me });
             break;
         }
@@ -334,7 +308,7 @@ export function useChat({ resumeTaskId }: UseChatOptions = {}) {
       try {
         await apiClient.post(`tasks/${currentTaskId}/cancel`);
         queryClient.invalidateQueries({ queryKey: taskKeys.all });
-        queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+        queryClient.invalidateQueries({ queryKey: sessionKeys.all });
       } catch {
         // Task may already be in terminal state
       }

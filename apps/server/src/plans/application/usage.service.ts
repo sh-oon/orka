@@ -1,5 +1,5 @@
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import { RedisService } from '../../redis/redis.service';
+import { CACHE_PORT, type CachePort } from '../../shared/ports/cache.port';
 import type { UsageRepositoryPort } from '../domain/ports/usage.repository.port';
 import { USAGE_REPOSITORY } from '../domain/ports/usage.repository.port';
 
@@ -8,7 +8,7 @@ export class UsageService {
   constructor(
     @Inject(USAGE_REPOSITORY)
     private readonly usageRepository: UsageRepositoryPort,
-    private readonly redis: RedisService
+    @Inject(CACHE_PORT) private readonly cache: CachePort
   ) {}
 
   async recordUsage(userId: string): Promise<void> {
@@ -50,7 +50,7 @@ export class UsageService {
     monthlyCount: number;
   }> {
     const cacheKey = `usage:${userId}`;
-    const cached = await this.redis.getClient().get(cacheKey);
+    const cached = await this.cache.get(cacheKey);
     if (cached) return JSON.parse(cached);
 
     const today = this.todayDate();
@@ -62,7 +62,7 @@ export class UsageService {
     ]);
 
     const result = { dailyCount, monthlyCount };
-    await this.redis.getClient().set(cacheKey, JSON.stringify(result), 'EX', 60);
+    await this.cache.set(cacheKey, JSON.stringify(result), 60);
     return result;
   }
 
@@ -99,6 +99,6 @@ export class UsageService {
   }
 
   private async invalidateCache(userId: string): Promise<void> {
-    await this.redis.getClient().del(`usage:${userId}`);
+    await this.cache.del(`usage:${userId}`);
   }
 }

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Inject,
   Logger,
   Param,
   Post,
@@ -30,8 +31,8 @@ import { FileParserService } from '../file-upload/file-parser.service';
 import { MinioService } from '../file-upload/minio.service';
 import { UsageService } from '../plans/application/usage.service';
 import { UsageLimitGuard } from '../plans/presentation/guards/usage-limit.guard';
-import { RedisService } from '../redis/redis.service';
 import { SessionsService } from '../sessions/application/sessions.service';
+import { EVENT_SUBSCRIBER, type EventSubscriberPort } from '../shared/ports/event-subscriber.port';
 import { TaskCommandService } from '../tasks/application/task-command.service';
 import { TaskQueryService } from '../tasks/application/task-query.service';
 import { TERMINAL_STATES } from '../tasks/domain/task-state';
@@ -53,7 +54,7 @@ export class ConversationController {
     private sessionsService: SessionsService,
     private agentQueryService: AgentQueryService,
     private agentExecutor: AgentExecutorService,
-    private redis: RedisService,
+    @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort,
     private minioService: MinioService,
     private fileParserService: FileParserService,
     private usageService: UsageService
@@ -92,7 +93,7 @@ export class ConversationController {
     setupSseStream({
       res,
       channel: `orka:${agentId}:${result.taskId}`,
-      redis: this.redis,
+      eventSubscriber: this.eventSubscriber,
       logger: this.logger,
       onMessage: (parsed: unknown) => {
         const event = parsed as { event: string; data: Record<string, unknown> };

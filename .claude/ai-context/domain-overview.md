@@ -13,7 +13,8 @@
 - **완료:** SDUI 모듈 — SDUIDataPort 추출, DatabaseService 제거
 - **완료:** Agent Executor — DatabaseService 제거, AgentQueryService/AgentCommandService 사용
 - **완료:** Orchestrator/Resolver — DatabaseService 제거, AgentQueryService 사용
-- **유지:** A2A, Export, LLM, Redis, File Upload — 이미 서비스 레이어 통해 접근하거나 인프라 모듈로 리팩토링 불필요
+- **완료:** RedisService → Port 추상화 (EventPublisherPort, EventSubscriberPort, CachePort)
+- **유지:** A2A, Export, LLM, File Upload — 이미 서비스 레이어 통해 접근하거나 인프라 모듈로 리팩토링 불필요
 
 ## 플랫폼 개요
 

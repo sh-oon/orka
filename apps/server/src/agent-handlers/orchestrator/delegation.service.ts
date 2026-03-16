@@ -1,8 +1,11 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import type { Prisma } from '@orka/prisma';
 import { AgentExecutorService } from '../../agent-executor/agent-executor.service';
-import { RedisService } from '../../redis/redis.service';
+import {
+  EVENT_SUBSCRIBER,
+  type EventSubscriberPort,
+} from '../../shared/ports/event-subscriber.port';
 import { TaskCommandService } from '../../tasks/application/task-command.service';
 import { TaskQueryService } from '../../tasks/application/task-query.service';
 import type { DelegationResult } from './types';
@@ -20,7 +23,7 @@ export class DelegationService implements OnModuleInit {
     private moduleRef: ModuleRef,
     private taskQueryService: TaskQueryService,
     private taskCommandService: TaskCommandService,
-    private redis: RedisService
+    @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort
   ) {}
 
   onModuleInit() {
@@ -49,7 +52,7 @@ export class DelegationService implements OnModuleInit {
 
     return new Promise<DelegationResult>((resolve) => {
       const timeout = setTimeout(async () => {
-        await this.redis.unsubscribe(channel);
+        await this.eventSubscriber.unsubscribe(channel);
         this.logger.warn(`Delegation timeout for sub-task ${subTask.id}`);
         resolve(result);
       }, DELEGATION_TIMEOUT_MS);
@@ -89,7 +92,7 @@ export class DelegationService implements OnModuleInit {
             // Sub-task reached terminal state
             if (parsed.data?.final) {
               clearTimeout(timeout);
-              await this.redis.unsubscribe(channel);
+              await this.eventSubscriber.unsubscribe(channel);
               result.success = parsed.data.status?.state === 'COMPLETED';
               resolve(result);
             }
@@ -100,7 +103,7 @@ export class DelegationService implements OnModuleInit {
       };
 
       // Subscribe BEFORE executing handler (no race condition)
-      this.redis.subscribe(channel, onMessage).then(() => {
+      this.eventSubscriber.subscribe(channel, onMessage).then(() => {
         this.agentExecutor.executeAsync(targetAgentId, subTask.id, userMessage, messageParts);
       });
     });

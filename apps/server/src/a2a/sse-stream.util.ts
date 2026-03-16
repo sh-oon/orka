@@ -1,6 +1,6 @@
 import type { Logger } from '@nestjs/common';
 import type { Response } from 'express';
-import type { RedisService } from '../redis/redis.service';
+import type { EventSubscriberPort } from '../shared/ports/event-subscriber.port';
 
 const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const DEFAULT_HEARTBEAT_MS = 30 * 1000; // 30 seconds
@@ -10,8 +10,8 @@ export interface SseStreamOptions {
   res: Response;
   /** Redis pub/sub channel to subscribe to. */
   channel: string;
-  /** Redis service instance for subscribe/unsubscribe. */
-  redis: RedisService;
+  /** Event subscriber for subscribe/unsubscribe. */
+  eventSubscriber: EventSubscriberPort;
   /**
    * Callback invoked for each Redis message.
    * Return `true` if this is the final message and the stream should close.
@@ -39,7 +39,7 @@ export function setupSseStream(options: SseStreamOptions): void {
   const {
     res,
     channel,
-    redis,
+    eventSubscriber,
     onMessage,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     heartbeatMs = DEFAULT_HEARTBEAT_MS,
@@ -61,7 +61,7 @@ export function setupSseStream(options: SseStreamOptions): void {
     isClosed = true;
     clearTimeout(timeoutTimer);
     clearInterval(heartbeatTimer);
-    await redis.unsubscribe(channel, redisCallback);
+    await eventSubscriber.unsubscribe(channel, redisCallback);
     res.end();
   };
 
@@ -89,7 +89,7 @@ export function setupSseStream(options: SseStreamOptions): void {
   }, heartbeatMs);
 
   // Subscribe, then listen for client close
-  redis.subscribe(channel, redisCallback);
+  eventSubscriber.subscribe(channel, redisCallback);
 
   res.on('close', () => {
     cleanup();

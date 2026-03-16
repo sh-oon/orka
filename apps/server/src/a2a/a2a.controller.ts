@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Inject,
   Logger,
   Param,
   Post,
@@ -13,7 +14,7 @@ import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@ne
 import type { JSONRPCRequest } from '@orka/types';
 import type { Response } from 'express';
 import { ApiKeyGuard } from '../agents/presentation/guards/api-key.guard';
-import { RedisService } from '../redis/redis.service';
+import { EVENT_SUBSCRIBER, type EventSubscriberPort } from '../shared/ports/event-subscriber.port';
 import { A2AService } from './a2a.service';
 import { setupSseStream } from './sse-stream.util';
 
@@ -25,7 +26,7 @@ export class A2AController {
 
   constructor(
     private a2aService: A2AService,
-    private redis: RedisService
+    @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort
   ) {}
 
   @Post(':agentId')
@@ -62,7 +63,7 @@ export class A2AController {
     setupSseStream({
       res,
       channel: `orka:${agentId}:${taskId}`,
-      redis: this.redis,
+      eventSubscriber: this.eventSubscriber,
       logger: this.logger,
       onMessage: (parsed: unknown) => {
         const event = parsed as { event: string; data: Record<string, unknown> };

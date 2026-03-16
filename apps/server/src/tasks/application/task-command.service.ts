@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { TaskState } from '@orka/prisma';
-import { RedisService } from '../../redis/redis.service';
+import { EVENT_PUBLISHER, type EventPublisherPort } from '../../shared/ports/event-publisher.port';
 import {
   type CreateArtifactData,
   type CreateTaskData,
@@ -13,7 +13,7 @@ import { TERMINAL_STATES, VALID_TRANSITIONS } from '../domain/task-state';
 export class TaskCommandService {
   constructor(
     @Inject(TASK_REPOSITORY) private taskRepository: TaskRepositoryPort,
-    private redis: RedisService
+    @Inject(EVENT_PUBLISHER) private eventPublisher: EventPublisherPort
   ) {}
 
   async create(agentId: string, data: Omit<CreateTaskData, 'agentId'>) {
@@ -97,7 +97,7 @@ export class TaskCommandService {
 
   private async publishEvent(agentId: string, taskId: string, event: string, data: unknown) {
     const channel = `orka:${agentId}:${taskId}`;
-    await this.redis.publish(
+    await this.eventPublisher.publish(
       channel,
       JSON.stringify({ event, data, timestamp: new Date().toISOString() })
     );

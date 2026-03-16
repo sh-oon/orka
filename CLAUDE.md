@@ -145,8 +145,8 @@ tasks/           # 태스크 관리
 - **LLM Integration:** Multi-provider (OpenAI, Anthropic, Google), agent-executor가 LLM 호출 관리
 - **File Storage:** MinIO (S3-compatible) for file uploads
 - **Design Tokens:** @orka/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)
-- **CQRS:** @nestjs/cqrs EventBus로 모듈 간 이벤트 기반 통신. TaskCompleted → PlansModule 사용량 기록 등
-- **현재 Phase:** Phase 1.4 + Phase 2 진행 중. Phase 1(백엔드 클린 아키텍처) 완료, Phase 1.4(프론트엔드 공유 패키지: query-core, auth-kit, chat-kit) 완료, Phase 2(CQRS 인프라 + 도메인 이벤트) 진행 중. 상세: `docs/architecture/msa-clean-architecture-plan.md`
+- **CQRS:** @nestjs/cqrs EventBus로 모듈 간 이벤트 기반 통신. TaskCreated/TaskResumed → 실행 트리거, TaskCompleted → PlansModule 사용량 기록 등
+- **현재 Phase:** Phase 2 완료. Phase 1(백엔드 클린 아키텍처) 완료, Phase 1.4(프론트엔드 공유 패키지: query-core, auth-kit, chat-kit) 완료, Phase 2(CQRS + 이벤트 기반 실행 디커플링) 완료. 상세: `docs/architecture/msa-clean-architecture-plan.md`
 
 ## AI Context (`.claude/ai-context/`) — 역할별 컨텍스트 로딩
 

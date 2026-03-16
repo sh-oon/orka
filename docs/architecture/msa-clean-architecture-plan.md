@@ -580,26 +580,30 @@ export const ArtifactRenderer = ({ artifact }: { artifact: TaskArtifact }) => {
 
 **목표**: 모듈 간 직접 의존을 이벤트/메시지 기반으로 전환
 
-#### 2.1 NestJS CQRS 도입
+#### 2.1 NestJS CQRS 인프라 + 도메인 이벤트
 
-- [ ] `@nestjs/cqrs` 패키지 추가
-- [ ] Command Bus: CreateAgentCommand, CreateTaskCommand, CreateSessionCommand 등
-- [ ] Query Bus: GetAgentQuery, ListTasksQuery, ListSessionsQuery 등
-- [ ] Event Bus: AgentCreatedEvent, TaskCompletedEvent, SessionCreatedEvent 등
+- [x] `@nestjs/cqrs` 패키지 추가, DomainEvent 베이스 클래스
+- [x] Task 도메인 이벤트: TaskCreatedEvent, TaskCompletedEvent, TaskCanceledEvent, TaskFailedEvent
+- [x] Agent 도메인 이벤트: AgentCreatedEvent, AgentUpdatedEvent
+- [x] TaskCommandService/AgentCommandService → EventBus 발행
+- [x] TaskCompletedHandler (PlansModule) — 이벤트 기반 사용량 추적
 
-#### 2.2 모듈 간 통신 리팩토링
+#### 2.2 이벤트 기반 실행 디커플링 (Hybrid 접근)
 
-```
-Before: TasksService.constructor(private agentsService: AgentsService)
-After:  TasksService → CommandBus.execute(new ValidateAgentCommand(agentId))
-```
+> **아키텍처 결정:** CommandBus/QueryBus 전면 도입 대신, 기존 Service + EventBus 하이브리드 유지.
+> A2A/Conversation은 동기 요청-응답 흐름이라 Command 패턴 이점이 없음.
+> 실질적 가치는 도메인 이벤트를 통한 크로스모듈 사이드이펙트 분리.
 
-- [ ] TasksModule ↔ AgentsModule 직접 의존 제거
-- [ ] SessionsModule ↔ TasksModule 이벤트 기반 전환
-- [ ] A2AModule ↔ TasksModule 이벤트 기반 전환
-- [ ] PlansModule ← TaskCompletedEvent 구독 (사용량 기록)
+- [x] TaskCreatedEvent 확장 — userMessage, messageParts 필드 추가
+- [x] TaskResumedEvent 신규 — INPUT_REQUIRED→WORKING 전환 시 실행 재개 이벤트
+- [x] ExecuteOnTaskEventHandler 신규 — TaskCreatedEvent/TaskResumedEvent → executeAsync() 트리거
+- [x] A2AService에서 AgentExecutorService 직접 의존 제거 (이벤트 기반 전환)
+- [x] ConversationController에서 AgentExecutorService 직접 의존 제거 (이벤트 기반 전환)
+- [x] ConversationController에서 UsageService 중복 호출 제거 (TaskCompletedHandler에 위임)
+- [x] TaskFailedHandler (PlansModule) — 실패 로깅 + 관찰성
+- [x] TaskCanceledHandler (PlansModule) — 취소 로깅 + 관찰성
 
-#### 2.3 이벤트 스토어 (선택사항)
+#### 2.3 이벤트 스토어 (선택사항 — 미진행)
 
 - [ ] Task 상태 변경을 이벤트 소싱으로 전환 검토
 - [ ] TaskStatusHistory를 이벤트 스토어로 활용

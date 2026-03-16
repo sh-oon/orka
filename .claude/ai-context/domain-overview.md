@@ -17,13 +17,17 @@
 - **완료:** `@orka/auth-kit` — createAuthStore 팩토리, userSchema, onAuthChange 콜백 (WebView 지원)
 - **완료:** `@orka/chat-kit` — parseSSEChunk, useSSEStream 훅, SSE 타입
 
-### Phase 2 — CQRS + 이벤트 기반 통신 (진행 중)
+### Phase 2 — CQRS + 이벤트 기반 실행 디커플링 (완료)
 - **완료:** @nestjs/cqrs 설치, DomainEvent 베이스 클래스
-- **완료:** Task 도메인 이벤트 (Created, Completed, Canceled, Failed)
+- **완료:** Task 도메인 이벤트 (Created, Completed, Canceled, Failed, Resumed)
 - **완료:** Agent 도메인 이벤트 (Created, Updated)
 - **완료:** TaskCommandService/AgentCommandService → EventBus 발행
 - **완료:** TaskCompletedHandler (PlansModule) — 이벤트 기반 사용량 추적
-- **예정:** 나머지 모듈 CQRS 전환, 크로스모듈 직접 주입 제거
+- **완료:** TaskFailedHandler, TaskCanceledHandler (PlansModule) — 로깅/관찰성
+- **완료:** ExecuteOnTaskEventHandler — TaskCreatedEvent/TaskResumedEvent → 자동 실행 트리거
+- **완료:** A2AService, ConversationController에서 AgentExecutorService 직접 의존 제거 (이벤트 기반 전환)
+- **완료:** ConversationController UsageService 중복 차감 제거 (TaskCompletedHandler에 위임)
+- **아키텍처 결정:** Hybrid 접근 — Service + EventBus. CommandBus/QueryBus 전면 도입 대신 실질적 가치가 있는 이벤트 기반 사이드이펙트 분리에 집중
 
 ## 플랫폼 개요
 
@@ -131,14 +135,18 @@ User ──┬── Agent ──── AgentSkill
 Client → POST /a2a/:agentId (JSON-RPC 2.0)
   → A2AService.handleJsonRpc()
     → method: "message/send"
-      → TasksService.createOrResume()
-      → AgentExecutor.executeAsync() [비동기, setImmediate]
-        → HandlerRegistry.getHandler(agent)
-        → Handler.handle(task, messages)
-        → LLM 호출
-        → OutputAgentService.process(result)
-        → TasksService.updateState()
-        → Redis pub/sub → SSE 스트리밍
+      → TaskCommandService.create() / transition()
+        → EventBus.publish(TaskCreatedEvent / TaskResumedEvent)
+          → ExecuteOnTaskEventHandler
+            → AgentExecutor.executeAsync() [비동기, setImmediate]
+              → HandlerRegistry.getHandler(agent)
+              → Handler.handle(task, messages)
+              → LLM 호출
+              → OutputAgentService.process(result)
+              → TaskCommandService.transition(COMPLETED)
+                → EventBus.publish(TaskCompletedEvent)
+                  → TaskCompletedHandler → UsageService.recordUsage()
+              → Redis pub/sub → SSE 스트리밍
 ```
 
 ## 서비스 간 통신 (목표 Phase 3)

@@ -1,3 +1,4 @@
+import { usageKeys } from '@orka/query-core';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
@@ -15,9 +16,7 @@ interface MyUsage {
   monthlyLimit: number;
 }
 
-export const usageKeys = {
-  me: ['usage', 'me'] as const,
-};
+export { usageKeys };
 
 export function useMyUsage() {
   return useQuery({

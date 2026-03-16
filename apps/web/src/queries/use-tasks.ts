@@ -1,4 +1,6 @@
-import type { Artifact, Task } from '@orka/types';
+import type { ArtifactSummary, CursorPaginatedResponse, SessionSummary } from '@orka/query-core';
+import { sessionKeys, taskKeys } from '@orka/query-core';
+import type { Task } from '@orka/types';
 import {
   useMutation,
   useQueryClient,
@@ -7,51 +9,9 @@ import {
 } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
-interface TaskListResponse {
-  data: Task[];
-  nextCursor: string | null;
-}
+export type { ArtifactSummary, SessionSummary };
 
-export interface SessionSummary {
-  sessionId: string;
-  taskId: string;
-  preview: string;
-  status: string;
-  timestamp: string;
-  createdAt: string;
-  taskCount: number;
-  artifactCount: number;
-  usageCount: number;
-}
-
-interface SessionListResponse {
-  data: SessionSummary[];
-  nextCursor: string | null;
-}
-
-export interface ArtifactSummary {
-  id: string;
-  name: string | null;
-  description: string | null;
-  parts: Artifact['parts'];
-  index: number;
-  taskId: string;
-  sessionId: string | null;
-  createdAt: string;
-}
-
-interface ArtifactListResponse {
-  data: ArtifactSummary[];
-  nextCursor: string | null;
-}
-
-export const taskKeys = {
-  all: ['tasks'] as const,
-  sessions: ['tasks', 'sessions'] as const,
-  artifacts: ['tasks', 'artifacts'] as const,
-  byAgent: (agentId: string) => ['tasks', 'agent', agentId] as const,
-  detail: (id: string) => ['tasks', id] as const,
-};
+export { sessionKeys, taskKeys };
 
 export function useMyTasks() {
   return useSuspenseInfiniteQuery({
@@ -59,7 +19,7 @@ export function useMyTasks() {
     queryFn: async ({ pageParam }) => {
       const searchParams: Record<string, string> = {};
       if (pageParam) searchParams.cursor = pageParam;
-      return apiClient.get('tasks', { searchParams }).json<TaskListResponse>();
+      return apiClient.get('tasks', { searchParams }).json<CursorPaginatedResponse<Task>>();
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -89,11 +49,13 @@ export function useTask(id: string) {
 
 export function useSessions() {
   return useSuspenseInfiniteQuery({
-    queryKey: taskKeys.sessions,
+    queryKey: sessionKeys.all,
     queryFn: async ({ pageParam }) => {
       const searchParams: Record<string, string> = {};
       if (pageParam) searchParams.cursor = pageParam;
-      return apiClient.get('tasks/sessions', { searchParams }).json<SessionListResponse>();
+      return apiClient
+        .get('sessions', { searchParams })
+        .json<CursorPaginatedResponse<SessionSummary>>();
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -106,7 +68,9 @@ export function useUserArtifacts() {
     queryFn: async ({ pageParam }) => {
       const searchParams: Record<string, string> = {};
       if (pageParam) searchParams.cursor = pageParam;
-      return apiClient.get('tasks/artifacts', { searchParams }).json<ArtifactListResponse>();
+      return apiClient
+        .get('tasks/artifacts', { searchParams })
+        .json<CursorPaginatedResponse<ArtifactSummary>>();
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -122,7 +86,7 @@ export function useDeleteTasks() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: taskKeys.all });
-      queryClient.invalidateQueries({ queryKey: taskKeys.sessions });
+      queryClient.invalidateQueries({ queryKey: sessionKeys.all });
       queryClient.invalidateQueries({ queryKey: taskKeys.artifacts });
     },
   });

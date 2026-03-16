@@ -1,24 +1,11 @@
-import type { AgentCard } from '@orka/types';
+import type { AgentRecord } from '@orka/query-core';
+import { agentKeys } from '@orka/query-core';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 
-export const agentKeys = {
-  all: ['agents'] as const,
-  public: ['agents', 'public'] as const,
-  detail: (id: string) => ['agents', id] as const,
-};
+export type { AgentRecord };
 
-export interface AgentRecord {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-  version: string;
-  capabilities: AgentCard['capabilities'];
-  skills: AgentCard['skills'];
-  isPublic: boolean;
-  createdAt: string;
-}
+export { agentKeys };
 
 /** 모든 에이전트 조회 */
 export function useAgents() {

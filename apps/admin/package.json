@@ -11,6 +11,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@orka/auth-kit": "workspace:*",
+    "@orka/chat-kit": "workspace:*",
+    "@orka/query-core": "workspace:*",
     "@orka/tokens": "workspace:*",
     "@orka/utils": "workspace:*",
     "@orka/types": "workspace:*",

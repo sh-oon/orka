@@ -14,6 +14,10 @@ export interface CreateTaskData {
   sessionId: string;
   message?: { role: string; parts: unknown; metadata?: unknown };
   metadata?: unknown;
+  /** For event dispatch only — not persisted to DB. */
+  userMessage?: string;
+  /** For event dispatch only — not persisted to DB. */
+  messageParts?: unknown;
 }
 
 export interface CreateArtifactData {

@@ -5,7 +5,9 @@ export class TaskCreatedEvent extends DomainEvent {
     public readonly taskId: string,
     public readonly agentId: string,
     public readonly userId: string | null,
-    public readonly sessionId: string
+    public readonly sessionId: string,
+    public readonly userMessage: string,
+    public readonly messageParts: unknown
   ) {
     super();
   }

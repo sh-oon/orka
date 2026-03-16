@@ -6,6 +6,7 @@ import { TaskCanceledEvent } from '../domain/events/task-canceled.event';
 import { TaskCompletedEvent } from '../domain/events/task-completed.event';
 import { TaskCreatedEvent } from '../domain/events/task-created.event';
 import { TaskFailedEvent } from '../domain/events/task-failed.event';
+import { TaskResumedEvent } from '../domain/events/task-resumed.event';
 import {
   type CreateArtifactData,
   type CreateTaskData,
@@ -26,12 +27,24 @@ export class TaskCommandService {
     const task = await this.taskRepository.create({ agentId, ...data });
     await this.publishEvent(agentId, task.id, 'task:created', task);
     this.eventBus.publish(
-      new TaskCreatedEvent(task.id, agentId, data.userId ?? null, task.sessionId)
+      new TaskCreatedEvent(
+        task.id,
+        agentId,
+        data.userId ?? null,
+        task.sessionId,
+        data.userMessage ?? '',
+        data.messageParts ?? []
+      )
     );
     return task;
   }
 
-  async transition(id: string, newState: TaskState, message?: unknown) {
+  async transition(
+    id: string,
+    newState: TaskState,
+    message?: unknown,
+    resumeContext?: { userMessage: string; messageParts: unknown }
+  ) {
     const task = await this.taskRepository.findState(id);
     if (!task) throw new NotFoundException('Task not found');
 
@@ -62,6 +75,15 @@ export class TaskCommandService {
     } else if (newState === 'FAILED') {
       const errorMsg = typeof message === 'string' ? message : undefined;
       this.eventBus.publish(new TaskFailedEvent(id, task.agentId, task.userId, errorMsg));
+    } else if (newState === 'WORKING' && task.state === 'INPUT_REQUIRED' && resumeContext) {
+      this.eventBus.publish(
+        new TaskResumedEvent(
+          id,
+          task.agentId,
+          resumeContext.userMessage,
+          resumeContext.messageParts
+        )
+      );
     }
 
     return updated;

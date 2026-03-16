@@ -9,7 +9,6 @@ import {
   type TaskQueryParams,
   type TaskSendParams,
 } from '@orka/types';
-import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentQueryService } from '../agents/application/agent-query.service';
 import { SessionsService } from '../sessions/application/sessions.service';
 import { TaskCommandService } from '../tasks/application/task-command.service';
@@ -26,8 +25,7 @@ export class A2AService {
     private taskQueryService: TaskQueryService,
     private taskCommandService: TaskCommandService,
     private sessionsService: SessionsService,
-    private agentQueryService: AgentQueryService,
-    private agentExecutor: AgentExecutorService
+    private agentQueryService: AgentQueryService
   ) {}
 
   async handleJsonRpc(agentId: string, request: JSONRPCRequest): Promise<JSONRPCResponse> {
@@ -91,8 +89,9 @@ export class A2AService {
             metadata: params.message.metadata as unknown as Prisma.InputJsonValue | undefined,
           },
           metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+          userMessage: userText,
+          messageParts,
         });
-        this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
       } else {
         await this.taskCommandService.addMessage(
           existing.id,
@@ -102,8 +101,10 @@ export class A2AService {
         );
 
         if (existing.state === TaskState.INPUT_REQUIRED) {
-          await this.taskCommandService.transition(existing.id, TaskState.WORKING);
-          this.agentExecutor.executeAsync(agentId, existing.id, userText, messageParts);
+          await this.taskCommandService.transition(existing.id, TaskState.WORKING, undefined, {
+            userMessage: userText,
+            messageParts,
+          });
         }
         task = await this.taskQueryService.findOne(existing.id);
       }
@@ -126,8 +127,9 @@ export class A2AService {
             }
           : undefined,
         metadata: params.metadata as unknown as Prisma.InputJsonValue | undefined,
+        userMessage: userText,
+        messageParts,
       });
-      this.agentExecutor.executeAsync(agentId, task.id, userText, messageParts);
     }
 
     return this.successResponse(request.id, serializeTaskDetail(task));

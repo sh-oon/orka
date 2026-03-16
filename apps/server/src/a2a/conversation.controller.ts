@@ -23,13 +23,11 @@ import {
 import type { Prisma } from '@orka/prisma';
 import { TaskState } from '@orka/prisma';
 import type { Response } from 'express';
-import { AgentExecutorService } from '../agent-executor/agent-executor.service';
 import { AgentQueryService } from '../agents/application/agent-query.service';
 import type { AuthenticatedRequest } from '../auth/domain/auth.types';
 import { JwtAuthGuard } from '../auth/presentation/guards/jwt-auth.guard';
 import { FileParserService } from '../file-upload/file-parser.service';
 import { MinioService } from '../file-upload/minio.service';
-import { UsageService } from '../plans/application/usage.service';
 import { UsageLimitGuard } from '../plans/presentation/guards/usage-limit.guard';
 import { SessionsService } from '../sessions/application/sessions.service';
 import { EVENT_SUBSCRIBER, type EventSubscriberPort } from '../shared/ports/event-subscriber.port';
@@ -53,11 +51,9 @@ export class ConversationController {
     private taskCommandService: TaskCommandService,
     private sessionsService: SessionsService,
     private agentQueryService: AgentQueryService,
-    private agentExecutor: AgentExecutorService,
     @Inject(EVENT_SUBSCRIBER) private eventSubscriber: EventSubscriberPort,
     private minioService: MinioService,
-    private fileParserService: FileParserService,
-    private usageService: UsageService
+    private fileParserService: FileParserService
   ) {}
 
   @Post(':agentId')
@@ -78,18 +74,18 @@ export class ConversationController {
     await this.agentQueryService.findOneEntity(agentId);
 
     const { userMessage, messageParts } = await this.buildMessageParts(body.message, file);
+
+    // Create/resolve task — fires domain events, but executeAsync runs via setImmediate (next tick)
     const result = await this.resolveOrCreateTask(
       agentId,
       req.user.id,
       body.taskId,
       body.sessionId,
+      userMessage,
       messageParts
     );
 
-    // Record usage
-    await this.usageService.recordUsage(req.user.id);
-
-    // Set up SSE and send taskId + sessionId as first event
+    // Set up SSE and subscribe to the task channel
     setupSseStream({
       res,
       channel: `orka:${agentId}:${result.taskId}`,
@@ -107,13 +103,10 @@ export class ConversationController {
       },
     });
 
-    // Send taskId + sessionId as first event after SSE setup
+    // Send taskId + sessionId as first event — executeAsync hasn't started yet (setImmediate)
     res.write(
       `event: task:init\ndata: ${JSON.stringify({ id: result.taskId, sessionId: result.sessionId })}\n\n`
     );
-
-    // Execute handler — all events will be captured since we subscribed first
-    this.agentExecutor.executeAsync(agentId, result.taskId, userMessage, messageParts);
   }
 
   /**
@@ -160,6 +153,7 @@ export class ConversationController {
     userId: string,
     existingTaskId: string | undefined,
     clientSessionId: string | undefined,
+    userMessage: string,
     messageParts: Prisma.InputJsonValue
   ): Promise<{ taskId: string; sessionId: string }> {
     if (existingTaskId) {
@@ -172,6 +166,8 @@ export class ConversationController {
           userId,
           sessionId,
           message: { role: 'user', parts: messageParts },
+          userMessage,
+          messageParts,
         });
         return { taskId: created.id, sessionId };
       }
@@ -179,7 +175,10 @@ export class ConversationController {
       await this.taskCommandService.addMessage(task.id, 'user', messageParts);
 
       if (task.state === TaskState.INPUT_REQUIRED) {
-        await this.taskCommandService.transition(task.id, TaskState.WORKING);
+        await this.taskCommandService.transition(task.id, TaskState.WORKING, undefined, {
+          userMessage,
+          messageParts,
+        });
       }
 
       return { taskId: task.id, sessionId };
@@ -194,6 +193,8 @@ export class ConversationController {
       userId,
       sessionId: session.id,
       message: { role: 'user', parts: messageParts },
+      userMessage,
+      messageParts,
     });
     return { taskId: created.id, sessionId: session.id };
   }

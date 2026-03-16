@@ -141,3 +141,47 @@ tasks/           # 태스크 관리
 - **LLM Integration:** Multi-provider (OpenAI, Anthropic, Google), agent-executor가 LLM 호출 관리
 - **File Storage:** MinIO (S3-compatible) for file uploads
 - **Design Tokens:** @orka/tokens에서 CSS custom properties로 관리 (tokens, semantic, typography)
+- **현재 Phase:** Phase 1 (클린 아키텍처 — 백엔드 완료). 모든 도메인 모듈에 4계층(domain/application/infrastructure/presentation) + Repository Port 패턴 적용. DatabaseService/RedisService 직접 의존 제거 완료. 상세: `docs/architecture/msa-clean-architecture-plan.md`
+
+## AI Context (`.claude/ai-context/`) — 역할별 컨텍스트 로딩
+
+지식 기반 컨텍스트. 역할에 따라 로딩 전략이 다르다. 상세 규칙은 `.claude/rules/ai-context.md` 참조.
+
+| 역할 | 로딩 전략 | 로딩 대상 | 목적 |
+|------|----------|----------|------|
+| **PO** | 선택적 지연로딩 | CLAUDE.md만 | 비즈니스 소통, 비개발자 답변 |
+| **TPM** | 선택적 지연로딩 | CLAUDE.md + `domain-overview.md` (9개 BC) | 아키텍처 파악, 필요시 지연로딩 |
+| **Backend** | 완전 로딩 | `domain-overview.md` + 대상 서비스의 모든 문서 | 깊은 기술 이해 기반 설계·개발 |
+| **Frontend** | 완전 로딩 | `frontend/*` | UI/UX 집중 설계·개발 |
+| **Infra** | 선택적 지연로딩 | `infra/*` + MCP API 인터페이스 | 개발팀 운영 효율화 |
+
+### 디렉토리 구조
+
+```
+.claude/ai-context/
+├── domain-overview.md              # 9개 바운디드 컨텍스트 전체 개요
+├── services/                       # 서비스별 상세 문서 (Backend 완전 로딩)
+│   ├── auth/                       #   data-model, api-spec, event-spec
+│   ├── agent/                      #   data-model, api-spec, event-spec
+│   ├── task/                       #   data-model, api-spec, event-spec
+│   ├── llm-gateway/                #   external-integration
+│   ├── export/                     #   external-integration
+│   ├── a2a/                        #   protocol-spec
+│   ├── agent-executor/             #   handler-spec
+│   ├── file-upload/                #   external-integration
+│   └── redis/                      #   event-spec
+├── frontend/                       # Frontend 전용
+│   ├── architecture.md
+│   ├── component-catalog.md
+│   └── state-management.md
+└── infra/                          # Infra 전용
+    ├── aws-spec.md
+    └── monitoring-spec.md
+```
+
+## Skills (`.claude/skills/`) — 행동 기반 워크플로우
+
+| 스킬 | 트리거 | 용도 |
+|------|--------|------|
+| `/develop` | `TICKET-123` | 티켓 기반 개발: 분석 → 개발 → 테스트 → PR |
+| `/deploy` | `v1.2.0` | 운영 배포: 태그 → 배포 요청서 → Slack 알림 |
